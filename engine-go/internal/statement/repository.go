@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -360,4 +361,40 @@ func statements(ctx context.Context, tx pgx.Tx, accountID uuid.UUID) ([]stored, 
 		err := row.Scan(&s.PeriodStart, &s.PeriodEnd, &s.OpeningBalance, &s.ClosingBalance)
 		return s, err
 	})
+}
+
+// categoryRule files a money-out row whose squashed description contains pattern under account (its name).
+type categoryRule struct{ pattern, account string }
+
+func categoryRules(ctx context.Context, tx pgx.Tx, userID uuid.UUID) ([]categoryRule, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT r.pattern, a.name FROM category_rules r JOIN accounts a ON a.id = r.account_id WHERE a.user_id = $1
+	`, userID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (categoryRule, error) {
+		var r categoryRule
+		err := row.Scan(&r.pattern, &r.account)
+		return r, err
+	})
+}
+
+// categoryFor returns the account of the longest pattern in description, or "" when none matches.
+// The longest wins so "moveit" (Transportation) beats "grab" (Food) on "GRAB MOVEIT".
+// Only letters and digits count, in any case: "SAVE MORE" and "SAVEMORE" both contain "savemore".
+func categoryFor(rules []categoryRule, description string) string {
+	d := strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, description)
+	best := categoryRule{}
+	for _, r := range rules {
+		if len(r.pattern) > len(best.pattern) && strings.Contains(d, r.pattern) {
+			best = r
+		}
+	}
+	return best.account
 }

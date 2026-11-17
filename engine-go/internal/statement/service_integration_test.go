@@ -537,6 +537,29 @@ func TestCategorisedRowGoesToItsAccountAndIsNeverATransfer(t *testing.T) {
 	}
 }
 
+// A rule files uncategorised spending under its expense account; the longest matching pattern wins.
+func TestCategoryRuleFilesSpendingAndLongestPatternWins(t *testing.T) {
+	f := setup(t)
+	for pattern, account := range map[string]string{"grab": "Food", "moveit": "Transportation"} {
+		if _, err := f.pool.Exec(f.ctx, `
+			WITH a AS (INSERT INTO accounts (user_id, name, type) VALUES ($1, $2, 'EXPENSE') RETURNING id)
+			INSERT INTO category_rules (account_id, pattern) SELECT id, $3 FROM a
+		`, f.userID, account, pattern); err != nil {
+			t.Fatal(err)
+		}
+	}
+	st := f.october()
+	st.Rows[0].Description = "GRAB MOVEIT (Credit Card Transaction)"
+	f.importOK(st)
+
+	if got := f.entriesOn("Transportation"); got != 1 {
+		t.Fatalf("Transportation has %d entries, want 1", got)
+	}
+	if got := f.entriesOn("Food") + f.entriesOn("Outgoing Transfers"); got != 0 {
+		t.Fatalf("Food / Outgoing Transfers have %d entries, want 0", got)
+	}
+}
+
 // A credit card statement: balances are owed (negative), charges are money out, a payment is money in,
 // and the payment joins the bank row that paid it.
 func TestCreditCardStatement(t *testing.T) {

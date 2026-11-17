@@ -233,3 +233,12 @@ create table loan_charges
 
 create index loan_charges_account_id
     on loan_charges (account_id);
+
+-- 010_category_rules.sql
+create table category_rules
+(
+    id         uuid default gen_random_uuid() not null primary key,
+    account_id uuid                           not null references accounts on delete cascade,
+    pattern    varchar(100)                   not null check (pattern ~ '^[a-z0-9]+$'),
+    constraint category_rules_unique unique (account_id, pattern)
+);

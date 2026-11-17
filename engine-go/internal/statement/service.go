@@ -159,6 +159,10 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	counters := map[string]uuid.UUID{}   // income / expense accounts by type and name, looked up once each
 	cashAccounts := map[uuid.UUID]bool{} // the user's own Cash account, once a withdrawal has found it
 	var duplicates, transfers []string
+	rules, err := categoryRules(ctx, tx, userID)
+	if err != nil {
+		return Result{}, err
+	}
 
 	for _, row := range st.Rows {
 		// An overlapping statement, a matched transfer or a hand-entered transaction already has this movement.
@@ -177,6 +181,10 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		// different days across a month end, that month's balance check on the other account warns.
 		// A categorised row (salary, say) is never one end of a transfer. A card purchase can be: rent paid
 		// through the card that comes back to a bank account is money moved from the card to that bank.
+		// Spending the parser didn't categorise goes where the user's rules say ("SAVE MORE …" → Groceries).
+		if row.Category == "" && row.MoneyOut {
+			row.Category = categoryFor(rules, row.Description)
+		}
 		var match *transferCandidate
 		if row.Category == "" {
 			if match, err = counterpart(ctx, tx, userID, st.AccountID, st.Bank, row); err != nil {
