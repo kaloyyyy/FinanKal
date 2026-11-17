@@ -158,6 +158,7 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 
 	counters := map[string]uuid.UUID{}   // income / expense accounts by type and name, looked up once each
 	cashAccounts := map[uuid.UUID]bool{} // the user's own Cash account, once a withdrawal has found it
+	var paidCards []uuid.UUID            // cards a categorised row paid ("Atome"): their bills change
 	var duplicates, transfers []string
 	rules, err := categoryRules(ctx, tx, userID)
 	if err != nil {
@@ -228,17 +229,18 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		key := string(accountType) + "|" + name
 		counter, ok := counters[key]
 		if !ok {
-			// A category naming one of the user's own money accounts ("Cash") or loans ("Maya Personal Loan")
-			// moves the money there: an ATM withdrawal goes into Cash, a loan payment pays the loan down.
+			// A category naming one of the user's own money accounts ("Cash"), loans ("Maya Personal Loan") or
+			// cards ("Atome") moves the money there: an ATM withdrawal goes into Cash, a payment pays the debt down.
 			own := uuid.Nil
-			if row.Category != "" {
-				if own, err = accountNamed(ctx, tx, userID, string(ledger.ASSET), name); err != nil {
+			for _, ownType := range []ledger.AccountType{ledger.ASSET, ledger.LIABILITY, ledger.CREDIT_CARD} {
+				if row.Category == "" || own != uuid.Nil {
+					break
+				}
+				if own, err = accountNamed(ctx, tx, userID, string(ownType), name); err != nil {
 					return Result{}, err
 				}
-				if own == uuid.Nil {
-					if own, err = accountNamed(ctx, tx, userID, string(ledger.LIABILITY), name); err != nil {
-						return Result{}, err
-					}
+				if own != uuid.Nil && ownType == ledger.CREDIT_CARD {
+					paidCards = append(paidCards, own)
 				}
 			}
 			if counter = own; counter == uuid.Nil {
@@ -316,6 +318,9 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	cache.InvalidateTransaction(ctx, s.redis, userID, touched...)
 	if cardClearing != uuid.Nil {
 		cache.InvalidateCreditCard(ctx, s.redis, acct.ID, userID, cardClearing)
+	}
+	for _, card := range paidCards {
+		cache.InvalidateCreditCard(ctx, s.redis, card, userID)
 	}
 
 	return Result{StatementID: statementID, AccountID: acct.ID, AccountName: acct.Name, Imported: len(st.Rows) - len(duplicates) - len(transfers),
