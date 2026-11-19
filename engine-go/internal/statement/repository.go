@@ -3,6 +3,7 @@ package statement
 import (
 	"context"
 	"errors"
+	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -299,7 +300,7 @@ func transferFee(row Row, other decimal.Decimal, named bool) (decimal.Decimal, b
 }
 
 // seaBank is MariBank's InstaPay code as a word of its own, in capitals ("Lawson Sea Oil" isn't it).
-var seaBank = regexp.MustCompile(`SEA`)
+var seaBank = regexp.MustCompile(`\bSEA\b`)
 
 // names reports whether a statement description mentions bank ("Received GCash from MariBank…" names
 // MARIBANK). Case and spaces are ignored, so "Union Bank" names UNIONBANK.
@@ -392,12 +393,7 @@ func categoryRules(ctx context.Context, tx pgx.Tx, userID uuid.UUID) ([]category
 // The longest wins so "moveit" (Transportation) beats "grab" (Food) on "GRAB MOVEIT".
 // Only letters and digits count, in any case: "SAVE MORE" and "SAVEMORE" both contain "savemore".
 func categoryFor(rules []categoryRule, description string) string {
-	d := strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			return unicode.ToLower(r)
-		}
-		return -1
-	}, description)
+	d := alnum(description)
 	best := categoryRule{}
 	for _, r := range rules {
 		if len(r.pattern) > len(best.pattern) && strings.Contains(d, r.pattern) {
@@ -405,4 +401,87 @@ func categoryFor(rules []categoryRule, description string) string {
 		}
 	}
 	return best.account
+}
+
+// alnum keeps a description's letters and digits, lowercased: "SAVE MORE, Marikina" → "savemoremarikina".
+func alnum(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
+}
+
+// longNumber is a reference or phone number ("9041231176640", "0000560114397"), which differs on every row.
+var longNumber = regexp.MustCompile(`\d{4,}`)
+
+// learnedKey is what two rows of the same payee share: direction plus the description without long numbers.
+func learnedKey(description string, moneyOut bool) string {
+	return fmt.Sprint(moneyOut, "|", alnum(longNumber.ReplaceAllString(description, "")))
+}
+
+// learned is how the user's earlier rows with each description were labelled.
+type learned map[string]*votes
+
+type votes struct {
+	accounts  map[string]int // spending (money out) or income (money in) accounts other than the transfer defaults
+	unlabeled int            // still on Incoming / Outgoing Transfers, or moved between the user's own accounts
+}
+
+// learnedCategories reads every earlier two-entry row on the user's banks, wallets and cards. Rows the user
+// labelled by hand (or a rule labelled) teach the next import where the same payee belongs.
+// shortcut: loads all of the user's rows per import; fine for thousands, index a key column if it gets slow.
+func learnedCategories(ctx context.Context, tx pgx.Tx, userID uuid.UUID) (learned, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT t.description, b.type = 'CREDIT', ca.name,
+		       ca.type = CASE WHEN b.type = 'CREDIT' THEN 'EXPENSE' ELSE 'INCOME' END AND ca.name NOT IN ($2, $3)
+		FROM transactions t
+		JOIN entries b ON b.transaction_id = t.id
+		JOIN accounts ba ON ba.id = b.account_id AND ba.type IN ('ASSET', 'CREDIT_CARD')
+		JOIN entries c ON c.transaction_id = t.id AND c.id <> b.id
+		JOIN accounts ca ON ca.id = c.account_id
+		WHERE t.user_id = $1 AND NOT t.opening_balance
+		  AND (SELECT count(*) FROM entries x WHERE x.transaction_id = t.id) = 2
+	`, userID, defaultExpenseAccount, defaultIncomeAccount)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	l := learned{}
+	for rows.Next() {
+		var description, account string
+		var moneyOut, labeled bool
+		if err := rows.Scan(&description, &moneyOut, &account, &labeled); err != nil {
+			return nil, err
+		}
+		key := learnedKey(description, moneyOut)
+		v := l[key]
+		if v == nil {
+			v = &votes{accounts: map[string]int{}}
+			l[key] = v
+		}
+		if labeled {
+			v.accounts[account]++
+		} else {
+			v.unlabeled++
+		}
+	}
+	return l, rows.Err()
+}
+
+// category is the account earlier rows like this one went to, or "" when they don't clearly agree: every
+// labelled one must name the same account, and labelled rows must outnumber unlabelled ones. That keeps
+// "Transfer from 0915… to 0916…" (any GCash transfer, once numbers are dropped) from all following one label.
+func (l learned) category(description string, moneyOut bool) string {
+	v := l[learnedKey(description, moneyOut)]
+	if v == nil || len(v.accounts) != 1 {
+		return ""
+	}
+	for account, n := range v.accounts {
+		if n > v.unlabeled {
+			return account
+		}
+	}
+	return ""
 }

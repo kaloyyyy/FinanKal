@@ -16,3 +16,21 @@ func TestNamesMariBankBySeaBankCode(t *testing.T) {
 		}
 	}
 }
+
+func TestLearnedCategoryNeedsAClearMajority(t *testing.T) {
+	l := learned{
+		learnedKey("Ricardo (Transfer)", true):                {accounts: map[string]int{"Utilities": 2}, unlabeled: 1},
+		learnedKey("Transfer from 0915 to 09167175191", true): {accounts: map[string]int{"Food": 3}, unlabeled: 40},
+		learnedKey("Grab 12345", true):                        {accounts: map[string]int{"Food": 2, "Transportation": 1}},
+	}
+	for description, want := range map[string]string{
+		"Ricardo (Transfer)":                       "Utilities",
+		"Transfer from 09152486588 to 09999999999": "", // numbers dropped, but most such transfers are unlabelled
+		"Grab 99999":                               "", // labelled two ways
+		"Ricardo (Transfer) refund":                "", // a different description
+	} {
+		if got := l.category(description, true); got != want {
+			t.Errorf("category(%q) = %q, want %q", description, got, want)
+		}
+	}
+}

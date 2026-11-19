@@ -560,6 +560,32 @@ func TestCategoryRuleFilesSpendingAndLongestPatternWins(t *testing.T) {
 	}
 }
 
+// A row the user labelled by hand teaches the next import: the same payee, with a new reference, follows it.
+func TestImportFollowsHowEarlierRowsWereLabelled(t *testing.T) {
+	f := setup(t)
+	sep := f.september()
+	sep.Rows[0].Description = "Ricardo A. Magcalen Iii 9041231176640"
+	f.importOK(sep)
+	if _, err := f.pool.Exec(f.ctx, `
+		WITH u AS (INSERT INTO accounts (user_id, name, type) VALUES ($1, 'Utilities', 'EXPENSE') RETURNING id)
+		UPDATE entries e SET account_id = (SELECT id FROM u)
+		FROM accounts a WHERE a.id = e.account_id AND a.user_id = $1 AND a.name = 'Outgoing Transfers'
+	`, f.userID); err != nil {
+		t.Fatal(err)
+	}
+
+	oct := f.october()
+	oct.Rows[0].Description = "Ricardo A. Magcalen Iii 9042969656257"
+	f.importOK(oct)
+
+	if got := f.entriesOn("Utilities"); got != 2 {
+		t.Fatalf("Utilities has %d entries, want 2", got)
+	}
+	if got := f.entriesOn("Outgoing Transfers"); got != 0 {
+		t.Fatalf("Outgoing Transfers has %d entries, want 0", got)
+	}
+}
+
 // A credit card statement: balances are owed (negative), charges are money out, a payment is money in,
 // and the payment joins the bank row that paid it.
 func TestCreditCardStatement(t *testing.T) {

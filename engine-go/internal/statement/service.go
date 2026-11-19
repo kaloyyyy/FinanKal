@@ -164,6 +164,10 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	history, err := learnedCategories(ctx, tx, userID)
+	if err != nil {
+		return Result{}, err
+	}
 
 	for _, row := range st.Rows {
 		// An overlapping statement, a matched transfer or a hand-entered transaction already has this movement.
@@ -217,6 +221,11 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 			}
 			transfers = append(transfers, note)
 			continue
+		}
+
+		// Not a transfer either: follow how the user labelled earlier rows from the same payee.
+		if row.Category == "" {
+			row.Category = history.category(row.Description, row.MoneyOut)
 		}
 
 		accountType, name := ledger.INCOME, defaultIncomeAccount
