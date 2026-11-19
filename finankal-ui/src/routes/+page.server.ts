@@ -20,20 +20,51 @@ export const load: PageServerLoad = async () => {
         getUserAccounts(USER_ID)
     ]);
 
-    const [netWorthHistory, netPosition] = await Promise.all([
+    const [netWorthHistory, spendingHistory, netPosition] = await Promise.all([
         loadNetWorthHistory(accounts).catch((error) => {
             console.error("Net worth history failed to load:", error);
             return [];
         }),
+        loadSpendingHistory(accounts).catch((error) => {
+            console.error("Spending history failed to load:", error);
+            return [];
+        }),
         loadNetPositions(USER_ID, accounts)
     ]);
-    return { summary, recentTransactions, accounts, netWorthHistory, userId: USER_ID, netPosition };
+    return { summary, recentTransactions, accounts, netWorthHistory, spendingHistory, userId: USER_ID, netPosition };
 };
 
 const MANILA = 8 * 60 * 60 * 1000;
+const HISTORY_MONTHS = 12;
+const monthOf = (createdAt?: string) => {
+    const at = Date.parse(createdAt ?? "");
+    return Number.isNaN(at) ? null : new Date(at + MANILA).toISOString().slice(0, 7);
+};
+const lastMonths = (n: number) => {
+    const today = new Date(Date.now() + MANILA);
+    return Array.from({ length: n }, (_, i) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - (n - 1) + i, 1)).toISOString().slice(0, 7));
+};
+/** Debt costs and transfers aren't living costs: transfers mostly cancel out, loan interest is booked up front. */
+const NOT_SPENDING = new Set(["Outgoing Transfers", "Incoming Transfers", "Loan Interest", "Loan Fees", "Opening Balance Equity"]);
+
+/** What you spent in each of the last twelve months (this month: so far), on everything but debt costs and transfers. */
+async function loadSpendingHistory(accounts: { id: string; name: string; type: string }[]) {
+    const ledgers = await Promise.all(
+        accounts.filter((a) => a.type === "EXPENSE" && !NOT_SPENDING.has(a.name)).map((a) => getLedgerEntries(a.id))
+    );
+    const spent = new Map<string, number>();
+    for (const entry of ledgers.flat()) {
+        const month = monthOf(entry.createdAt);
+        if (month) spent.set(month, (spent.get(month) ?? 0) + (entry.type === "DEBIT" ? 1 : -1) * Number(entry.amount));
+    }
+    const first = [...spent.keys()].sort()[0];
+    return lastMonths(HISTORY_MONTHS)
+        .filter((month) => first && month >= first)
+        .map((month) => ({ month, label: formatMonth(`${month}-01`), value: Math.round(spent.get(month) ?? 0) }));
+}
 
 /**
- * Net worth at the end of each of the last six months (this month: so far), like the engine's net worth:
+ * Net worth at the end of each of the last twelve months (this month: so far), like the engine's net worth:
  * debits − credits over what you have and what you owe. Months before the first entry are left out.
  * shortcut: reads every such account's whole ledger on each load; add an engine endpoint that sums by month if the dashboard gets slow.
  */
@@ -44,16 +75,15 @@ async function loadNetWorthHistory(accounts: { id: string; type: string }[]) {
     // The change in each Philippine calendar month, in centavos.
     const changes = new Map<string, number>();
     for (const entry of ledgers.flat()) {
-        const at = Date.parse(entry.createdAt ?? "");
-        if (Number.isNaN(at)) continue;
-        const month = new Date(at + MANILA).toISOString().slice(0, 7);
+        const month = monthOf(entry.createdAt);
+        if (!month) continue;
         changes.set(month, (changes.get(month) ?? 0) + (entry.type === "DEBIT" ? 1 : -1) * Math.round(Number(entry.amount) * 100));
     }
     const first = [...changes.keys()].sort()[0];
-    const today = new Date(Date.now() + MANILA);
-    return Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 5 + i, 1)).toISOString().slice(0, 7))
+    return lastMonths(HISTORY_MONTHS)
         .filter((month) => first && month >= first)
         .map((month) => ({
+            month,
             label: formatMonth(`${month}-01`),
             value: [...changes].reduce((cents, [m, change]) => (m <= month ? cents + change : cents), 0) / 100
         }));

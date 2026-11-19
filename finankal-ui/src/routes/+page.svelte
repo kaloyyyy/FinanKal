@@ -3,6 +3,7 @@
     import RecentTransactions from "$lib/components/dashboard/RecentTransactions.svelte";
     import AccountsPanel from "$lib/components/dashboard/AccountsPanel.svelte";
     import NetWorthChart from "$lib/components/dashboard/NetWorthChart.svelte";
+    import ForecastCharts from "$lib/components/dashboard/ForecastCharts.svelte";
     import PayablesCard from "$lib/components/dashboard/PayablesCard.svelte";
 
     let { data, form } = $props();
@@ -36,11 +37,13 @@
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="lg:col-span-2">
-            <NetWorthChart points={data.netWorthHistory} />
+            <NetWorthChart points={data.netWorthHistory.slice(-6)} />
         </div>
 
         <AccountsPanel accounts={data.accounts} />
     </div>
+
+    <ForecastCharts history={data.netWorthHistory} spending={data.spendingHistory} />
 
     <RecentTransactions
             transactions={data.recentTransactions}
