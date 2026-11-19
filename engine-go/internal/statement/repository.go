@@ -3,6 +3,7 @@ package statement
 import (
 	"context"
 	"errors"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -297,6 +298,9 @@ func transferFee(row Row, other decimal.Decimal, named bool) (decimal.Decimal, b
 	return fee, named && fee.GreaterThanOrEqual(minTransferFee) && fee.LessThanOrEqual(maxTransferFee)
 }
 
+// seaBank is MariBank's InstaPay code as a word of its own, in capitals ("Lawson Sea Oil" isn't it).
+var seaBank = regexp.MustCompile(`SEA`)
+
 // names reports whether a statement description mentions bank ("Received GCash from MariBank…" names
 // MARIBANK). Case and spaces are ignored, so "Union Bank" names UNIONBANK.
 // shortcut: matches the bank's short name only; add aliases ("Bank of the Philippine Islands") if real rows use them.
@@ -305,6 +309,10 @@ func names(description, bank string) bool {
 	b, d := squash(bank), squash(description)
 	// UnionBank doesn't name the sender's bank, but a GCash InstaPay reference starts "GXI" ("… FLORES G XI 402554").
 	if b == "gcash" && strings.Contains(d, "gxi") {
+		return true
+	}
+	// Other banks' InstaPay rows name MariBank by its SeaBank code: "Sent via InstaPay … SEA ****2043" (BDO).
+	if b == "maribank" && seaBank.MatchString(description) {
 		return true
 	}
 	return len(b) >= 3 && strings.Contains(d, b)
