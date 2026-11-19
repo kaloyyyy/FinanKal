@@ -34,3 +34,12 @@ func TestLearnedCategoryNeedsAClearMajority(t *testing.T) {
 		}
 	}
 }
+
+func TestMentionsAccountNumber(t *testing.T) {
+	if !mentions("Received from 14606752043 9 IBTD Other Bank", "14606752043") {
+		t.Error("BDO's row should mention the MariBank account number")
+	}
+	if mentions("Payment 0609", "0609") {
+		t.Error("a card's last four is too short to count")
+	}
+}

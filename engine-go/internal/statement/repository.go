@@ -222,7 +222,8 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 	rows, err := tx.Query(ctx, `
 		SELECT t.id, ce.id, ce.account_id, oa.id, oa.name,
 		       abs((t.created_at AT TIME ZONE 'Asia/Manila')::date - $4::date),
-		       oe.amount, t.description, bs.bank
+		       oe.amount, t.description, bs.bank, COALESCE(oa.account_number, ''),
+		       (SELECT COALESCE(account_number, '') FROM accounts WHERE id = $2)
 		FROM transactions t
 		JOIN bank_statements bs ON bs.id = t.statement_id
 		JOIN entries oe ON oe.transaction_id = t.id
@@ -248,11 +249,13 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		amount      decimal.Decimal
 		description string
 		otherBank   string
+		otherNumber string
+		thisNumber  string
 	}
 	found, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (scanned, error) {
 		var c scanned
 		err := r.Scan(&c.transactionID, &c.counterEntryID, &c.counterAccountID, &c.otherAccountID, &c.otherName,
-			&c.gap, &c.amount, &c.description, &c.otherBank)
+			&c.gap, &c.amount, &c.description, &c.otherBank, &c.otherNumber, &c.thisNumber)
 		return c, err
 	})
 	if err != nil {
@@ -260,7 +263,8 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 	}
 	var best []transferCandidate
 	for _, c := range found {
-		c.named = names(row.Description, c.otherBank) || names(c.description, bank)
+		c.named = names(row.Description, c.otherBank) || names(c.description, bank) ||
+			mentions(row.Description, c.otherNumber) || mentions(c.description, c.thisNumber)
 		fee, ok := transferFee(row, c.amount, c.named)
 		if !ok {
 			continue
@@ -269,10 +273,23 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		best = append(best, c.transferCandidate)
 	}
 	sort.Slice(best, func(i, j int) bool { return better(best[i], best[j]) })
-	if len(best) == 0 || (len(best) > 1 && !better(best[0], best[1])) {
+	// Two equally good candidates are a guess, unless they're interchangeable: two identical ₱50,000
+	// transfers on one day from the same account. Then either will do, and the next row takes the other.
+	if len(best) == 0 || (len(best) > 1 && !better(best[0], best[1]) && !alike(best[0], best[1])) {
 		return nil, nil
 	}
 	return &best[0], nil
+}
+
+// alike reports whether two candidates differ only in which transaction they are.
+func alike(a, b transferCandidate) bool {
+	return a.otherAccountID == b.otherAccountID && a.gap == b.gap && a.fee.Equal(b.fee) && a.named == b.named
+}
+
+// mentions reports whether a description carries the account's number ("Received from 14606752043 …"
+// on BDO is MariBank's). Short numbers (a card's last four) are too common to count.
+func mentions(description, number string) bool {
+	return len(number) >= 6 && strings.Contains(strings.ReplaceAll(description, " ", ""), number)
 }
 
 // better ranks transfer candidates: named first, then an exact amount, then the closest date.

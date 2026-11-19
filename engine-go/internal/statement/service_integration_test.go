@@ -521,6 +521,22 @@ func TestEquallyCloseCandidatesAreNotGuessed(t *testing.T) {
 	}
 }
 
+// Two identical transfers on one day from the same account: each one on the other side joins one of them.
+func TestIdenticalSameDayTransfersBothJoin(t *testing.T) {
+	f := setup(t)
+	st := f.october()
+	in := statement.Row{Date: date(2026, time.October, 9), Description: "In", Amount: decimal.RequireFromString("500")}
+	st.Rows = append(st.Rows, in, in)
+	st.ClosingBalance = decimal.NullDecimal{}
+	f.importOK(st)
+
+	out := statement.Row{Date: date(2026, time.October, 9), Description: "Out", Amount: decimal.RequireFromString("500"), MoneyOut: true}
+	result := f.importOK(f.payroll(out, out))
+	if len(result.Transfers) != 2 {
+		t.Fatalf("transfers %v; want both joined", result.Transfers)
+	}
+}
+
 func TestCategorisedRowGoesToItsAccountAndIsNeverATransfer(t *testing.T) {
 	f := setup(t)
 	f.importOK(f.october())
