@@ -6,6 +6,7 @@
     import InstallmentDialog from "$lib/components/accounts/InstallmentDialog.svelte";
     import LedgerTable from "$lib/components/accounts/LedgerTable.svelte";
     import TransactionDrawer from "$lib/components/transactions/TransactionDrawer.svelte";
+    import { shownBalance } from "$lib/utils/accounts";
     import { bankBadge } from "$lib/utils/bankColors";
     import { currency } from "$lib/utils/currency";
     import { formatDate, nextStatementDate } from "$lib/utils/date";
@@ -36,7 +37,7 @@
     const brand = $derived(money ? bankBadge(data.account.name)?.background : undefined);
     const repayment = $derived(owed || data.deadlines.length > 0);
     // The engine's balance is debits − credits, so money owed shows as a negative balance.
-    const balance = $derived(Number(data.account.balance));
+    const balance = $derived(shownBalance(data.account));
     // A card's headline is its next bill (with the installments billed on it) and when that's due, not the ledger balance.
     const nextBill = $derived.by(() => {
         const first = data.account.type === "CREDIT_CARD" ? data.deadlines[0] : undefined;

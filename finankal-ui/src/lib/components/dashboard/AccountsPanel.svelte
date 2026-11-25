@@ -2,6 +2,7 @@
     import type { Account } from "$lib/server/api/accounts";
     import AccountTypeBadge from "$lib/components/accounts/AccountTypeBadge.svelte";
     import { currency } from "$lib/utils/currency.ts";
+    import { shownBalance } from "$lib/utils/accounts";
     import { Landmark, CreditCard, Receipt, Folder, ChevronRight } from "lucide-svelte";
 
     let { accounts = [] }: { accounts: Account[] } = $props();
@@ -28,6 +29,7 @@
         <div class="mt-4 flex flex-1 flex-col divide-y divide-slate-800">
             {#each visible as account (account.id)}
                 {@const Icon = icons[account.type] ?? Folder}
+                {@const amount = shownBalance(account)}
                 <a
                         href={`/accounts/${account.id}`}
                         class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-slate-800/50"
@@ -41,8 +43,8 @@
                             <div class="mt-0.5"><AccountTypeBadge type={account.type} /></div>
                         </div>
                     </div>
-                    <div class={`shrink-0 text-right text-sm font-semibold tabular-nums ${account.balance < 0 ? "text-red-400" : "text-white"}`}>
-                        {currency.format(account.balance)}
+                    <div class={`shrink-0 text-right text-sm font-semibold tabular-nums ${amount < 0 ? "text-red-400" : "text-white"}`}>
+                        {currency.format(amount)}
                     </div>
                 </a>
             {/each}
