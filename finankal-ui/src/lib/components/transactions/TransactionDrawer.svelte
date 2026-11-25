@@ -77,11 +77,11 @@
 
 {#if docked.current}
     <aside aria-label="Transaction details"
-           class="sticky top-4 flex h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900">
+           class="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900">
         {#if id}
             {@render panel()}
         {:else}
-            <div class="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+            <div class="flex flex-col items-center gap-3 px-6 py-10 text-center">
                 <ReceiptText class="h-8 w-8 text-slate-600" aria-hidden="true" />
                 <p class="text-sm text-slate-400">Pick a transaction to see it here.</p>
             </div>
@@ -97,7 +97,7 @@
 {/if}
 
 {#snippet panel()}
-    <div class="flex h-full min-h-0 flex-col">
+    <div class={`flex min-h-0 flex-col ${docked.current ? "" : "h-full"}`}>
         <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
             <h2 class="font-semibold text-white">{editing ? "Edit transaction" : "Transaction"}</h2>
             <button type="button" onclick={close} aria-label="Close"
@@ -106,7 +106,7 @@
             </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-5">
+        <div class="flex-auto overflow-y-auto p-5">
             {#if error}
                 <p role="alert" class="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>
             {/if}

@@ -72,19 +72,19 @@
         <ChevronLeft class="h-4 w-4" /> Accounts
     </a>
 
-    <header class="relative overflow-hidden rounded-3xl bg-slate-900">
+    <header class="relative overflow-hidden rounded-2xl bg-slate-900">
         {#if brand}
             <!-- The bank's colour and pattern, fading out under the text so it stays readable. -->
             <div class="absolute inset-0" aria-hidden="true" style:background={brand}></div>
             <div class="absolute inset-0 bg-slate-900/90 sm:bg-transparent sm:bg-linear-to-r sm:from-slate-900 sm:from-45% sm:to-slate-900/55" aria-hidden="true"></div>
         {/if}
 
-        <div class="relative space-y-8 p-6 sm:p-8">
+        <div class="relative space-y-4 p-5">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex min-w-0 items-center gap-4">
                     <AccountBadge name={data.account.name} type={data.account.type} />
                     <div class="min-w-0">
-                        <h1 class="text-2xl font-semibold tracking-tight break-words text-white">{data.account.name}</h1>
+                        <h1 class="text-xl font-semibold tracking-tight break-words text-white">{data.account.name}</h1>
                         <p class="text-sm text-slate-300">
                             {KIND[data.account.type] ?? data.account.type.toLowerCase()}, opened {formatDate(data.account.createdAt)}
                         </p>
@@ -93,7 +93,7 @@
 
                 {#if owed}
                     <button type="button" onclick={() => dialog.open()}
-                            class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            class="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-950 transition hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <Plus class="h-4 w-4" /> Add installments
                     </button>
                 {/if}
@@ -101,7 +101,7 @@
 
             <div>
                 <p class="text-sm text-slate-300">{nextBill ? `You owe by ${formatDate(nextBill.dueDate)}` : owed && balance <= 0 ? "You owe" : "Balance"}</p>
-                <p class={`text-5xl font-extrabold tracking-tighter break-words tabular-nums @2xl:text-7xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
+                <p class={`text-3xl font-bold tracking-tight break-words tabular-nums @2xl:text-4xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
                     {currency.format(nextBill ? nextBill.amount : owed && balance <= 0 ? -balance : balance)}
                 </p>
             </div>
