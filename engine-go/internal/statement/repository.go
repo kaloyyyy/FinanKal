@@ -221,7 +221,8 @@ type transferCandidate struct {
 // the sender's ₱10–15 more (a transfer fee) when one description names the other bank ("Received GCash
 // from MariBank…", "Transfer to GCash"). bank is this statement's bank.
 // Returns nil when there is none, or when the two best are equally good.
-func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, bank string, row Row) (*transferCandidate, error) {
+// only, when set, is the one account the other end may be on.
+func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, bank string, row Row, only uuid.UUID) (*transferCandidate, error) {
 	otherSide := "DEBIT" // money leaving this account arrives in the other one
 	if !row.MoneyOut {
 		otherSide = "CREDIT"
@@ -274,7 +275,7 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		c.named = names(row.Description, c.otherBank) || names(c.description, bank) ||
 			mentions(row.Description, c.otherNumber) || mentions(c.description, c.thisNumber)
 		fee, ok := transferFee(row, c.amount, c.named)
-		if !ok {
+		if !ok || (only != uuid.Nil && c.otherAccountID != only) {
 			continue
 		}
 		c.fee = fee

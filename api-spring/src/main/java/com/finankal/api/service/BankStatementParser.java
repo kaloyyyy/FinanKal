@@ -239,6 +239,15 @@ public final class BankStatementParser {
     // "Mari Loan (Loan Repayment)" (MariBank); a card's "Bill Repayment (Loan Repayment)" doesn't start this way.
     private static final Pattern MARI_LOAN_PAYMENT = Pattern.compile("(?i)^mari ?loan\\b.*repayment");
 
+    // "UB476349 BILLS PAYMENT To biller: UNIONBANK MASTERCARD" (UnionBank payroll).
+    private static final Pattern UNIONBANK_CARD_PAYMENT =
+            Pattern.compile("(?i)\\bbills payment\\b.*\\bto biller:\\s*unionbank mastercard\\b");
+
+    /** True for a UnionBank bank row that pays the UnionBank credit card. */
+    public static boolean paysUnionBankCard(Bank bank, Line line) {
+        return bank == Bank.UNIONBANK && line.debit() && UNIONBANK_CARD_PAYMENT.matcher(line.description()).find();
+    }
+
     /** The loan account a payment goes into ("Maya Personal Loan"), or null when the row doesn't pay a known loan. */
     public static String loanPaidBy(Bank bank, Line line) {
         if (!line.debit()) {

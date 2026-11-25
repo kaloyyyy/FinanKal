@@ -573,6 +573,18 @@ class BankStatementParserTest {
     }
 
     @Test
+    void onlyAUnionBankCardBillsPaymentPaysTheCard() {
+        LocalDate day = LocalDate.of(2026, 11, 24);
+        BigDecimal amount = new BigDecimal("39196.97");
+        String paid = "UB476349 BILLS PAYMENT To biller: UNIONBANK MASTERCARD";
+
+        assertTrue(BankStatementParser.paysUnionBankCard(Bank.UNIONBANK, new Line(day, paid, amount, true)));
+        assertFalse(BankStatementParser.paysUnionBankCard(Bank.UNIONBANK, new Line(day, "UB635642 BILLS PAYMENT", amount, true)));
+        assertFalse(BankStatementParser.paysUnionBankCard(Bank.UNIONBANK, new Line(day, paid, amount, false)));
+        assertFalse(BankStatementParser.paysUnionBankCard(Bank.BDO, new Line(day, paid, amount, true)));
+    }
+
+    @Test
     void mariLoanRepaymentPaysTheLoanButACardBillDoesNot() {
         LocalDate day = LocalDate.of(2026, 11, 25);
         BigDecimal amount = new BigDecimal("4666.87");

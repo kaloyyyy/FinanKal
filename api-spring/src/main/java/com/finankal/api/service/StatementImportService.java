@@ -244,14 +244,22 @@ public class StatementImportService {
         // by the category), so its interest and deadlines follow. Without that loan it stays an Outgoing Transfer.
         List<String> loans = accounts.stream()
                 .filter(a -> "LIABILITY".equals(a.getType())).map(AccountDto::getName).toList();
+        // Likewise a UnionBank card payment goes into the card, when there's exactly one it can mean.
+        List<String> unionBankCards = accounts.stream()
+                .filter(a -> "CREDIT_CARD".equals(a.getType()) && a.getName().toLowerCase(Locale.ROOT).contains("unionbank"))
+                .map(AccountDto::getName).toList();
         for (Line line : p.result().lines()) {
             String loan = BankStatementParser.loanPaidBy(p.bank(), line);
+            String debt = loan != null && loans.contains(loan) ? loan : null;
+            if (unionBankCards.size() == 1 && BankStatementParser.paysUnionBankCard(p.bank(), line)) {
+                debt = unionBankCards.get(0);
+            }
             request.addRows(FinanceProtos.StatementRow.newBuilder()
                     .setDate(line.date().toString())
                     .setDescription(line.description())
                     .setAmount(line.amount().toPlainString())
                     .setMoneyOut(line.debit())
-                    .setCategory(loan != null && loans.contains(loan) ? loan : BankStatementParser.category(p.bank(), line)));
+                    .setCategory(debt != null ? debt : BankStatementParser.category(p.bank(), line)));
         }
 
         FinanceProtos.ImportBankStatementResponse response;

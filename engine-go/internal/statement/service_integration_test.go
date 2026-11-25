@@ -651,6 +651,27 @@ func TestCreditCardStatement(t *testing.T) {
 		t.Fatalf("card balance = %s, want -21247.65 (the total due)", owed)
 	}
 
+	// Paying that bill from the bank, filed under the card, marks the installment billed on it.
+	var occurrence uuid.UUID
+	if err := f.pool.QueryRow(f.ctx, `
+		WITH plan AS (
+			INSERT INTO scheduled_transactions (user_id, name, schedule_type, transaction_type, amount, source_account_id,
+				destination_account_id, start_date, frequency, day_of_month, amount_type)
+			VALUES ($1, 'EasyBill', 'RECURRING', 'TRANSFER', 1000, $2, $3, '2026-10-23', 'MONTHLY', 23, 'FIXED') RETURNING id)
+		INSERT INTO scheduled_transaction_occurrences (scheduled_transaction_id, scheduled_date, installment_number, amount, status)
+		SELECT id, '2026-10-23', 1, 1000, 'PENDING' FROM plan RETURNING id
+	`, f.userID, f.bankID, result.AccountID).Scan(&occurrence); err != nil {
+		t.Fatal(err)
+	}
+	pay := f.payroll(statement.Row{Date: date(2026, time.October, 28), Description: "BILLS PAYMENT",
+		Amount: decimal.RequireFromString("21247.65"), MoneyOut: true, Category: result.AccountName})
+	pay.PeriodStart, pay.PeriodEnd = date(2026, time.October, 1), date(2026, time.October, 31)
+	f.importOK(pay)
+	var status string
+	if err := f.pool.QueryRow(f.ctx, `SELECT status FROM scheduled_transaction_occurrences WHERE id = $1 AND transaction_id IS NOT NULL`, occurrence).Scan(&status); err != nil || status != "COMPLETED" {
+		t.Fatalf("installment status %q, err %v; want COMPLETED and linked", status, err)
+	}
+
 	// A bank statement can't go into the card.
 	wrong := f.october()
 	wrong.AccountID, wrong.AccountNumber = result.AccountID, ""

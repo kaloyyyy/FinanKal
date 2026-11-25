@@ -83,7 +83,23 @@ func TestAllocatePayments(t *testing.T) {
 		{CardID: other, Date: date(2026, 11, 4), Amount: d("19326.83")}, // another card's bill: no effect here
 	}
 
+	for i := range payments {
+		payments[i].TxID = uuid.New()
+	}
+
 	got := AllocatePayments(bills, payments)
+	for _, b := range got {
+		// Only a covered bill names the payment that covered it.
+		want := uuid.Nil
+		if b.CardID == other {
+			want = payments[4].TxID
+		} else if b.StatementDate.Month() == time.September {
+			want = payments[1].TxID
+		}
+		if b.PaidBy != want {
+			t.Errorf("%s bill paid by %s, want %s", b.StatementDate.Format("Jan"), b.PaidBy, want)
+		}
+	}
 	owed := map[string]string{}
 	for _, b := range got {
 		owed[b.CardID.String()[:4]+b.StatementDate.Format(" Jan")] = b.Owed.StringFixed(2)

@@ -191,9 +191,17 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		if row.Category == "" && row.MoneyOut {
 			row.Category = categoryFor(rules, row.Description)
 		}
+		// A row paying one of the user's cards may already be on the card (its statement came first):
+		// join that one, or the payment counts twice.
+		paying := uuid.Nil
+		if row.Category != "" && row.MoneyOut {
+			if paying, err = accountNamed(ctx, tx, userID, string(ledger.CREDIT_CARD), row.Category); err != nil {
+				return Result{}, err
+			}
+		}
 		var match *transferCandidate
-		if row.Category == "" {
-			if match, err = counterpart(ctx, tx, userID, st.AccountID, st.Bank, row); err != nil {
+		if row.Category == "" || paying != uuid.Nil {
+			if match, err = counterpart(ctx, tx, userID, st.AccountID, st.Bank, row, paying); err != nil {
 				return Result{}, err
 			}
 		}
@@ -221,6 +229,9 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 				note += fmt.Sprintf(" (₱%s fee)", match.fee.StringFixed(2))
 			}
 			transfers = append(transfers, note)
+			if paying != uuid.Nil {
+				paidCards = append(paidCards, paying)
+			}
 			continue
 		}
 
@@ -330,6 +341,13 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 			return Result{}, err
 		}
 	}
+
+	// Either side of a card payment may have just arrived: mark the installments on the bills it covered.
+	settled, err := credit.SettleInstallmentsTx(ctx, tx, userID)
+	if err != nil {
+		return Result{}, err
+	}
+	paidCards = append(paidCards, settled...)
 
 	equityID, err := s.recalculateOpeningBalance(ctx, tx, userID, st.AccountID)
 	if err != nil {

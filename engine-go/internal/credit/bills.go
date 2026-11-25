@@ -22,7 +22,8 @@ type Bill struct {
 	DueDate       time.Time // printed on the statement, or from the card's rule
 	Billed        decimal.Decimal
 	Owed          decimal.Decimal
-	SoFar         bool // the current cycle, not billed yet: its amount grows until the statement date
+	SoFar         bool      // the current cycle, not billed yet: its amount grows until the statement date
+	PaidBy        uuid.UUID // the transaction whose payment covered the bill; uuid.Nil while something is owed
 }
 
 // CardPayment is money that reached a card: a payment, a joined transfer, a refund.
@@ -30,6 +31,7 @@ type CardPayment struct {
 	CardID uuid.UUID
 	Date   time.Time // calendar date
 	Amount decimal.Decimal
+	TxID   uuid.UUID
 }
 
 // AllocatePayments settles each card's bills oldest first. A payment counts toward bills issued before
@@ -58,6 +60,9 @@ func AllocatePayments(bills []Bill, payments []CardPayment) []Bill {
 			paid := decimal.Min(left, b.Owed)
 			b.Owed = b.Owed.Sub(paid)
 			left = left.Sub(paid)
+			if b.Owed.IsZero() {
+				b.PaidBy = p.TxID
+			}
 			if !left.IsPositive() {
 				break
 			}
@@ -70,11 +75,11 @@ func AllocatePayments(bills []Bill, payments []CardPayment) []Bill {
 // also gets its current cycle "so far": whatever it owes beyond its open bills (purchases not on a
 // statement yet), due by the card's rule after its next statement date. That's next month's bill.
 func (s *Service) OpenBills(ctx context.Context, userID uuid.UUID, today time.Time) ([]Bill, error) {
-	bills, err := s.statementRepo.userBills(ctx, userID)
+	bills, err := userBills(ctx, s.statementRepo.db, userID)
 	if err != nil {
 		return nil, err
 	}
-	payments, err := s.statementRepo.userCardPayments(ctx, userID)
+	payments, err := userCardPayments(ctx, s.statementRepo.db, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -199,10 +204,49 @@ func (r *StatementRepository) userCards(ctx context.Context, userID uuid.UUID) (
 	})
 }
 
+// SettleInstallmentsTx marks card installments paid once the bill they're on is covered (the statement
+// total includes them), linked to the payment that covered it. It returns the cards it changed.
+func SettleInstallmentsTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID) ([]uuid.UUID, error) {
+	bills, err := userBills(ctx, tx, userID)
+	if err != nil {
+		return nil, err
+	}
+	payments, err := userCardPayments(ctx, tx, userID)
+	if err != nil {
+		return nil, err
+	}
+	var changed []uuid.UUID
+	// Oldest first, so an installment on the day two cycles share goes to the earlier bill.
+	for _, b := range AllocatePayments(bills, payments) {
+		if b.PaidBy == uuid.Nil {
+			continue
+		}
+		// shortcut: matches by date within the cycle; one dated a weekend after its statement waits for the next bill.
+		tag, err := tx.Exec(ctx, `
+			UPDATE scheduled_transaction_occurrences o SET status = 'COMPLETED', transaction_id = $3
+			FROM scheduled_transactions s
+			WHERE s.id = o.scheduled_transaction_id AND s.user_id = $1 AND s.destination_account_id = $2
+			  AND s.active AND o.status = 'PENDING' AND o.scheduled_date BETWEEN $4 AND $5
+		`, userID, b.CardID, b.PaidBy, b.StartDate, b.StatementDate)
+		if err != nil {
+			return nil, fmt.Errorf("settle card installments: %w", err)
+		}
+		if tag.RowsAffected() > 0 {
+			changed = append(changed, b.CardID)
+		}
+	}
+	return changed, nil
+}
+
+// querier is the pool, or a transaction that has to see its own uncommitted rows.
+type querier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
 // userBills reads every bill of the user's cards, with the due date filled in from the card's rule
 // when the statement didn't print one.
-func (r *StatementRepository) userBills(ctx context.Context, userID uuid.UUID) ([]Bill, error) {
-	rows, err := r.db.Query(ctx, `
+func userBills(ctx context.Context, q querier, userID uuid.UUID) ([]Bill, error) {
+	rows, err := q.Query(ctx, `
 		SELECT s.credit_card_id, a.name, s.start_date, s.statement_date, s.due_date, s.total_amount,
 		       cc.payment_due_days, cc.due_rule
 		FROM credit_card_statements s
@@ -230,9 +274,9 @@ func (r *StatementRepository) userBills(ctx context.Context, userID uuid.UUID) (
 
 // userCardPayments reads every amount that reached the user's cards (DEBIT entries), by calendar date.
 // Opening balances are where the ledger starts, not payments.
-func (r *StatementRepository) userCardPayments(ctx context.Context, userID uuid.UUID) ([]CardPayment, error) {
-	rows, err := r.db.Query(ctx, `
-		SELECT e.account_id, (t.created_at AT TIME ZONE 'Asia/Manila')::date, e.amount
+func userCardPayments(ctx context.Context, q querier, userID uuid.UUID) ([]CardPayment, error) {
+	rows, err := q.Query(ctx, `
+		SELECT e.account_id, (t.created_at AT TIME ZONE 'Asia/Manila')::date, e.amount, t.id
 		FROM entries e
 		JOIN transactions t ON t.id = e.transaction_id
 		JOIN credit_cards cc ON cc.id = e.account_id
@@ -240,13 +284,14 @@ func (r *StatementRepository) userCardPayments(ctx context.Context, userID uuid.
 		WHERE a.user_id = $1
 		  AND e.type = 'DEBIT'
 		  AND NOT t.opening_balance
+		ORDER BY t.created_at, t.id
 	`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("user card payments: %w", err)
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (CardPayment, error) {
 		var p CardPayment
-		err := row.Scan(&p.CardID, &p.Date, &p.Amount)
+		err := row.Scan(&p.CardID, &p.Date, &p.Amount, &p.TxID)
 		return p, err
 	})
 }
