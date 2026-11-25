@@ -64,8 +64,9 @@
     <title>{data.account.name} | FinanKal</title>
 </svelte:head>
 
-<!-- The account, with the picked transaction waiting on the right on wide screens. -->
-<div class="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+<!-- The account, with the picked transaction waiting on the right on wide screens.
+     The side column matches the account list's width so the middle stays centred. -->
+<div class="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_17.5rem] 2xl:grid-cols-[minmax(0,1fr)_18rem]">
 <div class="@container min-w-0 space-y-8">
     <a href="/accounts"
        class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
