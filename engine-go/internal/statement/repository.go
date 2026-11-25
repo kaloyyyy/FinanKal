@@ -101,6 +101,14 @@ func deleteStatement(ctx context.Context, tx pgx.Tx, s Statement) ([]uuid.UUID, 
 	if err != nil {
 		return nil, err
 	}
+	// Installments those rows paid go back to pending; the new reading marks them again.
+	if _, err := tx.Exec(ctx, `
+		UPDATE scheduled_transaction_occurrences SET transaction_id = NULL, status = 'PENDING'
+		WHERE transaction_id IN (
+			SELECT id FROM transactions WHERE statement_id IN (SELECT id FROM bank_statements WHERE `+match+`))
+	`, s.AccountID, s.FileSHA256, s.PeriodStart, s.PeriodEnd); err != nil {
+		return nil, err
+	}
 	_, err = tx.Exec(ctx, `DELETE FROM bank_statements WHERE `+match, s.AccountID, s.FileSHA256, s.PeriodStart, s.PeriodEnd)
 	return accounts, err
 }

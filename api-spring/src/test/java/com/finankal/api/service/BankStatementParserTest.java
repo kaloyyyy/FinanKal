@@ -571,4 +571,17 @@ class BankStatementParserTest {
         assertEquals(LocalDate.of(2026, 12, 20), r.lines().get(0).date());
         assertEquals(LocalDate.of(2027, 1, 3), r.lines().get(1).date());
     }
+
+    @Test
+    void mariLoanRepaymentPaysTheLoanButACardBillDoesNot() {
+        LocalDate day = LocalDate.of(2026, 11, 25);
+        BigDecimal amount = new BigDecimal("4666.87");
+
+        assertEquals("MariBank Loan", BankStatementParser.loanPaidBy(Bank.MARIBANK,
+                new Line(day, "Mari Loan (Loan Repayment)", amount, true)));
+        assertNull(BankStatementParser.loanPaidBy(Bank.MARIBANK,
+                new Line(day, "Credit Card Bill Repayment (Loan Repayment)", amount, true)));
+        assertNull(BankStatementParser.loanPaidBy(Bank.MARIBANK,
+                new Line(day, "Mari Loan (Loan Disbursement)", amount, false)));
+    }
 }

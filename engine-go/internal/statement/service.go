@@ -159,7 +159,8 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	counters := map[string]uuid.UUID{}   // income / expense accounts by type and name, looked up once each
 	cashAccounts := map[uuid.UUID]bool{} // the user's own Cash account, once a withdrawal has found it
 	var paidCards []uuid.UUID            // cards a categorised row paid ("Atome"): their bills change
-	var duplicates, transfers []string
+	scheduleLoans := map[uuid.UUID]bool{} // loans paid off by marking installments, not registered in loans
+	var duplicates, transfers, unmatched []string
 	rules, err := categoryRules(ctx, tx, userID)
 	if err != nil {
 		return Result{}, err
@@ -251,6 +252,14 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 				if own != uuid.Nil && ownType == ledger.CREDIT_CARD {
 					paidCards = append(paidCards, own)
 				}
+				// A registered loan (Maya) settles from the ledger; marking it too would count the payment twice.
+				if own != uuid.Nil && ownType == ledger.LIABILITY {
+					var registered bool
+					if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM loans WHERE account_id = $1)`, own).Scan(&registered); err != nil {
+						return Result{}, err
+					}
+					scheduleLoans[own] = !registered
+				}
 			}
 			if counter = own; counter == uuid.Nil {
 				if counter, err = s.ensureAccount(ctx, tx, userID, accountType, name); err != nil {
@@ -274,6 +283,20 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		}
 		if err := s.insertPair(ctx, tx, txID, debit, credit, row.Amount); err != nil {
 			return Result{}, err
+		}
+
+		// One repayment can pay the installments of several loans at once.
+		if row.MoneyOut && scheduleLoans[counter] {
+			paid, err := payInstallments(ctx, tx, userID, counter, txID, row)
+			if err != nil {
+				return Result{}, err
+			}
+			if paid == 0 {
+				unmatched = append(unmatched, fmt.Sprintf("%s · %s · ₱%s went into the loan, but matches no installment due, so none was marked paid.",
+					row.Date.Format("2 Jan 2006"), row.Description, row.Amount.StringFixed(2)))
+			} else {
+				paidCards = append(paidCards, counter) // its payables change, like a card's
+			}
 		}
 
 		// Withdrawn cash counts as spent the same day: Cash → Cash Spending, so the Cash account stays at
@@ -320,6 +343,8 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+
+	warnings = append(warnings, unmatched...)
 
 	if err := tx.Commit(ctx); err != nil {
 		return Result{}, err

@@ -236,9 +236,18 @@ public final class BankStatementParser {
     // "Bills Payment for Maya Personal Loan" (Maya Wallet).
     private static final Pattern MAYA_LOAN_PAYMENT = Pattern.compile("(?i)\\bfor maya personal loan\\b");
 
+    // "Mari Loan (Loan Repayment)" (MariBank); a card's "Bill Repayment (Loan Repayment)" doesn't start this way.
+    private static final Pattern MARI_LOAN_PAYMENT = Pattern.compile("(?i)^mari ?loan\\b.*repayment");
+
     /** The loan account a payment goes into ("Maya Personal Loan"), or null when the row doesn't pay a known loan. */
     public static String loanPaidBy(Bank bank, Line line) {
-        return bank == Bank.MAYA && line.debit() && MAYA_LOAN_PAYMENT.matcher(line.description()).find() ? "Maya Personal Loan" : null;
+        if (!line.debit()) {
+            return null;
+        }
+        if (bank == Bank.MAYA && MAYA_LOAN_PAYMENT.matcher(line.description()).find()) {
+            return "Maya Personal Loan";
+        }
+        return bank == Bank.MARIBANK && MARI_LOAN_PAYMENT.matcher(line.description()).find() ? "MariBank Loan" : null;
     }
 
     /** Name for an account created from a statement: Maya's mobile-number account is the wallet, any other its bank savings. */

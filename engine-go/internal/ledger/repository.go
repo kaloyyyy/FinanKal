@@ -304,6 +304,16 @@ func (r *LedgerRepository) DeleteUserTransactionsTx(
 		return 0, err
 	}
 
+	// Installments paid by those transactions are pending again (and would otherwise block the delete).
+	if _, err := tx.Exec(ctx, `
+		UPDATE scheduled_transaction_occurrences o
+		SET transaction_id = NULL, status = 'PENDING'
+		FROM scheduled_transactions s
+		WHERE s.id = o.scheduled_transaction_id AND s.user_id = $1 AND o.transaction_id IS NOT NULL
+	`, userID); err != nil {
+		return 0, err
+	}
+
 	// user_id can be NULL on older rows, so also match through the entries' accounts.
 	tag, err := tx.Exec(ctx, `
 		DELETE FROM transactions t
