@@ -22,9 +22,11 @@ final class StatementImageText {
     }
 
     /**
-     * The image enlarged and turned black and white, with white-on-black date pills turned the right way round.
-     * Maya prints light gray labels and inverted dates, which tesseract otherwise leaves out.
-     * shortcut: tuned on the light theme; dark-mode screenshots need their own handling.
+     * The image in grayscale at a fixed width, text darkened, with white-on-black date pills turned the right way round.
+     * Maya prints light gray labels and inverted dates, which tesseract otherwise leaves out. Letter edges stay
+     * soft: hard black and white made a "1" read as "7" at some screenshot sizes (₱7,011.46 as ₱7,071.46).
+     * shortcut: width and contrast were tuned on two light-theme screenshots, and Maya shows no balance to catch
+     * a misread; retune with more samples, or compare two readings, if one turns up again.
      */
     static byte[] highContrast(byte[] image) {
         try {
@@ -32,8 +34,9 @@ final class StatementImageText {
             if (source == null) {
                 throw new IllegalArgumentException("The image couldn't be read. Use a PNG or JPG screenshot.");
             }
-            int width = source.getWidth() * 3 / 2;
-            int height = source.getHeight() * 3 / 2;
+            // One size for every phone, so the text is always as tall as what was tested.
+            int width = 1100;
+            int height = source.getHeight() * width / source.getWidth();
             BufferedImage scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
             Graphics2D graphics = scaled.createGraphics();
             graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
@@ -43,7 +46,9 @@ final class StatementImageText {
             BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    out.setRGB(x, y, gray(scaled, x, y) < 215 ? BLACK : WHITE);
+                    // Darkness × 1.6, counted from just under the page's off-white background.
+                    int dark = Math.min(255, Math.max(0, 248 - gray(scaled, x, y)) * 8 / 5);
+                    shade(out, x, y, 255 - dark);
                 }
             }
             // A pill is a band of rows with a solid dark run far longer than any letter stroke.
@@ -67,8 +72,8 @@ final class StatementImageText {
                     int round = (bottom - top + 1) / 2; // the rounded ends become plain background
                     for (int py = top; py <= bottom; py++) {
                         for (int x = left; x <= right; x++) {
-                            boolean text = x >= left + round && x <= right - round && gray(scaled, x, py) > 140;
-                            out.setRGB(x, py, text ? BLACK : WHITE);
+                            boolean inside = x >= left + round && x <= right - round;
+                            shade(out, x, py, inside ? 255 - gray(scaled, x, py) : 255);
                         }
                     }
                     top = -1;
@@ -82,6 +87,11 @@ final class StatementImageText {
         } catch (IOException e) {
             throw new IllegalArgumentException("The image couldn't be read. Use a PNG or JPG screenshot.");
         }
+    }
+
+    /** Sets the stored gray level itself; setRGB would gamma-convert it on a grayscale image. */
+    private static void shade(BufferedImage image, int x, int y, int level) {
+        image.getRaster().setSample(x, y, 0, level);
     }
 
     private static int gray(BufferedImage image, int x, int y) {

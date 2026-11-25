@@ -55,7 +55,7 @@ Shown in the result's skipped list:
 ## Added the same day: Maya Wallet's Transactions screen
 
 `MayaScreenshotParser`, with the same merge and statement rules, into the `Maya Wallet…` account. Screenshots are
-sorted by app, one statement each. Maya images are read from an enlarged black-and-white copy (`highContrast`),
+sorted by app, one statement each. Maya images are read from a fixed-width, darkened grayscale copy (`highContrast`),
 because Tesseract otherwise misses the gray labels and the white-on-black dates. A row needs its wording and its
 sign to agree on the direction. There is no gap check: the screen has nothing that appears daily.
 
