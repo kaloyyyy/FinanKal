@@ -15,9 +15,10 @@
         signed?: boolean; // +/− on accounts that hold or owe money; categories show plain amounts
         selected?: string | null; // the transaction open in the side panel
         onopen: (transactionId: string) => void;
+        only?: (transactionId?: string) => boolean; // hides other rows; month totals still count every entry
     }
 
-    let {entries, billingDay, statementShift, signed = true, selected = null, onopen}: Props = $props();
+    let {entries, billingDay, statementShift, signed = true, selected = null, onopen, only}: Props = $props();
 
     // A plain click opens the side panel; Ctrl/⌘/middle click still opens the full page in a new tab.
     function open(event: MouseEvent, transactionId: string) {
@@ -161,10 +162,15 @@
         }
         return result.reverse();
     });
+
+    // Filtered after grouping, so balances and statement allocation stay those of the whole account.
+    const shown = $derived(only
+        ? months.map((m) => ({ ...m, entries: m.entries.filter((e) => only(e.transactionId)) })).filter((m) => m.entries.length)
+        : months);
 </script>
 
 <div class="space-y-8">
-    {#each months as month}
+    {#each shown as month}
         <section>
             <header class="border-b border-slate-700 pb-3">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

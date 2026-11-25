@@ -1,7 +1,7 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import { deleteLoan, getAccount, getLedgerEntries, getLoanDetails, getUserAccounts, updateCreditCard, updateLoanDetails } from "$lib/server/api/accounts";
 import { createInstallments, deleteInstallments, getPayables, payCardInstallment, updateInstallments } from "$lib/server/api/payables";
-import { createTransaction, deleteTransaction, getTransaction } from "$lib/server/api/transactions";
+import { createTransaction, deleteTransaction, getTransaction, getUserTransactions } from "$lib/server/api/transactions";
 import type { Actions, PageServerLoad } from "./$types";
 
 const USER_ID = "bcc539f6-fc94-4a2e-9ce6-3c03c0560204";
@@ -11,9 +11,17 @@ const isDisbursementFor = (description: string | undefined, accountName: string)
     return text.startsWith(`${accountName.trim().toLowerCase()} `) && text.endsWith(" disbursement");
 };
 
+// shortcut: reads every transaction, 100 (the engine's cap) at a time; put the other accounts on the ledger entries API if this gets slow.
+async function allTransactions() {
+    const first = await getUserTransactions(USER_ID, 100);
+    const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(first.total / 100) - 1) },
+        (_, i) => getUserTransactions(USER_ID, 100, (i + 1) * 100)));
+    return [first, ...rest].flatMap((page) => page.transactions);
+}
+
 export const load: PageServerLoad = async ({ params }) => {
     try {
-        const [account, entries, payables, accounts] = await Promise.all([
+        const [account, entries, payables, accounts, transactions] = await Promise.all([
             getAccount(params.id),
             getLedgerEntries(params.id),
             // The page still loads without deadlines if they can't be fetched.
@@ -25,8 +33,25 @@ export const load: PageServerLoad = async ({ params }) => {
             getUserAccounts(USER_ID).catch((e) => {
                 console.error("Accounts failed to load:", e);
                 return [];
+            }),
+            // Only needed to filter the ledger by the other account.
+            allTransactions().catch((e) => {
+                console.error("Transactions failed to load:", e);
+                return [];
             })
         ]);
+        // Each ledger transaction's other accounts.
+        const inLedger = new Set(entries.map((entry) => entry.transactionId));
+        const otherNames = new Map<string, string>();
+        const counterparts: Record<string, string[]> = {};
+        for (const transaction of transactions) {
+            if (!inLedger.has(transaction.id)) continue;
+            for (const entry of transaction.entries) {
+                if (entry.accountId === params.id) continue;
+                otherNames.set(entry.accountId, entry.accountName ?? "Unknown account");
+                (counterparts[transaction.id] ??= []).push(entry.accountId);
+            }
+        }
         const loan = account.type === "LIABILITY" ? await getLoanDetails(USER_ID, params.id).catch(() => null) : null;
         const assets = accounts.filter((a) => a.type === "ASSET");
         const linkedEntry = (matches: (description: string | undefined) => boolean) => entries.find((entry) => matches(entry.description) && entry.transactionId);
@@ -58,6 +83,8 @@ export const load: PageServerLoad = async ({ params }) => {
         return {
             account: card ? { ...account, creditLimit: card.creditLimit, billingDay: card.billingDay, statementShift: card.statementShift, paymentDueDays: card.paymentDueDays, dueRule: card.dueRule } : account,
             entries,
+            counterparts,
+            otherAccounts: [...otherNames].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
             loan,
             disbursementAlreadyRecorded: account.type === "LIABILITY" && entries.some((entry) => isDisbursementFor(entry.description, account.name)),
             // This account's own deadlines (a loan's installments, a card's bills), soonest first.

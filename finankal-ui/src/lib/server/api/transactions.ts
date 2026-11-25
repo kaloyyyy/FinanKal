@@ -115,11 +115,13 @@ export interface TransactionsResponse {
  * Get all transactions for a user.
  */
 export async function getUserTransactions(
-    userId: string
+    userId: string,
+    limit = 50,
+    offset = 0
 ): Promise<TransactionsResponse> {
 
     const response = await fetch(
-        `${API_URL}/api/users/${userId}/transactions`
+        `${API_URL}/api/users/${userId}/transactions?limit=${limit}&offset=${offset}`
     );
 
     if (!response.ok) {

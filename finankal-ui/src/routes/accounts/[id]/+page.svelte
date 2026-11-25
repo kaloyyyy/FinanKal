@@ -17,6 +17,9 @@
     let dialog: ReturnType<typeof InstallmentDialog>;
     let drawer: ReturnType<typeof TransactionDrawer>;
     let selected = $state<string | null>(null);
+    // The ledger's account filter belongs to the account it was picked on.
+    let picked = $state({ on: "", other: "" });
+    const other = $derived(picked.on === data.account.id ? picked.other : "");
     const field = "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white";
 
     const KIND: Record<string, string> = {
@@ -208,8 +211,21 @@
         {/if}
 
         <section aria-labelledby="ledger-heading" class={`min-w-0 space-y-4 ${repayment ? "@4xl:col-start-1 @4xl:row-start-1" : ""}`}>
-            <h2 id="ledger-heading" class="text-lg font-semibold text-white">Transactions</h2>
-            <LedgerTable entries={data.entries} billingDay={data.account.billingDay} statementShift={data.account.statementShift}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="ledger-heading" class="text-lg font-semibold text-white">Transactions</h2>
+                {#if data.otherAccounts.length}
+                    <label class="flex items-center gap-2 text-sm text-slate-400">Account
+                        <select value={other} onchange={(e) => (picked = { on: data.account.id, other: e.currentTarget.value })}
+                                class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                            <option value="">All accounts</option>
+                            {#each data.otherAccounts as a (a.id)}
+                                <option value={a.id}>{a.name}</option>
+                            {/each}
+                        </select>
+                    </label>
+                {/if}
+            </div>
+            <LedgerTable entries={data.entries} only={other ? (id) => !!id && !!data.counterparts[id]?.includes(other) : undefined} billingDay={data.account.billingDay} statementShift={data.account.statementShift}
                          signed={money} {selected} onopen={(id) => drawer.open(id)} />
         </section>
     </div>
