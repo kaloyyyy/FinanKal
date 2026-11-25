@@ -7,7 +7,7 @@
     let track: HTMLDivElement;
     let active = $state(0);
 
-    // Wide screens show all three side by side. Narrower ones swipe, with the next card peeking in;
+    // Wide screens show them in a grid. Narrower ones swipe, with the next card peeking in;
     // the dots there show where you are and jump to a card.
     function cardStep() {
         const first = track.children[0] as HTMLElement | undefined;
@@ -31,7 +31,7 @@
     <div
             bind:this={track}
             onscroll={onScroll}
-            class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-2 2xl:grid-cols-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
     >
         {#each slides as slide (slide.tile.question)}
             <div class="w-[85%] shrink-0 snap-start sm:w-[60%] lg:w-auto">

@@ -40,18 +40,22 @@
     // Null if payables couldn't be loaded: the single balance panel shows instead.
     const positionSlides = $derived.by(() => {
         if (!data.netPosition) return null;
-        const { positions, thisMonth, nextMonth, salaryInto } = data.netPosition;
-        const tiles = positionTiles(positions, thisMonth.month, nextMonth.month, (m) => formatMonth(`${m}-01`));
+        const { positions, thisMonth, nextMonth, monthAfter, salaryInto } = data.netPosition;
+        const months = [thisMonth, nextMonth, monthAfter];
+        const tiles = positionTiles(positions, months.map((m) => m.month), (m) => formatMonth(`${m}-01`));
         const byAccount = held.filter((a) => a.type === 'ASSET');
-        // Next month's salary, shown under the account it's paid into (UnionBank Payroll today).
-        const salary = salaryInto && positions.salary > 0
-            ? [{ id: `salary-${salaryInto.id}`, name: salaryInto.name, label: `Predicted salary (${salaryInto.name})`, amount: positions.salary, predicted: true }]
+        // Predicted salary, shown under the account it's paid into (UnionBank Payroll today).
+        const salary = (amount: number) => salaryInto && amount > 0
+            ? [{ id: `salary-${salaryInto.id}`, name: salaryInto.name, label: `Predicted salary (${salaryInto.name})`, amount, predicted: true }]
             : undefined;
-        // Every slide starts from your bank and wallet balances; what's owed or due is split by the account it pays down.
+        // This month starts from your bank and wallet balances, later ones from what's left over;
+        // what's owed or due is split by the account it pays down.
         const slices = [
             { 0: byAccount, 1: owed },
-            { 0: byAccount, 1: slicesByAccount(thisMonth.items) },
-            { 0: byAccount, ...(salary ? { 1: salary } : {}), 2: slicesByAccount(nextMonth.items) }
+            ...months.map((m, i) => {
+                const pay = salary(positions.months[i].salary);
+                return { ...(i === 0 ? { 0: byAccount } : {}), ...(pay ? { 1: pay } : {}), 2: slicesByAccount(m.items) };
+            })
         ];
         return tiles.map((tile, i) => ({ tile, slices: slices[i] }));
     });

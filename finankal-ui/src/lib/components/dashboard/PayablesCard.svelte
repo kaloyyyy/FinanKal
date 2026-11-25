@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { currency } from "$lib/utils/currency";
     import { formatDate, formatMonth } from "$lib/utils/date";
-    import { positionTiles, type CardLimit, type NetPositions, type Payable, type PayableMonth } from "$lib/utils/payables";
+    import { positionTiles, runForecast, type CardLimit, type NetPositions, type Payable, type PayableMonth } from "$lib/utils/payables";
     import type { UnionBankInstallmentPlan } from "$lib/utils/unionBankInstallments";
     import type { Account } from "$lib/server/api/accounts";
     import NetPositionTile from "./NetPositionTile.svelte";
@@ -11,6 +11,7 @@
     let {
         thisMonth,
         nextMonth,
+        monthAfter,
         positions,
         paikot,
         paikotThisMonth,
@@ -20,14 +21,14 @@
         cardLimits,
         accounts,
         userId
-    }: { thisMonth: PayableMonth; nextMonth: PayableMonth; positions: NetPositions; paikot: PayableMonth; paikotThisMonth: PayableMonth; paikotMonth: string; paikotMoves: Payable[]; paikotError?: string; cardLimits: CardLimit[]; accounts: Account[]; userId: string } = $props();
+    }: { thisMonth: PayableMonth; nextMonth: PayableMonth; monthAfter: PayableMonth; positions: NetPositions; paikot: PayableMonth; paikotThisMonth: PayableMonth; paikotMonth: string; paikotMoves: Payable[]; paikotError?: string; cardLimits: CardLimit[]; accounts: Account[]; userId: string } = $props();
     const left = (amount: number) => (amount < 0 ? "text-amber-300" : "text-slate-200");
 
     const month = (key: string) => formatMonth(`${key}-01`);
     const plansKey = `finankal-card-installments-v1-${userId}`;
     let cardPlans = $state<UnionBankInstallmentPlan[]>([]);
     let plansReady = $state(false);
-    const nextInstallments = $derived.by(() => cardPlans.flatMap((plan) => {
+    const planDues = (key: string) => cardPlans.flatMap((plan) => {
         const card = accounts.find((account) => account.id === plan.cardId);
         if (!card) return [];
         return plan.rows.filter((row) => row.number >= plan.nextNumber && row.number > 0).flatMap((row) => {
@@ -36,16 +37,21 @@
             const targetMonth = month - 1 + offset;
             const endDay = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
             const dueDate = new Date(Date.UTC(year, targetMonth, Math.min(day, endDay))).toISOString().slice(0, 10);
-            return dueDate.slice(0, 7) === nextMonth.month ? [{
+            return dueDate.slice(0, 7) === key ? [{
                 name: plan.name, accountId: card.id, accountName: card.name, dueDate,
                 amount: row.principal + row.interest, installmentNumber: row.number, installments: plan.term,
                 principal: row.principal, interest: row.interest
             } satisfies Payable & { principal: number; interest: number }] : [];
         });
-    }));
+    });
+    const nextInstallments = $derived(planDues(nextMonth.month));
     const dueNextMonth = $derived({ ...nextMonth, total: nextMonth.total + nextInstallments.reduce((sum, item) => sum + item.amount, 0), items: [...nextMonth.items, ...nextInstallments].sort((a, b) => a.dueDate.localeCompare(b.dueDate)) });
-    const forecastPositions = $derived({ ...positions, dueNextMonth: positions.dueNextMonth + nextInstallments.reduce((sum, item) => sum + item.amount, 0), nextMonth: positions.money + positions.salary - positions.dueNextMonth - nextInstallments.reduce((sum, item) => sum + item.amount, 0) });
-    const tiles = $derived(positionTiles(forecastPositions, thisMonth.month, nextMonth.month, month));
+    const total = (items: { amount: number }[]) => items.reduce((sum, item) => sum + item.amount, 0);
+    const forecastPositions = $derived.by(() => {
+        const planned = [0, total(nextInstallments), total(planDues(monthAfter.month))];
+        return { ...positions, months: runForecast(positions.money, positions.months.map((m, i) => ({ ...m, due: m.due + planned[i] }))) };
+    });
+    const tiles = $derived(positionTiles(forecastPositions, [thisMonth.month, nextMonth.month, monthAfter.month], month));
     const dues = $derived([
         { label: "Due this month", ...thisMonth },
         { label: "Due next month", ...dueNextMonth }
@@ -72,10 +78,10 @@
 <section class="rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="positions-heading">
     <div class="p-6 pb-2">
         <h2 id="positions-heading" class="text-lg font-semibold text-white">Net position</h2>
-        <p class="mt-1 text-sm text-slate-400">What you have against what you owe, now and for the next two months.</p>
+        <p class="mt-1 text-sm text-slate-400">What you have against what you owe, now, this month and over the next two.</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 p-6 pt-4 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 p-6 pt-4 md:grid-cols-2 xl:grid-cols-4">
         {#each tiles as tile}
             <NetPositionTile {tile} />
         {/each}

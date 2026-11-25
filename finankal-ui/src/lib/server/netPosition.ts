@@ -7,7 +7,7 @@ const SALARY_ACCOUNT = "Salary Income";
 const SALARY_MONTHS = 3;
 
 /**
- * Net position now, this month and next month, plus the installments behind them.
+ * Net position now, this month and the next two, plus the installments behind them.
  * Null when payables can't be loaded, so a page can leave the section out instead of failing.
  */
 export async function loadNetPositions(
@@ -69,13 +69,15 @@ export async function loadNetPositions(
     return {
         thisMonth: due.thisMonth,
         nextMonth: due.nextMonth,
+        monthAfter: due.monthAfter,
         paikot: moved.nextMonth,
         paikotThisMonth: moved.thisMonth,
         paikotMonth,
         // Every due a link moves, soonest charge first: what to pay with which card, and when.
         paikotMoves: payables.filter((p) => p.paikot).sort((a, b) => a.paikot!.payBy.localeCompare(b.paikot!.payBy)),
         cardLimits: cardLimits(accounts, current,due.thisMonth.month, due.nextMonth.month),
-        positions: netPositions(accounts, payHistory, thisMonthPay, due.thisMonth.total, due.nextMonth.total),
+        positions: netPositions(accounts, payHistory, thisMonthPay,
+            [due.thisMonth.total, due.nextMonth.total, due.monthAfter.total]),
         salaryInto: salaryInto ? { id: salaryInto.id, name: salaryInto.name } : null
     };
 }
