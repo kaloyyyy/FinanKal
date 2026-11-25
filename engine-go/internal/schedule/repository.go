@@ -499,12 +499,14 @@ func (r *ScheduleRepository) PayCardInstallment(ctx context.Context, userID, occ
 	defer tx.Rollback(ctx)
 	var cardID, sourceID uuid.UUID
 	var amount decimal.Decimal
-	err = tx.QueryRow(ctx, `SELECT a.id,s.source_account_id,o.amount FROM scheduled_transaction_occurrences o JOIN scheduled_transactions s ON s.id=o.scheduled_transaction_id JOIN accounts a ON a.id=s.destination_account_id JOIN accounts src ON src.id=s.source_account_id WHERE o.id=$1 AND s.user_id=$2 AND s.active AND o.status='PENDING' AND a.user_id=$2 AND src.user_id=$2 AND a.type='CREDIT_CARD' AND src.type='ASSET' FOR UPDATE OF o`, occurrenceID, userID).Scan(&cardID, &sourceID, &amount)
+	var description string
+	// A loan in the loans table settles its installments from the ledger (loan.Settle); completing one here would count the payment twice.
+	err = tx.QueryRow(ctx, `SELECT a.id,s.source_account_id,o.amount,CASE WHEN a.type='CREDIT_CARD' THEN 'Credit card installment payment' ELSE 'Loan installment payment'||COALESCE(' #'||o.installment_number,'') END FROM scheduled_transaction_occurrences o JOIN scheduled_transactions s ON s.id=o.scheduled_transaction_id JOIN accounts a ON a.id=s.destination_account_id JOIN accounts src ON src.id=s.source_account_id WHERE o.id=$1 AND s.user_id=$2 AND s.active AND o.status='PENDING' AND a.user_id=$2 AND src.user_id=$2 AND (a.type='CREDIT_CARD' OR (a.type='LIABILITY' AND NOT EXISTS (SELECT 1 FROM loans l WHERE l.account_id=a.id))) AND src.type='ASSET' FOR UPDATE OF o`, occurrenceID, userID).Scan(&cardID, &sourceID, &amount, &description)
 	if err != nil {
 		return uuid.Nil, uuid.Nil, uuid.Nil, err
 	}
 	var txID uuid.UUID
-	if err := tx.QueryRow(ctx, `INSERT INTO transactions (user_id,description,created_at) VALUES ($1,$2,$3) RETURNING id`, userID, "Credit card installment payment", at).Scan(&txID); err != nil {
+	if err := tx.QueryRow(ctx, `INSERT INTO transactions (user_id,description,created_at) VALUES ($1,$2,$3) RETURNING id`, userID, description, at).Scan(&txID); err != nil {
 		return uuid.Nil, uuid.Nil, uuid.Nil, err
 	}
 	// The card DEBIT is the payment; bills pick it up from the ledger, so the statement total is left alone.

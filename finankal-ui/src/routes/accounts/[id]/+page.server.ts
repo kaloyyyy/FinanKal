@@ -110,14 +110,13 @@ export const actions: Actions = {
 
             let amount = Number(oldest.amount);
             if (!(amount > 0 && Number.isFinite(amount))) return fail(400, { payError: "This installment has an invalid amount." });
+            // Only a registered loan has details; its installments settle from the ledger. Others are marked paid by the engine.
+            const registeredLoan = account.type === "LIABILITY" ? await getLoanDetails(USER_ID, params.id).catch(() => null) : null;
             if (paymentAmount !== null) {
                 if (typeof paymentAmount !== "string" || !Number.isFinite(Number(paymentAmount))) return fail(400, { payError: "Enter a valid payment amount." });
                 const requestedCents = Math.round(Number(paymentAmount) * 100);
                 const dueCents = Math.round(amount * 100);
-                const mayaLoan = account.type === "LIABILITY" && account.name.toLowerCase().includes("maya")
-                    ? await getLoanDetails(USER_ID, params.id).catch(() => null)
-                    : null;
-                if (mayaLoan) {
+                if (registeredLoan && account.name.toLowerCase().includes("maya")) {
                     const outstandingCents = Math.round(Math.max(0, -account.balance) * 100);
                     if (requestedCents < dueCents) return fail(400, { payError: "Payment must cover at least the next installment." });
                     if (requestedCents > outstandingCents) return fail(400, { payError: "Payment cannot exceed the current outstanding loan balance." });
@@ -128,7 +127,7 @@ export const actions: Actions = {
             }
             const number = oldest.installmentNumber ? ` #${oldest.installmentNumber}` : "";
             const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
-            if (account.type === "CREDIT_CARD") await payCardInstallment(USER_ID, oldest.occurrenceId, typeof linkTransactionId === "string" && linkTransactionId ? linkTransactionId : undefined);
+            if (!registeredLoan) await payCardInstallment(USER_ID, oldest.occurrenceId, typeof linkTransactionId === "string" && linkTransactionId ? linkTransactionId : undefined);
             else await createTransaction({
                     description: `Loan installment payment${number}${amount > Number(oldest.amount) ? " (advance)" : ""}`, date: today,
                     entries: [{ accountId: oldest.accountId, amount, type: "DEBIT" }, { accountId: oldest.sourceAccountId, amount, type: "CREDIT" }]
