@@ -30,9 +30,9 @@
     const imported = $derived(form?.results?.filter((r) => r.status === "IMPORTED") ?? []);
     const totalRecorded = $derived(imported.reduce((sum, r) => sum + r.imported, 0));
 
-    // PDFs, or the .xlsx transaction history UnionBank exports.
+    // PDFs, the .xlsx transaction history UnionBank exports, the .csv BDO exports, or MariBank screenshots.
     function isPdf(f: File) {
-        return f.type === "application/pdf" || /\.(pdf|xlsx)$/i.test(f.name);
+        return f.type === "application/pdf" || /\.(pdf|xlsx|csv|png|jpe?g)$/i.test(f.name);
     }
 
     /** Adds files to the list (same name and size = same file) and mirrors the list into the real input. */
@@ -41,7 +41,7 @@
         const chosen = Array.from(list);
         const notPdf = chosen.filter((f) => !isPdf(f));
         fileError = notPdf.length
-            ? `${notPdf.map((f) => f.name).join(", ")} ${notPdf.length === 1 ? "isn't a PDF or .xlsx file" : "aren't PDF or .xlsx files"}. Download statements as PDFs (or UnionBank's .xlsx) from your bank's app or website.`
+            ? `${notPdf.map((f) => f.name).join(", ")} ${notPdf.length === 1 ? "isn't a PDF, .xlsx, .csv or image file" : "aren't PDF, .xlsx, .csv or image files"}. Download statements as PDFs (or UnionBank's .xlsx) from your bank's app or website, or screenshot MariBank's Transaction History.`
             : "";
         const fresh = chosen.filter((f) => isPdf(f) && !files.some((g) => g.name === f.name && g.size === f.size));
         files = [...files, ...fresh];
@@ -182,7 +182,7 @@
                                     {plural(result.skipped.length, "row needs", "rows need")} your review
                                 </h3>
                                 <p class="mt-1 text-sm leading-6 text-slate-400">
-                                    The statement doesn't show whether money went in or out on these, so they were left out.
+                                    These couldn't be recorded with certainty, so check them against your bank's app.
                                 </p>
                                 <ul class="mt-3 divide-y divide-slate-800 overflow-hidden rounded-xl border border-amber-500/20 bg-amber-500/5">
                                     {#each result.skipped as row}
@@ -262,7 +262,7 @@
                         name="files"
                         type="file"
                         multiple
-                        accept="application/pdf,.pdf,.xlsx"
+                        accept="application/pdf,.pdf,.xlsx,.csv,.png,.jpg,.jpeg"
                         class="peer sr-only"
                         aria-labelledby="file-heading"
                         aria-describedby={fileError ? "file-error" : undefined}
@@ -289,7 +289,7 @@
                     <p class="mt-4 text-sm font-semibold text-white">
                         {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span>
                     </p>
-                    <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx) up to 10 MB each, any months, any banks</p>
+                    <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank screenshots) up to 10 MB each, any months, any banks</p>
                 </label>
 
                 {#if files.length}

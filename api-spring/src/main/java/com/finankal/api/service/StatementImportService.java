@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -71,13 +72,20 @@ public class StatementImportService {
 
         List<StatementImportResultDto> results = new ArrayList<>();
         List<Parsed> ready = new ArrayList<>();
+        List<Upload> screenshots = new ArrayList<>(); // all of one upload's images make one statement
         for (Upload upload : uploads) {
+            if (upload.fileName() != null && upload.fileName().toLowerCase(Locale.ROOT).matches(".*\\.(png|jpe?g)")) {
+                screenshots.add(upload);
+                continue;
+            }
             try {
                 if (upload.pdf().length == 0) {
                     throw new IllegalArgumentException("The file is empty.");
                 }
-                boolean xlsx = upload.fileName() != null && upload.fileName().toLowerCase(Locale.ROOT).endsWith(".xlsx");
-                String text = xlsx ? StatementXlsxText.extract(upload.pdf(), password) : StatementPdfText.extract(upload.pdf(), password);
+                String name = upload.fileName() == null ? "" : upload.fileName().toLowerCase(Locale.ROOT);
+                String text = name.endsWith(".csv") ? StatementCsvText.extract(upload.pdf())
+                        : name.endsWith(".xlsx") ? StatementXlsxText.extract(upload.pdf(), password)
+                        : StatementPdfText.extract(upload.pdf(), password);
                 if (LoanDisclosureParser.isDisclosure(text)) {
                     // Loans first, so statements in the same upload can pay into them.
                     results.add(sendLoan(upload, LoanDisclosureParser.parse(text), userId));
@@ -86,6 +94,14 @@ public class StatementImportService {
                 }
             } catch (IllegalArgumentException e) {
                 results.add(StatementImportResultDto.notImported(upload.fileName(), Status.FAILED, null, e.getMessage()));
+            }
+        }
+        if (!screenshots.isEmpty()) {
+            String label = screenshots.size() == 1 ? screenshots.get(0).fileName() : screenshots.size() + " screenshots";
+            try {
+                ready.add(parseScreenshots(label, screenshots, bank));
+            } catch (IllegalArgumentException e) {
+                results.add(StatementImportResultDto.notImported(label, Status.FAILED, null, e.getMessage()));
             }
         }
         // Oldest first, so each statement's balance check already includes the months before it.
@@ -173,6 +189,22 @@ public class StatementImportService {
         BankStatementParser.CardSummary bill = bank.card ? BankStatementParser.cardSummary(text) : null;
         return new Parsed(upload.fileName(), bank, parsed, BankStatementParser.accountNumber(text, bank), start, end,
                 sha256(upload.pdf()), bill);
+    }
+
+    /** MariBank is the only app whose screenshots are read; they print no account number or balances. */
+    private static Parsed parseScreenshots(String label, List<Upload> screenshots, Bank chosen) {
+        if (chosen != null && chosen != Bank.MARIBANK) {
+            throw new IllegalArgumentException("Only MariBank screenshots can be imported.");
+        }
+        BankStatementParser.Result result = MariScreenshotParser.parse(
+                screenshots.stream().map(s -> StatementImageText.extract(s.pdf())).toList());
+        if (result.lines().isEmpty()) {
+            throw new IllegalArgumentException("No transactions were read. " + String.join(" ", result.skipped()));
+        }
+        // The same images in any order are the same statement.
+        String hashes = String.join("", screenshots.stream().map(s -> sha256(s.pdf())).sorted().toList());
+        return new Parsed(label, Bank.MARIBANK, result, null, result.periodStart(), result.periodEnd(),
+                sha256(hashes.getBytes(StandardCharsets.UTF_8)), null);
     }
 
     private StatementImportResultDto send(Parsed p, String userId, String accountId, boolean replace) {

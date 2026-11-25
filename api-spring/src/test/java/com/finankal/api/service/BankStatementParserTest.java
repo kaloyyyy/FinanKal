@@ -262,6 +262,22 @@ class BankStatementParserTest {
         assertTrue(r.skipped().isEmpty());
     }
 
+    /** BDO's transactions.csv goes through the same parser as the PDF. */
+    @Test
+    void bdoCsv() {
+        String csv = """
+                Account number(BBAN),Account name,Counter party account number,Counter party name,Currency,Amount,Credit/debit indicator,Book date,Transaction type,Transaction group,Transaction reference,Instructed currency,currency exchange rate,Instructed amount,Description,Category,Check number
+                001234567890,mine,,Sent via InstaPay SEA ****2043,PHP,39500.00,Debit,"Nov 06, 2026",General,Transaction,1,PHP,,39500.00,POB IBFT BN-1 IBTW,,
+                001234567890,mine,,Received from Other Bank,PHP,1200.50,Credit,"Nov 16, 2026",General,Transaction,2,PHP,,1200.50,IBTD 1,,
+                """;
+        String text = StatementCsvText.extract(csv.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(Bank.BDO, BankStatementParser.detectBank(text));
+        assertEquals("001234567890", BankStatementParser.accountNumber(text, Bank.BDO));
+        Result r = BankStatementParser.parse(text, Bank.BDO);
+        assertEquals(new Line(LocalDate.of(2026, 11, 6), "Sent via InstaPay SEA ****2043 POB IBFT BN-1 IBTW", new BigDecimal("39500.00"), true), r.lines().get(0));
+        assertEquals(new Line(LocalDate.of(2026, 11, 16), "Received from Other Bank IBTD 1", new BigDecimal("1200.50"), false), r.lines().get(1));
+    }
+
     /** GCash lists failed loads as debits and doesn't list their reversals; the running balance is followed. */
     @Test
     void gcashFollowsRunningBalance() {
