@@ -155,7 +155,8 @@ func deleteOpeningBalances(ctx context.Context, tx pgx.Tx, accountID uuid.UUID) 
 	return err
 }
 
-// balanceBefore is the account's balance (debits − credits) from transactions dated before at.
+// balanceBefore is the account's balance (debits − credits) from transactions dated before at, plus the
+// opening balance dated at itself: a statement starts with it.
 func balanceBefore(ctx context.Context, tx pgx.Tx, accountID uuid.UUID, at time.Time) (decimal.Decimal, error) {
 	var balance decimal.Decimal
 	err := tx.QueryRow(ctx, `
