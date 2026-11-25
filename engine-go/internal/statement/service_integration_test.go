@@ -499,7 +499,7 @@ func TestNamedTransferWithFeeJoinsAndBooksTheFee(t *testing.T) {
 	// Without the bank's name, a ₱15 gap is a different movement.
 	f2 := setup(t)
 	f2.importOK(f2.october())
-	sent.Description = "Sent to SEA"
+	sent.Description = "Sent to Juan" // not "SEA": that is MariBank's code
 	if result := f2.importOK(f2.payroll(sent)); len(result.Transfers) != 0 {
 		t.Fatalf("transfers = %v, want none", result.Transfers)
 	}

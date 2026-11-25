@@ -57,7 +57,7 @@ class BankStatementParserTest {
         Result r = BankStatementParser.parse("""
                 01/22/2026 Something 99.00
                 Ref 12 not a date 10.00
-                """, Bank.BDO);
+                """, Bank.BPI); // not BDO: its unsigned amounts are money in
 
         assertTrue(r.lines().isEmpty());
         assertEquals(1, r.skipped().size());
@@ -246,6 +246,9 @@ class BankStatementParserTest {
                 33RVERBNKSFL
                 BDO
                 Mar 4, 2026 W/D FR SAV BDO W/D FR SAV BDO/008332 -PHP25,000.00
+                /008332 33RVERBNKSFL BDO
+                33RVERBNKSFL
+                BDO
                 Page 2 of 2
                 """;
         assertEquals(Bank.BDO, BankStatementParser.detectBank(text));
@@ -398,9 +401,9 @@ class BankStatementParserTest {
         LocalDate day = LocalDate.of(2026, 10, 14);
         BigDecimal amount = new BigDecimal("19155.05");
         assertEquals("Salary Income", BankStatementParser.category(Bank.UNIONBANK, new Line(day, "S55093995 Dela Cruz, Juan", amount, false)));
-        // Transfers in, ATM withdrawals and other banks keep the default.
+        // Transfers in and other banks keep the default; an ATM withdrawal is cash, not salary.
         assertEquals("", BankStatementParser.category(Bank.UNIONBANK, new Line(day, "UB100001 Received from JUAN DELA CRUZ SEA 1", amount, false)));
-        assertEquals("", BankStatementParser.category(Bank.UNIONBANK, new Line(day, "S57762549 OFF-US ATM WITHDRAWAL", amount, true)));
+        assertEquals("Cash", BankStatementParser.category(Bank.UNIONBANK, new Line(day, "S57762549 OFF-US ATM WITHDRAWAL", amount, true)));
         assertEquals("", BankStatementParser.category(Bank.MARIBANK, new Line(day, "S55093995 Dela Cruz, Juan", amount, false)));
     }
 
