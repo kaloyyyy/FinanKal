@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { enhance } from "$app/forms";
+    import TransactionEditForm from "$lib/components/transactions/TransactionEditForm.svelte";
     import { formatDate as formatDay } from "$lib/utils/date";
     let { data, form } = $props();
 
@@ -41,34 +41,7 @@
         Math.abs(totalDebit - totalCredit) < 0.01
     );
 
-    // ---- Editing: description, day, and each entry's account and amount (entries can't be added or removed).
-    type Draft = { description: string; date: string; entries: { id: string; accountId: string; amount: number; type: "DEBIT" | "CREDIT" }[] };
     let editing = $state(false);
-    let saving = $state(false);
-    let draft = $state<Draft>({ description: "", date: "", entries: [] });
-
-    function startEditing() {
-        draft = {
-            description: data.transaction.description ?? "",
-            // The day as it reads in the Philippines (en-CA formats as yyyy-MM-dd).
-            date: new Date(data.transaction.createdAt).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }),
-            entries: (data.transaction.entries ?? []).map((e: any) => ({
-                id: e.id, accountId: e.accountId, amount: Number(e.amount), type: e.type
-            }))
-        };
-        editing = true;
-    }
-
-    // A two-entry transaction (most of them) has one amount: changing it changes both sides.
-    const twoSided = $derived(draft.entries.length === 2);
-    function setAmount(value: number) {
-        for (const e of draft.entries) e.amount = value;
-    }
-    const draftBalanced = $derived(
-        Math.abs(draft.entries.reduce((sum, e) => sum + (e.type === "DEBIT" ? 1 : -1) * (Number(e.amount) || 0), 0)) < 0.005
-    );
-
-    const accounts = $derived([...data.accounts].sort((a, b) => a.name.localeCompare(b.name)));
 
     function confirmDelete(event: SubmitEvent) {
         if (!confirm(`Delete "${data.transaction.description}"? This can't be undone.`)) {
@@ -118,7 +91,7 @@
             </span>
 
             {#if !editing}
-                <button type="button" onclick={startEditing}
+                <button type="button" onclick={() => (editing = true)}
                         class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500">
                     Edit
                 </button>
@@ -145,85 +118,14 @@
 
     {#if editing}
 
-        <!-- Edit -->
-
-        <form method="POST" action="?/update"
-              class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5"
-              use:enhance={() => {
-                  saving = true;
-                  return async ({ result, update }) => {
-                      saving = false;
-                      if (result.type === "success") editing = false;
-                      await update();
-                  };
-              }}>
-
-            <input type="hidden" name="transaction" value={JSON.stringify(draft)} />
-
-            <div class="grid gap-4 md:grid-cols-[1fr_12rem]">
-                <label class="space-y-1.5">
-                    <span class="text-sm text-slate-400">Description</span>
-                    <input bind:value={draft.description} required
-                           class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none" />
-                </label>
-                <label class="space-y-1.5">
-                    <span class="text-sm text-slate-400">Date</span>
-                    <input type="date" bind:value={draft.date} required
-                           class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none" />
-                </label>
-            </div>
-
-            {#if twoSided}
-                <label class="block max-w-xs space-y-1.5">
-                    <span class="text-sm text-slate-400">Amount</span>
-                    <input type="number" min="0.01" step="0.01" required
-                           value={draft.entries[0].amount}
-                           oninput={(e) => setAmount(Number(e.currentTarget.value))}
-                           class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-right text-white tabular-nums focus:border-blue-500 focus:outline-none" />
-                </label>
-            {/if}
-
-            <div class="space-y-3">
-                {#each draft.entries as entry, i (entry.id)}
-                    <div class="grid items-end gap-3 md:grid-cols-[6rem_1fr_10rem]">
-                        <span class={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-medium ${typeClass(entry.type)}`}>
-                            {entry.type}
-                        </span>
-                        <label class="space-y-1.5">
-                            <span class="sr-only">Account for entry {i + 1}</span>
-                            <select bind:value={entry.accountId}
-                                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
-                                {#each accounts as account (account.id)}
-                                    <option value={account.id}>{account.name}</option>
-                                {/each}
-                            </select>
-                        </label>
-                        {#if !twoSided}
-                            <label class="space-y-1.5">
-                                <span class="sr-only">Amount for entry {i + 1}</span>
-                                <input type="number" min="0.01" step="0.01" required bind:value={entry.amount}
-                                       class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-right text-white tabular-nums focus:border-blue-500 focus:outline-none" />
-                            </label>
-                        {/if}
-                    </div>
-                {/each}
-            </div>
-
-            {#if !draftBalanced}
-                <p class="text-sm text-red-300">Debits and credits must add up to the same amount.</p>
-            {/if}
-
-            <div class="flex justify-end gap-3">
-                <button type="button" onclick={() => (editing = false)}
-                        class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800">
-                    Cancel
-                </button>
-                <button type="submit" disabled={saving || !draftBalanced}
-                        class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50">
-                    {saving ? "Saving…" : "Save"}
-                </button>
-            </div>
-        </form>
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <TransactionEditForm transaction={data.transaction} accounts={data.accounts} action="?/update"
+                                 oncancel={() => (editing = false)}
+                                 onresult={async (result, update) => {
+                                     if (result.type === "success") editing = false;
+                                     await update();
+                                 }} />
+        </div>
 
     {:else}
 

@@ -12,9 +12,19 @@
         entries: LedgerEntryDto[];
         billingDay?: number;
         statementShift?: string;
+        signed?: boolean; // +/− on accounts that hold or owe money; categories show plain amounts
+        selected?: string | null; // the transaction open in the side panel
+        onopen: (transactionId: string) => void;
     }
 
-    let {entries, billingDay, statementShift}: Props = $props();
+    let {entries, billingDay, statementShift, signed = true, selected = null, onopen}: Props = $props();
+
+    // A plain click opens the side panel; Ctrl/⌘/middle click still opens the full page in a new tab.
+    function open(event: MouseEvent, transactionId: string) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        onopen(transactionId);
+    }
     const byStatement = $derived(Number(billingDay) > 0);
 
     interface Month {
@@ -153,124 +163,63 @@
     });
 </script>
 
-<div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+<div class="space-y-8">
+    {#each months as month}
+        <section>
+            <header class="border-b border-slate-700 pb-3">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 class="font-semibold text-white">{month.label}</h3>
+                    {#if byStatement}
+                        <span class={`text-sm font-semibold tabular-nums ${Math.abs(month.end) < 0.005 ? "text-emerald-300" : month.end < 0 ? "text-amber-300" : "text-blue-300"}`}>
+                            {Math.abs(month.end) < 0.005 ? "Paid" : month.end < 0 ? `Still owed ${currency.format(-month.end)}` : `Credit balance ${currency.format(month.end)}`}
+                        </span>
+                    {:else}
+                        <span class="font-semibold text-white tabular-nums">{currency.format(month.end)}</span>
+                    {/if}
+                </div>
+                <p class="mt-1 flex flex-wrap gap-x-4 text-xs text-slate-400 tabular-nums">
+                    <span>Start {currency.format(month.start)}</span>
+                    {#if byStatement}
+                        <span>Spent {currency.format(month.spent)}</span>
+                        <span>Paid {currency.format(month.paid)}</span>
+                        <span>After payments {currency.format(month.end)}</span>
+                    {/if}
+                </p>
+            </header>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-left">
-
-            <thead class="border-b border-slate-800 bg-slate-950/50">
-            <tr>
-                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Date
-                </th>
-
-                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Description
-                </th>
-
-                <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Type
-                </th>
-
-                <th class="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Amount
-                </th>
-            </tr>
-            </thead>
-
-            {#each months as month}
-            <tbody class="divide-y divide-slate-800 border-b border-slate-800">
-
-                <tr class="bg-slate-950/40">
-                    <th colspan="4" scope="rowgroup" class="px-5 py-3 text-left">
-                        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                            <span class="text-sm font-semibold tracking-wide text-white">{month.label}</span>
-                            <span class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-normal text-slate-400 tabular-nums">
-                                <span>Start <span class="font-semibold text-slate-200">{currency.format(month.start)}</span></span>
-                                {#if byStatement}
-                                    <span>Spent <span class="font-semibold text-rose-300">{currency.format(month.spent)}</span></span>
-                                    <span>Paid <span class="font-semibold text-emerald-300">{currency.format(month.paid)}</span></span>
-                                {/if}
-                                <span>{byStatement ? "After payments" : "End"} <span class="font-semibold text-slate-200">{currency.format(month.end)}</span></span>
-                                {#if byStatement}
-                                    <span class={Math.abs(month.end) < 0.005 ? "font-semibold text-emerald-300" : month.end < 0 ? "font-semibold text-amber-300" : "font-semibold text-blue-300"}>
-                                        {Math.abs(month.end) < 0.005 ? "Paid" : month.end < 0 ? `Still owed ${currency.format(-month.end)}` : `Credit balance ${currency.format(month.end)}`}
-                                    </span>
-                                {/if}
-                            </span>
-                        </div>
-                    </th>
-                </tr>
-
-            {#each month.entries as entry}
-
-                <tr class="transition hover:bg-slate-800/50">
-
-                    <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-400">
-                        {formatDate(entry.createdAt)}
-                    </td>
-
-                    <td class="px-5 py-4">
+            <ul class="divide-y divide-slate-800/70">
+                {#each month.entries as entry}
+                    <li>
                         {#if entry.transactionId}
-                            <!-- Opens the transaction to view, edit or delete it; "back" returns to this account. -->
                             <a href={`/transactions/${entry.transactionId}?from=${encodeURIComponent(`/accounts/${entry.accountId}`)}`}
-                               class="font-medium text-white underline-offset-4 transition hover:text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500">
-                                {entry.description || "No description"}
+                               onclick={(e) => open(e, entry.transactionId!)}
+                               aria-haspopup="dialog"
+                               class={`-mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition focus-visible:outline-2 focus-visible:outline-blue-500 ${selected === entry.transactionId ? "bg-blue-500/15" : "hover:bg-slate-900"}`}>
+                                {@render row(entry)}
                             </a>
                         {:else}
-                            <p class="font-medium text-white">
-                                {entry.description || "No description"}
-                            </p>
+                            <div class="-mx-3 flex items-center gap-4 px-3 py-3">{@render row(entry)}</div>
                         {/if}
-                    </td>
-
-                    <td class="px-5 py-4">
-
-                        {#if entry.type === "DEBIT"}
-
-                                <span class="inline-flex rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                                    Debit
-                                </span>
-
-                        {:else}
-
-                                <span class="inline-flex rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-400">
-                                    Credit
-                                </span>
-
-                        {/if}
-
-                    </td>
-
-                    <td
-                            class={`whitespace-nowrap px-5 py-4 text-right font-semibold ${
-                                entry.type === "DEBIT"
-                                    ? "text-emerald-400"
-                                    : "text-blue-400"
-                            }`}
-                    >
-                        {currency.format(Number(entry.amount))}
-                    </td>
-
-                </tr>
-
-            {/each}
-
-            </tbody>
-            {:else}
-            <tbody>
-                <tr>
-                    <td
-                            colspan="4"
-                            class="px-5 py-12 text-center text-sm text-slate-500"
-                    >
-                        No ledger entries found.
-                    </td>
-                </tr>
-            </tbody>
-            {/each}
-
-        </table>
-    </div>
-
+                    </li>
+                {/each}
+            </ul>
+        </section>
+    {:else}
+        <p class="rounded-2xl border border-dashed border-slate-700 px-6 py-12 text-center text-sm text-slate-400">
+            No transactions yet. Add one with New Transaction.
+        </p>
+    {/each}
 </div>
+
+{#snippet row(entry: LedgerEntryDto)}
+    {@const [mon, day] = formatDate(entry.createdAt).split(" ")}
+    <span class="w-9 shrink-0 text-center leading-tight">
+        <span class="block text-lg font-semibold text-slate-200 tabular-nums">{day ?? "—"}</span>
+        <span class="block text-xs text-slate-500 capitalize">{day ? mon.toLowerCase() : ""}</span>
+    </span>
+    <span class="min-w-0 flex-1 break-words text-slate-100">{entry.description || "No description"}</span>
+    <span class={`shrink-0 font-semibold whitespace-nowrap tabular-nums ${entry.type === "DEBIT" ? "text-emerald-400" : "text-slate-100"}`}>
+        <span class="sr-only">{entry.type === "DEBIT" ? "Debit" : "Credit"}</span>
+        {signed ? (entry.type === "DEBIT" ? "+" : "−") : ""}{currency.format(Number(entry.amount))}
+    </span>
+{/snippet}
