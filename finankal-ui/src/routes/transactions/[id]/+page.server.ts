@@ -18,6 +18,10 @@ export const load: PageServerLoad = async ({ params, url }) => {
             getTransaction(params.id),
             getUserAccounts(USER_ID)
         ]);
+        // The API returns entries in no fixed order: money's source (credit) first, then where it went, each by name.
+        transaction.entries?.sort(
+            (a, b) => a.type.localeCompare(b.type) || (a.accountName ?? "").localeCompare(b.accountName ?? "") || (a.id ?? "").localeCompare(b.id ?? "")
+        );
         return {
             transaction,
             accounts: accounts.map(({ id, name, type }) => ({ id, name, type })),
