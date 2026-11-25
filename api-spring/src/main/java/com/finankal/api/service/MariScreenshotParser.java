@@ -147,8 +147,10 @@ final class MariScreenshotParser {
         BigDecimal signed = amount == null ? null : signed(amount);
         String name = at > 0 ? block.get(at - 1) : "";
         // "Refunded" (and any other status) prints next to the date; the orange text reads badly, so any word counts.
-        if (date.group(3).matches(".*[A-Za-z]{3}.*")) {
-            skipped.add("Marked " + date.group(3).trim() + " (a status such as Refunded), not imported: "
+        // The status can also be lost altogether; it still pushes the amount up, onto a line above the type.
+        boolean raised = at >= 0 && at + 1 < block.size() && TYPE.matcher(block.get(at + 1)).find();
+        if (raised || date.group(3).matches(".*[A-Za-z]{3}.*")) {
+            skipped.add("Has a status such as Refunded, not imported: "
                     + (name + " " + (amount == null ? "" : amount.group())).trim() + " on " + when);
             return;
         }

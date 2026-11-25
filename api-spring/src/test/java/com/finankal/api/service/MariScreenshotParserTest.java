@@ -34,6 +34,10 @@ class MariScreenshotParserTest {
                 Cc -PHP 1.00
                 Transfer
                 08 Nov 2026, 05:54 RetunKiod
+                Juan Dela Cruz
+                Cc -PHP 2.00
+                Transfer
+                08 Nov 2026, 05:53
                 Savings Interest
                 é. Interest +PHP 0.06
                 08 Nov 2026, 01:26
@@ -67,7 +71,8 @@ class MariScreenshotParserTest {
                 new Line(LocalDate.of(2026, 11, 8), "Juan Dela Cruz (Transfer)", new BigDecimal("1.00"), true)),
                 r.lines());
         assertEquals(List.of(
-                "Marked RetunKiod (a status such as Refunded), not imported: Juan Dela Cruz -PHP 1.00 on 08 Nov 2026, 05:54",
+                "Has a status such as Refunded, not imported: Juan Dela Cruz -PHP 1.00 on 08 Nov 2026, 05:54",
+                "Has a status such as Refunded, not imported: Juan Dela Cruz -PHP 2.00 on 08 Nov 2026, 05:53",
                 "Screenshots may be missing rows: no Savings Interest on 7 Nov."),
                 r.skipped());
         assertEquals(LocalDate.of(2026, 11, 5), r.periodStart());
