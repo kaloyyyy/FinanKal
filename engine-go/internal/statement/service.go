@@ -602,13 +602,22 @@ func validate(st Statement) error {
 // row (two ₱100 transfers on one day) isn't matched to it too. Same day, amount and direction; a transfer
 // may be up to transferDays off, because it carries the date the other bank gave it.
 func takeExisting(existing []*existingRow, row Row) bool {
-	var best *existingRow
+	var best, withFee *existingRow
 	bestGap := transferDays + 1
 	for _, e := range existing {
-		if e.used || e.moneyOut != row.MoneyOut || !e.amount.Equal(row.Amount) {
+		if e.used || e.moneyOut != row.MoneyOut {
 			continue
 		}
 		gap := daysApart(e.day, row.Date)
+		if !e.amount.Equal(row.Amount) {
+			// A transfer typed in from the sender's side books what they paid, fee included, as arriving.
+			// shortcut: the entry keeps the sender's amount (the balance check warns by the fee); fix by hand.
+			fee := e.amount.Sub(row.Amount)
+			if e.transfer && !row.MoneyOut && gap <= transferDays && fee.GreaterThanOrEqual(minTransferFee) && fee.LessThanOrEqual(maxTransferFee) {
+				withFee = e
+			}
+			continue
+		}
 		if gap == 0 {
 			best = e
 			break
@@ -616,6 +625,9 @@ func takeExisting(existing []*existingRow, row Row) bool {
 		if e.transfer && gap < bestGap {
 			best, bestGap = e, gap
 		}
+	}
+	if best == nil {
+		best = withFee
 	}
 	if best == nil {
 		return false
