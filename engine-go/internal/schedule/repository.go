@@ -505,13 +505,30 @@ func (r *ScheduleRepository) PayCardInstallment(ctx context.Context, userID, occ
 	if err != nil {
 		return uuid.Nil, uuid.Nil, uuid.Nil, err
 	}
-	var txID uuid.UUID
-	if err := tx.QueryRow(ctx, `INSERT INTO transactions (user_id,description,created_at) VALUES ($1,$2,$3) RETURNING id`, userID, description, at).Scan(&txID); err != nil {
-		return uuid.Nil, uuid.Nil, uuid.Nil, err
-	}
-	// The card DEBIT is the payment; bills pick it up from the ledger, so the statement total is left alone.
-	if _, err := tx.Exec(ctx, `INSERT INTO entries (transaction_id,account_id,amount,type) VALUES ($1,$2,$4,'DEBIT'),($1,$3,$4,'CREDIT')`, txID, cardID, sourceID, amount); err != nil {
-		return uuid.Nil, uuid.Nil, uuid.Nil, err
+	txID := linkTxID
+	if linkTxID != uuid.Nil {
+		// Locked so two installments can't claim the same money at once.
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM transactions WHERE id=$1 FOR UPDATE`, linkTxID); err != nil {
+			return uuid.Nil, uuid.Nil, uuid.Nil, err
+		}
+		// One payment may cover several installments, but never more than it paid in.
+		var covers bool
+		if err := tx.QueryRow(ctx, `SELECT COALESCE((SELECT SUM(e.amount) FROM entries e JOIN transactions t ON t.id=e.transaction_id WHERE t.id=$1 AND t.user_id=$2 AND e.account_id=$3 AND e.type='DEBIT'),0)
+			- COALESCE((SELECT SUM(o.amount) FROM scheduled_transaction_occurrences o JOIN scheduled_transactions s ON s.id=o.scheduled_transaction_id WHERE o.transaction_id=$1 AND s.destination_account_id=$3),0) >= $4`,
+			linkTxID, userID, cardID, amount).Scan(&covers); err != nil {
+			return uuid.Nil, uuid.Nil, uuid.Nil, err
+		}
+		if !covers {
+			return uuid.Nil, uuid.Nil, uuid.Nil, fmt.Errorf("%w: that payment doesn't have enough left over to cover this installment", ErrInvalidSchedule)
+		}
+	} else {
+		if err := tx.QueryRow(ctx, `INSERT INTO transactions (user_id,description,created_at) VALUES ($1,$2,$3) RETURNING id`, userID, description, at).Scan(&txID); err != nil {
+			return uuid.Nil, uuid.Nil, uuid.Nil, err
+		}
+		// The card DEBIT is the payment; bills pick it up from the ledger, so the statement total is left alone.
+		if _, err := tx.Exec(ctx, `INSERT INTO entries (transaction_id,account_id,amount,type) VALUES ($1,$2,$4,'DEBIT'),($1,$3,$4,'CREDIT')`, txID, cardID, sourceID, amount); err != nil {
+			return uuid.Nil, uuid.Nil, uuid.Nil, err
+		}
 	}
 	res, err := tx.Exec(ctx, `UPDATE scheduled_transaction_occurrences SET transaction_id=$2,status='COMPLETED' WHERE id=$1 AND status='PENDING'`, occurrenceID, txID)
 	if err != nil {

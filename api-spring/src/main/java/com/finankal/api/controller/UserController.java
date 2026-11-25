@@ -154,8 +154,8 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/payables/occurrences/{occurrenceId}/pay")
-    public ResponseEntity<Void> payInstallment(@PathVariable UUID userId,@PathVariable UUID occurrenceId) {
-        userService.payInstallment(userId,occurrenceId); return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> payInstallment(@PathVariable UUID userId,@PathVariable UUID occurrenceId,@RequestParam(required=false) UUID transactionId) {
+        userService.payInstallment(userId,occurrenceId,transactionId); return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{userId}/loans/{accountId}")

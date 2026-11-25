@@ -128,8 +128,10 @@ public class UserService {
         catch (StatusRuntimeException e) { throw apiError(e); }
     }
 
-    public void payInstallment(UUID userId, UUID occurrenceId) {
-        try { financeEngineStub.payInstallment(FinanceProtos.PayInstallmentRequest.newBuilder().setUserId(userId.toString()).setOccurrenceId(occurrenceId.toString()).build()); }
+    public void payInstallment(UUID userId, UUID occurrenceId, UUID transactionId) {
+        var request = FinanceProtos.PayInstallmentRequest.newBuilder().setUserId(userId.toString()).setOccurrenceId(occurrenceId.toString());
+        if (transactionId != null) request.setTransactionId(transactionId.toString());
+        try { financeEngineStub.payInstallment(request.build()); }
         catch (StatusRuntimeException e) { throw apiError(e); }
     }
 

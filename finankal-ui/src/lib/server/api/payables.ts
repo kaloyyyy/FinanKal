@@ -32,6 +32,7 @@ export async function updateInstallments(userId: string, scheduleId: string, sch
 export async function deleteInstallments(userId: string, scheduleId: string): Promise<void> {
     await api(`/api/users/${userId}/payables/${scheduleId}`, { method: "DELETE" });
 }
-export async function payCardInstallment(userId: string, occurrenceId: string): Promise<void> {
-    await api(`/api/users/${userId}/payables/occurrences/${occurrenceId}/pay`, { method: "POST" });
+export async function payCardInstallment(userId: string, occurrenceId: string, transactionId?: string): Promise<void> {
+    const query = transactionId ? `?transactionId=${encodeURIComponent(transactionId)}` : "";
+    await api(`/api/users/${userId}/payables/occurrences/${occurrenceId}/pay${query}`, { method: "POST" });
 }
