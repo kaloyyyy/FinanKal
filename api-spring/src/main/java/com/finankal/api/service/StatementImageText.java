@@ -15,9 +15,6 @@ import java.util.concurrent.TimeUnit;
 /** Reads the text of a screenshot with the tesseract command, so images never leave this machine. */
 final class StatementImageText {
 
-    private static final int BLACK = 0xff000000;
-    private static final int WHITE = 0xffffffff;
-
     private StatementImageText() {
     }
 
