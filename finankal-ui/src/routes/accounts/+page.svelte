@@ -1,31 +1,22 @@
 <script lang="ts">
-    import type { Account } from '$lib/server/api/accounts';
     import { currency } from '$lib/utils/currency.ts';
     import { Landmark, ChevronRight } from 'lucide-svelte';
     import AccountBadge from '$lib/components/accounts/AccountBadge.svelte';
     import NetPositionCarousel from '$lib/components/accounts/NetPositionCarousel.svelte';
     import { formatMonth } from '$lib/utils/date';
+    import { groupAccounts } from '$lib/utils/accounts';
     import { positionTiles, slicesByAccount } from '$lib/utils/payables';
 
     let { data } = $props();
 
 
-    // Balances come from the engine as debit − credit, so what you owe is negative.
-    const OWED = ['CREDIT_CARD', 'LIABILITY', 'PAYABLE'];
-    const HELD = ['ASSET', 'RECEIVABLE'];
-    const HIDDEN = ['CLEARING', 'EQUITY'];
+    const lists = $derived(groupAccounts(data.accounts ?? []));
+    const accounts = $derived(lists.accounts);
+    const held = $derived(lists.held);
+    const owed = $derived(lists.owed);
+    const groups = $derived(lists.groups);
 
     const typeName = (t: string) => t.charAt(0) + t.slice(1).toLowerCase().replaceAll('_', ' ');
-
-    const accounts = $derived(
-        (data.accounts as Account[])
-            .filter((a) => !HIDDEN.includes(a.type))
-            .map((a) => ({ ...a, balance: Number(a.balance) }))
-    );
-
-    const held = $derived(accounts.filter((a) => HELD.includes(a.type)).map((a) => ({ ...a, amount: a.balance })));
-    const owed = $derived(accounts.filter((a) => OWED.includes(a.type)).map((a) => ({ ...a, amount: -a.balance })));
-    const other = $derived(accounts.filter((a) => !HELD.includes(a.type) && !OWED.includes(a.type)).map((a) => ({ ...a, amount: a.balance })));
 
     const sum = (list: { amount: number }[]) => list.reduce((t, a) => t + a.amount, 0);
     const totalHeld = $derived(sum(held));
@@ -59,12 +50,6 @@
         ];
         return tiles.map((tile, i) => ({ tile, slices: slices[i] }));
     });
-
-    const groups = $derived([
-        { title: 'What you have', items: held, total: totalHeld },
-        { title: 'What you owe', items: owed, total: totalOwed },
-        { title: 'Other accounts', items: other, total: null }
-    ].filter((g) => g.items.length > 0));
 </script>
 
 <svelte:head>

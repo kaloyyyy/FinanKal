@@ -66,7 +66,7 @@
 
 <div class="space-y-8">
     <a href="/accounts"
-       class="inline-flex items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
+       class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
         <ChevronLeft class="h-4 w-4" /> Accounts
     </a>
 
@@ -74,7 +74,7 @@
         {#if brand}
             <!-- The bank's colour and pattern, fading out under the text so it stays readable. -->
             <div class="absolute inset-0" aria-hidden="true" style:background={brand}></div>
-            <div class="absolute inset-0 bg-slate-950/90 sm:bg-transparent sm:bg-linear-to-r sm:from-slate-950 sm:from-45% sm:to-slate-950/55" aria-hidden="true"></div>
+            <div class="absolute inset-0 bg-slate-900/90 sm:bg-transparent sm:bg-linear-to-r sm:from-slate-900 sm:from-45% sm:to-slate-900/55" aria-hidden="true"></div>
         {/if}
 
         <div class="relative space-y-8 p-6 sm:p-8">
@@ -174,9 +174,9 @@
     {/if}
 
     <!-- Wide screens: the ledger on the left, what's still to pay beside it. -->
-    <div class={`grid items-start gap-10 ${repayment ? "lg:grid-cols-[minmax(0,1fr)_25rem]" : ""}`}>
+    <div class={`grid items-start gap-10 ${repayment ? "xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
         {#if repayment}
-            <section aria-labelledby="repayment-heading" class="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
+            <section aria-labelledby="repayment-heading" class="min-w-0 space-y-4 xl:col-start-2 xl:row-start-1">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="repayment-heading" class="text-lg font-semibold text-white">Repayment</h2>
                     {#if form?.added}
@@ -203,7 +203,7 @@
             </section>
         {/if}
 
-        <section aria-labelledby="ledger-heading" class={`min-w-0 space-y-4 ${repayment ? "lg:col-start-1 lg:row-start-1" : ""}`}>
+        <section aria-labelledby="ledger-heading" class={`min-w-0 space-y-4 ${repayment ? "xl:col-start-1 xl:row-start-1" : ""}`}>
             <h2 id="ledger-heading" class="text-lg font-semibold text-white">Transactions</h2>
             <LedgerTable entries={data.entries} billingDay={data.account.billingDay} statementShift={data.account.statementShift}
                          signed={money} {selected} onopen={(id) => drawer.open(id)} />

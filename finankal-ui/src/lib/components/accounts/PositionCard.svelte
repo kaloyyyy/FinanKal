@@ -1,6 +1,6 @@
 <script lang="ts">
     import { currency } from "$lib/utils/currency";
-    import { coverage, type PositionTile, type Slice } from "$lib/utils/payables";
+    import { type PositionTile, type Slice } from "$lib/utils/payables";
     import { bankBackground } from "$lib/utils/bankColors";
 
     let {
@@ -30,66 +30,46 @@
         })
     );
 
-    const meter = $derived(coverage(tile));
+    // Money on one side, what goes out on the other; bars share one scale so the sides compare.
+    const sides = $derived([
+        { title: "Money", items: lines.filter((l) => l.sign !== "−" && l.amount !== 0), minus: false },
+        { title: "Going out", items: lines.filter((l) => l.sign === "−" && l.amount !== 0), minus: true }
+    ]);
+    const largest = $derived(Math.max(1, ...lines.map((l) => Math.abs(l.amount))));
+    const total = (items: { amount: number }[]) => items.reduce((c, l) => c + Math.round(l.amount * 100), 0) / 100;
 </script>
 
-<article class="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
-    <h3 class="text-base font-semibold text-white">{tile.question}</h3>
-    <p class="mt-0.5 text-sm text-slate-500">{tile.when}</p>
+<div class="p-5 sm:p-6">
+    <h3 class="font-semibold text-white">{tile.question}</h3>
+    <p class="text-sm text-slate-400">{tile.when}</p>
 
-    <p class={`mt-4 text-4xl font-bold tracking-tight tabular-nums ${tile.value < 0 ? "text-rose-300" : "text-white"}`}>
-        {currency.format(tile.value)}
-    </p>
-
-    <!-- Can it be covered? Fills by the share of what's going out that's covered. -->
-    <div
-            class="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-800"
-            role="meter"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(meter.fill * 100)}
-            aria-label={meter.text}
-    >
-        <div
-                class={`h-full rounded-full ${meter.covered ? "bg-emerald-400" : "bg-rose-400"}`}
-                style:width={`${Math.max(meter.fill * 100, meter.fill > 0 ? 1.5 : 0)}%`}
-        ></div>
+    <div class="mt-5 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        {#each sides as side (side.title)}
+            <table class="w-full self-start text-sm">
+                <caption class="border-b border-slate-700 pb-2 text-left">
+                    <span class="flex items-baseline justify-between gap-3">
+                        <span class="font-semibold text-slate-200">{side.title}</span>
+                        <span class={`text-base font-semibold tabular-nums ${side.minus ? "text-rose-300" : "text-emerald-300"}`}>{currency.format(total(side.items))}</span>
+                    </span>
+                </caption>
+                <tbody>
+                    {#each side.items as line (line.id)}
+                        <tr>
+                            <th scope="row" class="pt-3 pr-3 text-left font-normal text-slate-300">
+                                {line.label}
+                                <span class="mt-1.5 block h-2 rounded-sm bg-slate-800" aria-hidden="true">
+                                    <span class={`block h-full rounded-sm ${line.background ? "" : side.minus ? "bg-rose-500" : "bg-emerald-500"}`}
+                                          style:width={`${Math.max((Math.abs(line.amount) / largest) * 100, 1)}%`}
+                                          style:background={line.background}></span>
+                                </span>
+                            </th>
+                            <td class="w-px pt-3 align-top whitespace-nowrap text-right text-slate-100 tabular-nums">{currency.format(line.amount)}</td>
+                        </tr>
+                    {:else}
+                        <tr><td class="pt-3 text-slate-500">Nothing {side.minus ? "due" : "here"}.</td></tr>
+                    {/each}
+                </tbody>
+            </table>
+        {/each}
     </div>
-    <p class={`mt-2 text-sm ${meter.covered ? "text-emerald-300" : "text-rose-300"}`}>{meter.text}</p>
-
-    <!-- The working: each account, added or taken away, down to the total -->
-    <table class="mt-6 w-full text-sm">
-        <caption class="sr-only">How {currency.format(tile.value)} adds up</caption>
-        <tbody>
-            {#each lines as line (line.id)}
-                <tr>
-                    <td class="w-4 py-1 align-top text-slate-500" aria-hidden="true">{line.sign}</td>
-                    <th scope="row" class="py-1 pr-3 text-left font-normal text-slate-300">
-                        <span class="flex items-center gap-2">
-                            <span
-                                    aria-hidden="true"
-                                    class={`h-3 w-3 shrink-0 rounded-sm ${line.background ? "" : line.sign === "−" ? "bg-rose-500" : "bg-emerald-500"}`}
-                                    style:background={line.background}
-                            ></span>
-                            <span class="min-w-0">
-                                <span class="sr-only">{line.sign === "−" ? "minus " : line.sign === "+" ? "plus " : ""}</span>{line.label}
-                            </span>
-                        </span>
-                    </th>
-                    <td class={`py-1 text-right tabular-nums ${line.sign === "−" ? "text-rose-300" : line.sign === "+" ? "text-emerald-300" : "text-slate-200"}`}>
-                        {currency.format(line.amount)}
-                    </td>
-                </tr>
-            {/each}
-        </tbody>
-        <tfoot>
-            <tr class="border-t border-slate-700">
-                <td class="pt-2" aria-hidden="true"></td>
-                <th scope="row" class="pt-2 text-left font-medium text-slate-300">Total</th>
-                <td class={`pt-2 text-right font-semibold tabular-nums ${tile.value < 0 ? "text-rose-300" : "text-white"}`}>
-                    {currency.format(tile.value)}
-                </td>
-            </tr>
-        </tfoot>
-    </table>
-</article>
+</div>

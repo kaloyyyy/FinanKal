@@ -131,17 +131,17 @@
 
 {#snippet row(d: Payable)}
     {@const days = daysUntil(d.dueDate)}
-    <li class="flex items-center justify-between gap-4 py-2.5 text-sm">
+    <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-sm">
         <span class="flex min-w-0 items-baseline gap-3">
             {#if d.installmentNumber}
                 <span class="w-6 shrink-0 text-right text-xs text-slate-500 tabular-nums">{d.installmentNumber}</span>
             {/if}
-            <span class="font-medium text-slate-200 tabular-nums">{formatDate(d.dueDate)}</span>
+            <span class="font-medium whitespace-nowrap text-slate-200 tabular-nums">{formatDate(d.dueDate)}</span>
             {#if days <= 7}
                 <span class={`text-xs ${urgency(days)}`}>{when(days)}</span>
             {/if}
         </span>
-        <span class="flex shrink-0 flex-col items-end gap-1">
+        <span class="ml-auto flex shrink-0 flex-col items-end gap-1">
             <span class="font-semibold text-white tabular-nums">{currency.format(Number(d.amount))}</span>
             {#if canPay(d)}
                 <form method="POST" action="?/payInstallment" class={`flex flex-col items-end gap-1 ${isMayaLoan ? "rounded-lg border border-slate-800 bg-slate-950/40 p-2" : ""}`} use:enhance={({ formElement }) => {
