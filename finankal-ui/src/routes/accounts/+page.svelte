@@ -37,7 +37,7 @@
         const byAccount = held.filter((a) => a.type === 'ASSET');
         // Predicted salary, shown under the account it's paid into (UnionBank Payroll today).
         const salary = (amount: number) => salaryInto && amount > 0
-            ? [{ id: `salary-${salaryInto.id}`, name: salaryInto.name, label: `Predicted salary (${salaryInto.name})`, amount, predicted: true }]
+            ? [{ id: `salary-${salaryInto.id}`, name: salaryInto.name, label: `Predicted month-end salary (${salaryInto.name})`, amount, predicted: true }]
             : undefined;
         // This month starts from your bank and wallet balances, later ones from what's left over;
         // what's owed or due is split by the account it pays down.

@@ -64,7 +64,9 @@
     <title>{data.account.name} | FinanKal</title>
 </svelte:head>
 
-<div class="space-y-8">
+<!-- The account, with the picked transaction waiting on the right on wide screens. -->
+<div class="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+<div class="@container min-w-0 space-y-8">
     <a href="/accounts"
        class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
         <ChevronLeft class="h-4 w-4" /> Accounts
@@ -99,7 +101,7 @@
 
             <div>
                 <p class="text-sm text-slate-300">{nextBill ? `You owe by ${formatDate(nextBill.dueDate)}` : owed && balance <= 0 ? "You owe" : "Balance"}</p>
-                <p class={`text-5xl font-extrabold tracking-tighter break-words tabular-nums sm:text-7xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
+                <p class={`text-5xl font-extrabold tracking-tighter break-words tabular-nums @2xl:text-7xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
                     {currency.format(nextBill ? nextBill.amount : owed && balance <= 0 ? -balance : balance)}
                 </p>
             </div>
@@ -174,9 +176,9 @@
     {/if}
 
     <!-- Wide screens: the ledger on the left, what's still to pay beside it. -->
-    <div class={`grid items-start gap-10 ${repayment ? "xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
+    <div class={`grid items-start gap-10 ${repayment ? "@4xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
         {#if repayment}
-            <section aria-labelledby="repayment-heading" class="min-w-0 space-y-4 xl:col-start-2 xl:row-start-1">
+            <section aria-labelledby="repayment-heading" class="min-w-0 space-y-4 @4xl:col-start-2 @4xl:row-start-1">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="repayment-heading" class="text-lg font-semibold text-white">Repayment</h2>
                     {#if form?.added}
@@ -203,7 +205,7 @@
             </section>
         {/if}
 
-        <section aria-labelledby="ledger-heading" class={`min-w-0 space-y-4 ${repayment ? "xl:col-start-1 xl:row-start-1" : ""}`}>
+        <section aria-labelledby="ledger-heading" class={`min-w-0 space-y-4 ${repayment ? "@4xl:col-start-1 @4xl:row-start-1" : ""}`}>
             <h2 id="ledger-heading" class="text-lg font-semibold text-white">Transactions</h2>
             <LedgerTable entries={data.entries} billingDay={data.account.billingDay} statementShift={data.account.statementShift}
                          signed={money} {selected} onopen={(id) => drawer.open(id)} />
@@ -212,6 +214,7 @@
 </div>
 
 <TransactionDrawer bind:this={drawer} onchange={(id) => (selected = id)} />
+</div>
 
 {#if owed}
     <InstallmentDialog bind:this={dialog} accountName={data.account.name} payFrom={data.payFrom} defaultPayFromId={data.defaultPayFromId} defaultDisbursedAccountId={data.defaultDisbursedAccountId} feeAccounts={data.feeAccounts} isLoan={data.account.type === "LIABILITY"} disbursementAlreadyRecorded={data.disbursementAlreadyRecorded} installmentKind={data.installmentKind} statementDay={data.account.billingDay} statementShift={data.account.statementShift} error={form?.error} />

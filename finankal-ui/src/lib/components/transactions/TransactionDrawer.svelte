@@ -1,17 +1,20 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import { afterNavigate, invalidateAll, preloadData } from "$app/navigation";
-    import { X } from "lucide-svelte";
+    import { MediaQuery } from "svelte/reactivity";
+    import { ReceiptText, X } from "lucide-svelte";
     import AccountBadge from "$lib/components/accounts/AccountBadge.svelte";
     import TransactionEditForm from "./TransactionEditForm.svelte";
     import { currency } from "$lib/utils/currency";
     import { formatDate } from "$lib/utils/date";
     import type { ActionResult } from "@sveltejs/kit";
 
-    // A transaction in a panel on the right, using the /transactions/[id] page's loader and actions.
+    // A transaction on the right, using the /transactions/[id] page's loader and actions.
+    // Wide screens keep the panel beside the ledger, waiting for a pick; narrower ones slide it over.
     let { onchange }: { onchange?: (selected: string | null) => void } = $props();
 
-    let dialog: HTMLDialogElement;
+    const docked = new MediaQuery("(min-width: 1100px)");
+    let dialog = $state<HTMLDialogElement>();
     let id = $state<string | null>(null);
     let detail = $state<any>(null); // the transaction page's load data
     let editing = $state(false);
@@ -31,8 +34,16 @@
         editing = false;
         error = "";
         onchange?.(id);
-        dialog.showModal();
         load(transactionId);
+    }
+
+    $effect(() => {
+        if (id && !docked.current && dialog && !dialog.open) dialog.showModal();
+    });
+
+    function close() {
+        if (dialog?.open) dialog.close(); // its close event clears the selection
+        else closed();
     }
 
     function closed() {
@@ -41,7 +52,7 @@
     }
 
     // Following an account link inside the panel leaves it.
-    afterNavigate(() => dialog?.close());
+    afterNavigate(() => close());
 
     async function saved(result: ActionResult) {
         if (result.type !== "success") {
@@ -62,14 +73,34 @@
     const accountType = (accountId: string) => detail?.accounts.find((a: any) => a.id === accountId)?.type ?? "";
 </script>
 
-<!-- Clicking the backdrop lands on the dialog itself, not on its content. -->
-<dialog bind:this={dialog} onclose={closed} onclick={(e) => e.target === dialog && dialog.close()}
-        aria-label="Transaction details"
-        class="drawer m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/60">
-    <div class="flex h-full flex-col">
+<svelte:window onkeydown={(e) => e.key === "Escape" && docked.current && id && close()} />
+
+{#if docked.current}
+    <aside aria-label="Transaction details"
+           class="sticky top-4 flex h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900">
+        {#if id}
+            {@render panel()}
+        {:else}
+            <div class="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+                <ReceiptText class="h-8 w-8 text-slate-600" aria-hidden="true" />
+                <p class="text-sm text-slate-400">Pick a transaction to see it here.</p>
+            </div>
+        {/if}
+    </aside>
+{:else}
+    <!-- Clicking the backdrop lands on the dialog itself, not on its content. -->
+    <dialog bind:this={dialog} onclose={closed} onclick={(e) => e.target === dialog && close()}
+            aria-label="Transaction details"
+            class="drawer m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/60">
+        {@render panel()}
+    </dialog>
+{/if}
+
+{#snippet panel()}
+    <div class="flex h-full min-h-0 flex-col">
         <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
             <h2 class="font-semibold text-white">{editing ? "Edit transaction" : "Transaction"}</h2>
-            <button type="button" onclick={() => dialog.close()} aria-label="Close"
+            <button type="button" onclick={close} aria-label="Close"
                     class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
                 <X class="h-5 w-5" />
             </button>
@@ -125,7 +156,7 @@
                                   error = result.type === "failure" ? String(result.data?.error ?? "Couldn't delete it.") : "Couldn't delete it.";
                                   return;
                               }
-                              dialog.close();
+                              close();
                               await invalidateAll();
                           };
                       }}>
@@ -141,7 +172,7 @@
             </div>
         {/if}
     </div>
-</dialog>
+{/snippet}
 
 <style>
     .drawer[open] { animation: slide-in 180ms ease-out; }

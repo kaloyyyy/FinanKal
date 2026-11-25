@@ -2,8 +2,11 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
     import Navbar from "$lib/components/layout/Navbar.svelte";
+    import { page } from "$app/state";
 
 	let { children } = $props();
+    // An open account adds a column on each side, so its page widens to keep the middle about as wide as usual.
+    const wide = $derived(page.route.id === "/accounts/[id]");
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
@@ -11,7 +14,7 @@
 
 <main class="min-h-screen overflow-x-clip bg-slate-950">
 
-    <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class={`mx-auto w-full px-4 py-8 sm:px-6 lg:px-8 ${wide ? "max-w-[124rem]" : "max-w-7xl"}`}>
         {@render children()}
     </div>
 
