@@ -164,7 +164,7 @@ func balanceBefore(ctx context.Context, tx pgx.Tx, accountID uuid.UUID, at time.
 		FROM entries e
 		JOIN transactions t ON t.id = e.transaction_id
 		WHERE e.account_id = $1
-		  AND t.created_at < $2
+		  AND (t.created_at < $2 OR (t.opening_balance AND t.created_at = $2))
 	`, accountID, at).Scan(&balance)
 	return balance, err
 }
@@ -212,6 +212,7 @@ type transferCandidate struct {
 	otherAccountID   uuid.UUID
 	otherName        string
 	gap              int             // days between the two banks' dates
+	day              time.Time       // the other bank's date
 	fee              decimal.Decimal // what the sender paid on top of what arrived (GCash, InstaPay: ₱10–15)
 	named            bool            // one side's description names the other side's bank
 }
@@ -233,7 +234,8 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		SELECT t.id, ce.id, ce.account_id, oa.id, oa.name,
 		       abs((t.created_at AT TIME ZONE 'Asia/Manila')::date - $4::date),
 		       oe.amount, t.description, bs.bank, COALESCE(oa.account_number, ''),
-		       (SELECT COALESCE(account_number, '') FROM accounts WHERE id = $2)
+		       (SELECT COALESCE(account_number, '') FROM accounts WHERE id = $2),
+		       (t.created_at AT TIME ZONE 'Asia/Manila')::date
 		FROM transactions t
 		JOIN bank_statements bs ON bs.id = t.statement_id
 		JOIN entries oe ON oe.transaction_id = t.id
@@ -265,7 +267,7 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 	found, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (scanned, error) {
 		var c scanned
 		err := r.Scan(&c.transactionID, &c.counterEntryID, &c.counterAccountID, &c.otherAccountID, &c.otherName,
-			&c.gap, &c.amount, &c.description, &c.otherBank, &c.otherNumber, &c.thisNumber)
+			&c.gap, &c.amount, &c.description, &c.otherBank, &c.otherNumber, &c.thisNumber, &c.day)
 		return c, err
 	})
 	if err != nil {
@@ -293,7 +295,7 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 
 // alike reports whether two candidates differ only in which transaction they are.
 func alike(a, b transferCandidate) bool {
-	return a.otherAccountID == b.otherAccountID && a.gap == b.gap && a.fee.Equal(b.fee) && a.named == b.named
+	return a.otherAccountID == b.otherAccountID && a.day.Equal(b.day) && a.fee.Equal(b.fee) && a.named == b.named
 }
 
 // mentions reports whether a description carries the account's number ("Received from 14606752043 …"
