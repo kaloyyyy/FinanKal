@@ -110,8 +110,9 @@ export function summarizePayables(payables: Payable[], today: Date) {
 export interface NetPositions {
     money: number; // in your bank and wallet accounts
     debt: number; // owed on loan and card accounts
-    salary: number; // predicted for next month: average monthly salary
-    salaryMonths: number; // how many months that average is over (0 = no salary history)
+    salary: number; // predicted: the average mid + end pay, or only the end pay once mid is in
+    salaryEndOnly: boolean; // this month's mid pay is in and its end pay isn't
+    salaryMonths: number; // how many months the averages are over (0 = no salary history)
     dueThisMonth: number;
     dueNextMonth: number;
     net: number; // money − debt
@@ -121,11 +122,13 @@ export interface NetPositions {
 
 /**
  * Money is what bank and wallet accounts hold; debt is what loan and card accounts owe (balances are
- * debits − credits, so an amount owed is negative). The average salary is over months that had any.
+ * debits − credits, so an amount owed is negative). Mid-month and end-of-month pay differ, so each is
+ * averaged on its own, over past months that had it.
  */
 export function netPositions(
     accounts: { type: string; balance: number }[],
-    monthlySalaries: number[],
+    payHistory: { mid: number; end: number }[],
+    thisMonthPay: { mid: number; end: number } | undefined,
     dueThisMonth: number,
     dueNextMonth: number
 ): NetPositions {
@@ -134,15 +137,22 @@ export function netPositions(
     const debt = accounts
         .filter((a) => a.type === "LIABILITY" || a.type === "CREDIT_CARD")
         .reduce((c, a) => c + Math.max(0, -cents(a.balance)), 0);
-    const paid = monthlySalaries.filter((s) => s > 0);
-    const salary = paid.length ? Math.round(paid.reduce((c, s) => c + cents(s), 0) / paid.length) : 0;
+    const average = (amounts: number[]) => {
+        const paid = amounts.filter((s) => s > 0);
+        return paid.length ? Math.round(paid.reduce((c, s) => c + cents(s), 0) / paid.length) : 0;
+    };
+    // Both in: the next pays are a full month again. Neither in: still a full month.
+    const salaryEndOnly = !!thisMonthPay && thisMonthPay.mid > 0 && thisMonthPay.end <= 0;
+    const salary =
+        average(payHistory.map((p) => p.end)) + (salaryEndOnly ? 0 : average(payHistory.map((p) => p.mid)));
     const thisDue = cents(dueThisMonth);
     const nextDue = cents(dueNextMonth);
     return {
         money: money / 100,
         debt: debt / 100,
         salary: salary / 100,
-        salaryMonths: paid.length,
+        salaryEndOnly,
+        salaryMonths: payHistory.filter((p) => p.mid > 0 || p.end > 0).length,
         dueThisMonth: thisDue / 100,
         dueNextMonth: nextDue / 100,
         net: (money - debt) / 100,
@@ -163,8 +173,9 @@ export interface PositionTile {
 /** The three net positions as labelled sums, so each result can be checked at a glance. */
 export function positionTiles(positions: NetPositions, thisMonth: string, nextMonth: string, monthLabel: (m: string) => string): PositionTile[] {
     const salaryHint = positions.salaryMonths
-        ? `With your average salary over the last ${positions.salaryMonths} ${positions.salaryMonths === 1 ? "month" : "months"}`
+        ? `With your average ${positions.salaryEndOnly ? "end-of-month pay" : "mid and end-of-month pay"} over the last ${positions.salaryMonths} ${positions.salaryMonths === 1 ? "month" : "months"}`
         : "No salary history yet, so none is predicted";
+    const salaryWhen = positions.salaryEndOnly ? "with this month's end-of-month pay" : "with a full month's salary";
     return [
         {
             label: "Net position",
@@ -192,7 +203,7 @@ export function positionTiles(positions: NetPositions, thisMonth: string, nextMo
             label: `Next month · ${monthLabel(nextMonth)}`,
             hint: salaryHint,
             question: "After next month's bills",
-            when: positions.salaryMonths ? `${monthLabel(nextMonth)}, with your usual salary` : monthLabel(nextMonth),
+            when: positions.salaryMonths ? `${monthLabel(nextMonth)}, ${salaryWhen}` : monthLabel(nextMonth),
             value: positions.nextMonth,
             terms: [
                 { sign: "", label: "You have", amount: positions.money },

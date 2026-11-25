@@ -16,19 +16,21 @@ export async function loadNetPositions(
 ) {
     // Philippine calendar, so a month starts at Manila midnight.
     const today = new Date(Date.now() + 8 * 60 * 60 * 1000);
-    // The last few complete months (this month's salary isn't all in yet), as [first day, last day].
-    const salaryMonths = Array.from({ length: SALARY_MONTHS }, (_, i) => {
-        const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1 - i, 1));
-        const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
-        return [first, last].map((d) => d.toISOString().slice(0, 10));
-    });
+    // This month, then the last few complete ones, each split into its mid-month and end-of-month pay.
+    // shortcut: payday is told apart by date (mid ≤ 20th < end); an end pay slipping into the next month counts as mid.
+    const salaryRanges = Array.from({ length: SALARY_MONTHS + 1 }, (_, i) => {
+        const day = (month: number, date: number) =>
+            new Date(Date.UTC(today.getUTCFullYear(), month, date)).toISOString().slice(0, 10);
+        const month = today.getUTCMonth() - i;
+        return [[day(month, 1), day(month, 20)], [day(month, 21), day(month + 1, 0)]];
+    }).flat();
 
     const [payables, salaryFlows] = await Promise.all([
         getPayables(userId).catch((error) => {
             console.error("Payables failed to load:", error);
             return null;
         }),
-        Promise.all(salaryMonths.map(([from, to]) => getMoneyFlows(userId, from, to))).catch((error) => {
+        Promise.all(salaryRanges.map(([from, to]) => getMoneyFlows(userId, from, to))).catch((error) => {
             console.error("Salary history failed to load:", error);
             return [];
         })
@@ -37,9 +39,14 @@ export async function loadNetPositions(
 
     const due = summarizePayables(payables, today);
     const salaryAccount = accounts.find((a) => a.type === "INCOME" && a.name === SALARY_ACCOUNT);
-    const monthlySalaries = salaryFlows.map((flows) =>
+    const paydays = salaryFlows.map((flows) =>
         flows.filter((f) => f.fromAccountId === salaryAccount?.id).reduce((sum, f) => sum + f.amount, 0)
     );
+    // [this month, ...history]; empty when the salary history failed to load.
+    const [thisMonthPay, ...payHistory] = Array.from({ length: paydays.length / 2 }, (_, i) => ({
+        mid: paydays[i * 2],
+        end: paydays[i * 2 + 1]
+    }));
 
     // The account the salary is paid into: the one that received the most of it.
     const into = new Map<string, number>();
@@ -68,7 +75,7 @@ export async function loadNetPositions(
         // Every due a link moves, soonest charge first: what to pay with which card, and when.
         paikotMoves: payables.filter((p) => p.paikot).sort((a, b) => a.paikot!.payBy.localeCompare(b.paikot!.payBy)),
         cardLimits: cardLimits(accounts, current,due.thisMonth.month, due.nextMonth.month),
-        positions: netPositions(accounts, monthlySalaries, due.thisMonth.total, due.nextMonth.total),
+        positions: netPositions(accounts, payHistory, thisMonthPay, due.thisMonth.total, due.nextMonth.total),
         salaryInto: salaryInto ? { id: salaryInto.id, name: salaryInto.name } : null
     };
 }
