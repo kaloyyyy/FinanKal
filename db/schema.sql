@@ -242,3 +242,71 @@ create table category_rules
     pattern    varchar(100)                   not null check (pattern ~ '^[a-z0-9]+$'),
     constraint category_rules_unique unique (account_id, pattern)
 );
+
+-- Scheduled transactions (installment plans, recurring dues) and their occurrences.
+create table scheduled_transactions
+(
+    id                     uuid                     default gen_random_uuid() not null
+        primary key,
+    user_id                uuid                                               not null
+        references users,
+    name                   varchar(255)                                       not null,
+    schedule_type          varchar(30)                                        not null,
+    transaction_type       varchar(30)                                        not null
+        constraint chk_scheduled_transaction_type
+            check (transaction_type in ('INCOME', 'EXPENSE', 'TRANSFER')),
+    amount                 numeric(19, 4),
+    source_account_id      uuid
+        references accounts,
+    destination_account_id uuid
+        references accounts,
+    category_account_id    uuid
+        references accounts,
+    start_date             date                                               not null,
+    end_date               date,
+    frequency              varchar(30)                                        not null
+        constraint chk_scheduled_transaction_frequency
+            check (frequency in ('ONCE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY')),
+    day_of_month           integer
+        constraint chk_scheduled_transaction_day
+            check (day_of_month between 1 and 31),
+    active                 boolean                  default true              not null,
+    created_at             timestamp with time zone default now()             not null,
+    updated_at             timestamp with time zone default now()             not null,
+    amount_type            varchar(20)              default 'FIXED'           not null
+        constraint chk_scheduled_transaction_amount_type
+            check (amount_type in ('FIXED', 'VARIABLE')),
+    -- 008_schedule_monthly_rate.sql
+    monthly_rate           numeric(10, 8)           default 0                 not null
+        constraint scheduled_transactions_monthly_rate_check
+            check (monthly_rate >= 0),
+    constraint chk_scheduled_transaction_dates
+        check (end_date is null or end_date >= start_date)
+);
+
+alter table scheduled_transactions
+    owner to postgres;
+
+create table scheduled_transaction_occurrences
+(
+    id                       uuid                     default gen_random_uuid() not null
+        primary key,
+    scheduled_transaction_id uuid                                               not null
+        references scheduled_transactions
+            on delete cascade,
+    transaction_id           uuid
+        references transactions,
+    scheduled_date           date                                               not null,
+    installment_number       integer,
+    amount                   numeric(19, 4)
+        constraint chk_scheduled_transaction_occurrence_amount
+            check (amount >= 0),
+    status                   varchar(30)              default 'PENDING'         not null
+        constraint chk_scheduled_transaction_occurrence_status -- 006_scheduled_occurrence_status.sql
+            check (status in ('PENDING', 'GENERATED', 'COMPLETED', 'SKIPPED', 'FAILED')),
+    created_at               timestamp with time zone default now()             not null,
+    unique (scheduled_transaction_id, scheduled_date)
+);
+
+alter table scheduled_transaction_occurrences
+    owner to postgres;
