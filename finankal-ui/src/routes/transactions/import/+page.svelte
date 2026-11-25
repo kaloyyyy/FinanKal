@@ -30,7 +30,7 @@
     const imported = $derived(form?.results?.filter((r) => r.status === "IMPORTED") ?? []);
     const totalRecorded = $derived(imported.reduce((sum, r) => sum + r.imported, 0));
 
-    // PDFs, the .xlsx transaction history UnionBank exports, the .csv BDO exports, or MariBank screenshots.
+    // PDFs, the .xlsx transaction history UnionBank exports, the .csv BDO exports, or app screenshots.
     function isPdf(f: File) {
         return f.type === "application/pdf" || /\.(pdf|xlsx|csv|png|jpe?g)$/i.test(f.name);
     }
@@ -41,7 +41,7 @@
         const chosen = Array.from(list);
         const notPdf = chosen.filter((f) => !isPdf(f));
         fileError = notPdf.length
-            ? `${notPdf.map((f) => f.name).join(", ")} ${notPdf.length === 1 ? "isn't a PDF, .xlsx, .csv or image file" : "aren't PDF, .xlsx, .csv or image files"}. Download statements as PDFs (or UnionBank's .xlsx) from your bank's app or website, or screenshot MariBank's Transaction History.`
+            ? `${notPdf.map((f) => f.name).join(", ")} ${notPdf.length === 1 ? "isn't a PDF, .xlsx, .csv or image file" : "aren't PDF, .xlsx, .csv or image files"}. Download statements as PDFs (or UnionBank's .xlsx) from your bank's app or website, or screenshot MariBank's Transaction History or Maya Wallet's Transactions.`
             : "";
         const fresh = chosen.filter((f) => isPdf(f) && !files.some((g) => g.name === f.name && g.size === f.size));
         files = [...files, ...fresh];
@@ -289,7 +289,7 @@
                     <p class="mt-4 text-sm font-semibold text-white">
                         {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span>
                     </p>
-                    <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank screenshots) up to 10 MB each, any months, any banks</p>
+                    <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank or Maya Wallet screenshots) up to 10 MB each, any months, any banks</p>
                 </label>
 
                 {#if files.length}

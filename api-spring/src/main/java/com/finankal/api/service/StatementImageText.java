@@ -1,5 +1,11 @@
 package com.finankal.api.service;
 
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -9,7 +15,78 @@ import java.util.concurrent.TimeUnit;
 /** Reads the text of a screenshot with the tesseract command, so images never leave this machine. */
 final class StatementImageText {
 
+    private static final int BLACK = 0xff000000;
+    private static final int WHITE = 0xffffffff;
+
     private StatementImageText() {
+    }
+
+    /**
+     * The image enlarged and turned black and white, with white-on-black date pills turned the right way round.
+     * Maya prints light gray labels and inverted dates, which tesseract otherwise leaves out.
+     * shortcut: tuned on the light theme; dark-mode screenshots need their own handling.
+     */
+    static byte[] highContrast(byte[] image) {
+        try {
+            BufferedImage source = ImageIO.read(new ByteArrayInputStream(image));
+            if (source == null) {
+                throw new IllegalArgumentException("The image couldn't be read. Use a PNG or JPG screenshot.");
+            }
+            int width = source.getWidth() * 3 / 2;
+            int height = source.getHeight() * 3 / 2;
+            BufferedImage scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            Graphics2D graphics = scaled.createGraphics();
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            graphics.drawImage(source, 0, 0, width, height, null);
+            graphics.dispose();
+
+            BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    out.setRGB(x, y, gray(scaled, x, y) < 215 ? BLACK : WHITE);
+                }
+            }
+            // A pill is a band of rows with a solid dark run far longer than any letter stroke.
+            int top = -1, bottom = -1, left = width, right = 0;
+            for (int y = 0; y <= height; y++) {
+                int run = 0, longest = 0, end = 0;
+                for (int x = 0; y < height && x < width; x++) {
+                    run = gray(scaled, x, y) < 60 ? run + 1 : 0;
+                    if (run > longest) {
+                        longest = run;
+                        end = x;
+                    }
+                }
+                if (longest > width / 12) {
+                    top = top < 0 ? y : top;
+                    bottom = y;
+                    left = Math.min(left, end - longest + 1);
+                    right = Math.max(right, end);
+                } else if (top >= 0 && (y == height || y - bottom > height / 60)) {
+                    // (the rows through the pill's text have no long run, hence the allowed gap)
+                    int round = (bottom - top + 1) / 2; // the rounded ends become plain background
+                    for (int py = top; py <= bottom; py++) {
+                        for (int x = left; x <= right; x++) {
+                            boolean text = x >= left + round && x <= right - round && gray(scaled, x, py) > 140;
+                            out.setRGB(x, py, text ? BLACK : WHITE);
+                        }
+                    }
+                    top = -1;
+                    left = width;
+                    right = 0;
+                }
+            }
+            ByteArrayOutputStream png = new ByteArrayOutputStream();
+            ImageIO.write(out, "png", png);
+            return png.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalArgumentException("The image couldn't be read. Use a PNG or JPG screenshot.");
+        }
+    }
+
+    private static int gray(BufferedImage image, int x, int y) {
+        int p = image.getRGB(x, y);
+        return (299 * (p >> 16 & 255) + 587 * (p >> 8 & 255) + 114 * (p & 255)) / 1000;
     }
 
     static String extract(byte[] image) {

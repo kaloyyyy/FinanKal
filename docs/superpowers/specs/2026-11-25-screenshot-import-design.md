@@ -52,6 +52,13 @@ Shown in the result's skipped list:
 - A second import with the identical period is refused unless **replace** is ticked.
 - The month checklist counts the period from first to last row, so gaps inside it are not shown there.
 
+## Added the same day: Maya Wallet's Transactions screen
+
+`MayaScreenshotParser`, with the same merge and statement rules, into the `Maya Wallet…` account. Screenshots are
+sorted by app, one statement each. Maya images are read from an enlarged black-and-white copy (`highContrast`),
+because Tesseract otherwise misses the gray labels and the white-on-black dates. A row needs its wording and its
+sign to agree on the direction. There is no gap check: the screen has nothing that appears daily.
+
 ## Setup
 
 `sudo apt install tesseract-ocr` in WSL; the same package in `api-spring/Dockerfile`.

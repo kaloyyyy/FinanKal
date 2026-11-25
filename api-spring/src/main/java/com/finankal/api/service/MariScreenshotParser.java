@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
 final class MariScreenshotParser {
 
     private static final Pattern DATE = Pattern.compile("(\\d{1,2} [A-Za-z]{3} \\d{4}), ?(\\d{1,2}:\\d{2})(.*)$");
-    private static final Pattern AMOUNT = Pattern.compile("([-+—–])? ?PHP ?(\\d[\\d,]*\\.\\d{2})");
+    // Thousands must be grouped, so a misread digit fails instead of changing the amount.
+    private static final Pattern AMOUNT = Pattern.compile("([-+—–])? ?PHP ?(\\d{1,3}(?:,\\d{3})*\\.\\d{2})(?!\\d)");
     private static final Pattern MONTH_TOTALS = Pattern.compile("(?i)\\b(outgoing|incoming|net interest):");
     // OCR puts scraps of the row's icon before the type ("frase Transfer"), so known types are picked out.
     private static final Pattern TYPE = Pattern.compile(

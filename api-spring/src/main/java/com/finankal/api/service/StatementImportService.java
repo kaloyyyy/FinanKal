@@ -46,8 +46,11 @@ public class StatementImportService {
 
     public record Upload(String fileName, byte[] pdf) {}
 
-    /** bill is a credit card statement's summary (null for bank statements and card histories). */
-    private record Parsed(String fileName, Bank bank, BankStatementParser.Result result, String accountNumber,
+    /**
+     * label names the kind of account the rows belong to ("Maya Wallet").
+     * bill is a credit card statement's summary (null for bank statements and card histories).
+     */
+    private record Parsed(String fileName, Bank bank, BankStatementParser.Result result, String accountNumber, String label,
                           LocalDate start, LocalDate end, String sha256, BankStatementParser.CardSummary bill) {}
 
     /**
@@ -96,14 +99,7 @@ public class StatementImportService {
                 results.add(StatementImportResultDto.notImported(upload.fileName(), Status.FAILED, null, e.getMessage()));
             }
         }
-        if (!screenshots.isEmpty()) {
-            String label = screenshots.size() == 1 ? screenshots.get(0).fileName() : screenshots.size() + " screenshots";
-            try {
-                ready.add(parseScreenshots(label, screenshots, bank));
-            } catch (IllegalArgumentException e) {
-                results.add(StatementImportResultDto.notImported(label, Status.FAILED, null, e.getMessage()));
-            }
-        }
+        readScreenshots(screenshots, bank, ready, results);
         // Oldest first, so each statement's balance check already includes the months before it.
         ready.sort(Comparator.comparing(Parsed::start));
         for (Parsed parsed : ready) {
@@ -187,24 +183,63 @@ public class StatementImportService {
                     + bank.label + " statement.");
         }
         BankStatementParser.CardSummary bill = bank.card ? BankStatementParser.cardSummary(text) : null;
-        return new Parsed(upload.fileName(), bank, parsed, BankStatementParser.accountNumber(text, bank), start, end,
-                sha256(upload.pdf()), bill);
+        String number = BankStatementParser.accountNumber(text, bank);
+        return new Parsed(upload.fileName(), bank, parsed, number, BankStatementParser.accountLabel(bank, number),
+                start, end, sha256(upload.pdf()), bill);
     }
 
-    /** MariBank is the only app whose screenshots are read; they print no account number or balances. */
-    private static Parsed parseScreenshots(String label, List<Upload> screenshots, Bank chosen) {
-        if (chosen != null && chosen != Bank.MARIBANK) {
-            throw new IllegalArgumentException("Only MariBank screenshots can be imported.");
+    private record Screenshot(Upload upload, String text) {}
+
+    /** Sorts screenshots by the app they show; each app's screenshots become one statement. */
+    private static void readScreenshots(List<Upload> uploads, Bank chosen, List<Parsed> ready,
+                                        List<StatementImportResultDto> results) {
+        List<Screenshot> mari = new ArrayList<>();
+        List<Screenshot> maya = new ArrayList<>();
+        for (Upload upload : uploads) {
+            try {
+                String text = StatementImageText.extract(upload.pdf());
+                if (text.contains("Transaction History") && text.contains("MariBank")) {
+                    mari.add(new Screenshot(upload, text));
+                } else if (text.contains("Transactions")) {
+                    // Maya's gray labels and date pills only read from a high-contrast copy.
+                    maya.add(new Screenshot(upload, StatementImageText.extract(StatementImageText.highContrast(upload.pdf()))));
+                } else {
+                    throw new IllegalArgumentException(
+                            "Only screenshots of MariBank's Transaction History or Maya Wallet's Transactions can be imported.");
+                }
+            } catch (IllegalArgumentException e) {
+                results.add(StatementImportResultDto.notImported(upload.fileName(), Status.FAILED, null, e.getMessage()));
+            }
         }
-        BankStatementParser.Result result = MariScreenshotParser.parse(
-                screenshots.stream().map(s -> StatementImageText.extract(s.pdf())).toList());
+        addScreenshots(mari, Bank.MARIBANK, "MariBank", chosen, ready, results);
+        addScreenshots(maya, Bank.MAYA, "Maya Wallet", chosen, ready, results);
+    }
+
+    /** Screenshots print no account number or balances. */
+    private static void addScreenshots(List<Screenshot> screenshots, Bank bank, String account, Bank chosen,
+                                       List<Parsed> ready, List<StatementImportResultDto> results) {
+        if (screenshots.isEmpty()) {
+            return;
+        }
+        String name = screenshots.size() == 1 ? screenshots.get(0).upload().fileName()
+                : screenshots.size() + " " + account + " screenshots";
+        if (chosen != null && chosen != bank) {
+            results.add(StatementImportResultDto.notImported(name, Status.FAILED, bank.label,
+                    "These are " + account + " screenshots, but " + chosen.label + " was chosen."));
+            return;
+        }
+        List<String> texts = screenshots.stream().map(Screenshot::text).toList();
+        BankStatementParser.Result result = bank == Bank.MAYA
+                ? MayaScreenshotParser.parse(texts) : MariScreenshotParser.parse(texts);
         if (result.lines().isEmpty()) {
-            throw new IllegalArgumentException("No transactions were read. " + String.join(" ", result.skipped()));
+            results.add(StatementImportResultDto.notImported(name, Status.FAILED, bank.label,
+                    "No transactions were read. " + String.join(" ", result.skipped())));
+            return;
         }
         // The same images in any order are the same statement.
-        String hashes = String.join("", screenshots.stream().map(s -> sha256(s.pdf())).sorted().toList());
-        return new Parsed(label, Bank.MARIBANK, result, null, result.periodStart(), result.periodEnd(),
-                sha256(hashes.getBytes(StandardCharsets.UTF_8)), null);
+        String hashes = String.join("", screenshots.stream().map(s -> sha256(s.upload().pdf())).sorted().toList());
+        ready.add(new Parsed(name, bank, result, null, account, result.periodStart(), result.periodEnd(),
+                sha256(hashes.getBytes(StandardCharsets.UTF_8)), null));
     }
 
     private StatementImportResultDto send(Parsed p, String userId, String accountId, boolean replace) {
@@ -213,9 +248,8 @@ public class StatementImportService {
         if (accountId == null && number.isEmpty() && !p.bank().card) {
             // No number printed (GCash's transaction history, some Maya Savings statements): use the user's only
             // account of that kind, e.g. their one "GCash…" or "Maya Savings…" account.
-            String label = BankStatementParser.accountLabel(p.bank(), null);
             List<String> same = accounts.stream()
-                    .filter(a -> "ASSET".equals(a.getType()) && a.getName().startsWith(label))
+                    .filter(a -> "ASSET".equals(a.getType()) && a.getName().startsWith(p.label()))
                     .map(AccountDto::getId).toList();
             if (same.size() == 1) {
                 accountId = same.get(0);
@@ -225,7 +259,7 @@ public class StatementImportService {
                 .setUserId(userId)
                 .setAccountId(accountId == null ? "" : accountId)
                 .setAccountNumber(number)
-                .setAccountName(BankStatementParser.accountLabel(p.bank(), p.accountNumber())
+                .setAccountName(p.label()
                         + (number.isEmpty() ? "" : " ••" + number.substring(Math.max(0, number.length() - 4))))
                 .setAccountType(p.bank().card ? "CREDIT_CARD" : "ASSET")
                 // The card bill's deadline, as printed; the engine tracks it until payments cover it.
