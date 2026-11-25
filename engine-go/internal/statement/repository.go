@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/kaloy/finankal/engine-go/internal/ledger"
 	"github.com/shopspring/decimal"
 )
 
@@ -80,6 +81,81 @@ func insertStatement(ctx context.Context, tx pgx.Tx, s Statement) (uuid.UUID, er
 		return uuid.Nil, ErrAlreadyImported
 	}
 	return id, err
+}
+
+// joinedTransfer is a transfer owned by a statement about to be replaced, whose other end is on an account
+// with a statement of its own for that date.
+type joinedTransfer struct {
+	transactionID uuid.UUID
+	accountID     uuid.UUID // the other bank or card, whose row must survive
+	amount        decimal.Decimal
+	moneyOut      bool      // on that account
+	statementID   uuid.UUID // that account's statement
+}
+
+// releaseTransfers hands each transfer joined into the statements deleteStatement is about to remove over to
+// the other account's statement, back on Incoming / Outgoing Transfers (any fee dropped): that bank's row
+// stays, and the new reading can join it again. Returns the accounts it touched.
+func (s *Service) releaseTransfers(ctx context.Context, tx pgx.Tx, userID uuid.UUID, st Statement) ([]uuid.UUID, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT t.id, e.account_id, e.amount, e.type = 'CREDIT', other.id
+		FROM transactions t
+		JOIN bank_statements old ON old.id = t.statement_id
+		JOIN entries e ON e.transaction_id = t.id AND e.account_id <> old.account_id
+		JOIN accounts a ON a.id = e.account_id AND a.type IN ('ASSET', 'CREDIT_CARD')
+		JOIN LATERAL (
+			SELECT b.id FROM bank_statements b
+			WHERE b.account_id = e.account_id
+			  AND (t.created_at AT TIME ZONE 'Asia/Manila')::date
+			      BETWEEN b.period_start - $5::int AND b.period_end + $5::int
+			ORDER BY (t.created_at AT TIME ZONE 'Asia/Manila')::date BETWEEN b.period_start AND b.period_end DESC,
+			         b.period_start
+			LIMIT 1
+		) other ON true
+		WHERE old.account_id = $1
+		  AND (old.file_sha256 = $2 OR (old.period_start = $3 AND old.period_end = $4))
+	`, st.AccountID, st.FileSHA256, st.PeriodStart, st.PeriodEnd, transferDays)
+	if err != nil {
+		return nil, err
+	}
+	joined, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (joinedTransfer, error) {
+		var j joinedTransfer
+		err := r.Scan(&j.transactionID, &j.accountID, &j.amount, &j.moneyOut, &j.statementID)
+		return j, err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var touched []uuid.UUID
+	for _, j := range joined {
+		accountType, name, side := ledger.INCOME, defaultIncomeAccount, ledger.CREDIT
+		if j.moneyOut {
+			accountType, name, side = ledger.EXPENSE, defaultExpenseAccount, ledger.DEBIT
+		}
+		counter, err := s.ensureAccount(ctx, tx, userID, accountType, name)
+		if err != nil {
+			return nil, err
+		}
+		removed, err := tx.Query(ctx, `
+			DELETE FROM entries WHERE transaction_id = $1 AND account_id <> $2 RETURNING account_id
+		`, j.transactionID, j.accountID)
+		if err != nil {
+			return nil, err
+		}
+		accounts, err := pgx.CollectRows(removed, pgx.RowTo[uuid.UUID])
+		if err != nil {
+			return nil, err
+		}
+		if _, err := s.ledgerRepo.InsertEntryTx(ctx, tx, j.transactionID, counter, j.amount, side); err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE transactions SET statement_id = $2 WHERE id = $1`, j.transactionID, j.statementID); err != nil {
+			return nil, err
+		}
+		touched = append(append(touched, accounts...), j.accountID, counter)
+	}
+	return touched, nil
 }
 
 // deleteStatement removes the account's statements with the same file or the same period; their transactions

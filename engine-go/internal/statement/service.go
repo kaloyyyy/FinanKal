@@ -138,11 +138,15 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		// A statement that was read wrong: drop it and its rows, then import the new reading in its place.
 		// shortcut: a row that was joined as a transfer with another bank's statement stays with that statement
 		// and is skipped as a duplicate on re-import; delete the other statement too if that row was wrong.
+		released, err := s.releaseTransfers(ctx, tx, userID, st)
+		if err != nil {
+			return Result{}, err
+		}
 		replaced, err := deleteStatement(ctx, tx, st)
 		if err != nil {
 			return Result{}, err
 		}
-		touched = append(touched, replaced...)
+		touched = append(append(touched, released...), replaced...)
 	}
 
 	statementID, err := insertStatement(ctx, tx, st)

@@ -481,6 +481,36 @@ func TestJoinedTransferIsADuplicateInAnOverlappingStatement(t *testing.T) {
 	}
 }
 
+// The payroll statement owns the joined transfer; replacing it must not take MariBank's row with it.
+func TestReplacingAStatementKeepsTheOtherBanksHalfOfATransfer(t *testing.T) {
+	f := setup(t)
+	payroll := f.payroll(payrollOut)
+	f.importOK(payroll)
+	f.importOK(f.october()) // its "Transfer in" joins the payroll transaction
+
+	payroll.Replace = true
+	result := f.importOK(payroll)
+	if len(result.Transfers) != 1 || result.Imported != 0 {
+		t.Fatalf("transfers %v, imported %d; want the transfer joined again", result.Transfers, result.Imported)
+	}
+	if got := f.entriesOn("Incoming Transfers"); got != 0 {
+		t.Fatalf("Incoming Transfers has %d entries, want 0", got)
+	}
+	f.wantBalance("1496.63")
+
+	// A new reading without the row leaves MariBank's own half in place, as money in.
+	f2 := setup(t)
+	payroll = f2.payroll(payrollOut)
+	f2.importOK(payroll)
+	f2.importOK(f2.october())
+	payroll.Replace, payroll.Rows = true, nil
+	f2.importOK(payroll)
+	if got := f2.entriesOn("Incoming Transfers"); got != 1 {
+		t.Fatalf("Incoming Transfers has %d entries, want 1", got)
+	}
+	f2.wantBalance("1496.63")
+}
+
 func TestNamedTransferWithFeeJoinsAndBooksTheFee(t *testing.T) {
 	f := setup(t)
 	f.importOK(f.october()) // ₱126,502.50 arrived in MariBank on 10 Oct
