@@ -2,7 +2,7 @@
     import { goto } from "$app/navigation";
     import { currency } from "$lib/utils/currency";
     import { formatMonth } from "$lib/utils/date";
-    import { moneyFlowGraph, type GraphNode } from "$lib/utils/moneyFlowGraph";
+    import { COLUMNS, moneyFlowGraph, type GraphNode } from "$lib/utils/moneyFlowGraph";
 
     let { data } = $props();
 
@@ -24,7 +24,7 @@
 
     function labelPosition(n: GraphNode) {
         if (n.column === 0) return { x: n.x - n.r - 10, y: n.y, anchor: "end" };
-        if (n.column === 2) return { x: n.x + n.r + 10, y: n.y, anchor: "start" };
+        if (n.column === 4) return { x: n.x + n.r + 10, y: n.y, anchor: "start" };
         return { x: n.x, y: n.y + n.r + 16, anchor: "middle" };
     }
 
@@ -62,17 +62,19 @@
     </header>
 
     {#if graph.edges.length}
-        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
-            <div class="mb-2 grid grid-cols-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                <span class="text-left">Comes from</span>
-                <span class="text-center">Your accounts</span>
-                <span class="text-right">Goes to</span>
+        <!-- Breaks out of the page's padded column: the graph needs the full window width, the lists below don't. -->
+        <section class="relative left-1/2 w-screen -translate-x-1/2 border-y border-slate-800 bg-slate-900/50 py-6 sm:py-10">
+            <div class="mx-auto max-w-[1800px] px-4 sm:px-8">
+            <div class="relative mb-4 hidden h-5 text-sm text-slate-500 sm:block" aria-hidden="true">
+                {#each COLUMNS as c}
+                    <span class="absolute -translate-x-1/2 whitespace-nowrap" style:left={`${c.at * 100}%`}>{c.title}</span>
+                {/each}
             </div>
 
             <div class="overflow-x-auto">
                 <svg
                         viewBox={`0 0 ${graph.width} ${graph.height}`}
-                        class="h-auto w-full min-w-[640px]"
+                        class="block w-full min-w-[900px]" style="height: calc(100vh - 11rem); min-height: 420px"
                         role="img"
                         aria-label="Money flow between your accounts"
                 >
@@ -111,15 +113,16 @@
                             <title>{n.name}: {currency.format(n.inflow)} in, {currency.format(n.outflow)} out</title>
                             <circle cx={n.x} cy={n.y} r={n.r} fill="#0f172a" stroke={color(n.type)} stroke-width="3" />
                             <circle cx={n.x} cy={n.y} r={n.r - 3} fill={color(n.type)} opacity="0.18" />
-                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold">
+                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold" stroke="#0b1020" stroke-width="4" paint-order="stroke">
                                 {n.name}
                             </text>
-                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums">
+                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums" stroke="#0b1020" stroke-width="4" paint-order="stroke">
                                 {currency.format(through(n))}
                             </text>
                         </g>
                     {/each}
                 </svg>
+            </div>
             </div>
         </section>
 

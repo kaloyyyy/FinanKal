@@ -15,7 +15,7 @@ export interface GraphNode {
     id: string;
     name: string;
     type: string;
-    column: 0 | 1 | 2; // where money comes from | your accounts | where money goes
+    column: 0 | 1 | 2 | 3 | 4; // comes from | banks and wallets | credit cards | loans | goes to
     x: number;
     y: number;
     r: number;
@@ -35,20 +35,28 @@ export interface GraphEdge {
 }
 
 const R_MIN = 14;
-const R_MAX = 58;
+const R_MAX = 44;
 const W_MIN = 1.5;
 const W_MAX = 22;
-const GAP = 52; // room under / beside a node for its label
+/** Column titles and horizontal positions (fraction of the width). The three middle columns hold your own accounts. */
+export const COLUMNS = [
+    { title: "Comes from", at: 0.1 },
+    { title: "Banks and wallets", at: 0.29 },
+    { title: "Credit cards", at: 0.49 },
+    { title: "Loans", at: 0.68 },
+    { title: "Goes to", at: 0.9 }
+];
+const GAPS = [32, 50, 50, 50, 32]; // the middle columns' labels sit under the node, so they need more room
 
-/** Income (and equity) on the left, bank and wallet accounts in the middle, spending on the right. */
-const columnOf = (type: string): 0 | 1 | 2 =>
-    type === "INCOME" || type === "EQUITY" ? 0 : type === "EXPENSE" ? 2 : 1;
+/** Income (and equity) on the left, your accounts by kind in the middle, spending on the right. */
+const columnOf = (type: string): 0 | 1 | 2 | 3 | 4 =>
+    type === "INCOME" || type === "EQUITY" ? 0 : type === "EXPENSE" ? 4 : type === "CREDIT_CARD" ? 2 : type === "LIABILITY" ? 3 : 1;
 
 /**
  * Lays out who sent money where. A node's area grows with the money passing through it (the larger
  * of what came in and what went out); an arrow's width grows with the money it carries.
  */
-export function moneyFlowGraph(accounts: FlowAccount[], flows: Flow[], width = 1000) {
+export function moneyFlowGraph(accounts: FlowAccount[], flows: Flow[], width = 1400) {
     const byId = new Map(accounts.map((a) => [a.id, a]));
     const nodes = new Map<string, GraphNode>();
     const node = (id: string) => {
@@ -75,18 +83,18 @@ export function moneyFlowGraph(accounts: FlowAccount[], flows: Flow[], width = 1
     }
 
     // Stack each column biggest first, then centre the shorter columns.
-    const xs = [width * 0.15, width * 0.5, width * 0.85];
-    const columns = [0, 1, 2].map((c) =>
+    const xs = COLUMNS.map((c) => width * c.at);
+    const columns = COLUMNS.map((_, c) =>
         [...nodes.values()].filter((n) => n.column === c).sort((a, b) => through(b) - through(a))
     );
-    const heights = columns.map((col) => col.reduce((h, n) => h + 2 * n.r + GAP, 0));
-    const height = Math.max(200, ...heights) + 20;
+    const heights = columns.map((col, c) => col.reduce((h, n) => h + 2 * n.r + GAPS[c], 0));
+    const height = Math.max(420, ...heights) + 40;
     columns.forEach((col, c) => {
-        let y = (height - heights[c]) / 2 + 10;
+        let y = (height - heights[c]) / 2 + 20;
         for (const n of col) {
             n.x = xs[c];
             n.y = y + n.r;
-            y += 2 * n.r + GAP;
+            y += 2 * n.r + GAPS[c];
         }
     });
 
@@ -106,7 +114,7 @@ export function moneyFlowGraph(accounts: FlowAccount[], flows: Flow[], width = 1
             c2 = [to.x - dx, to.y];
         } else {
             const side = from.y < to.y ? 1 : -1;
-            const bulge = 80 + Math.abs(to.y - from.y) * 0.4;
+            const bulge = 50 + Math.abs(to.y - from.y) * 0.15;
             c1 = [from.x + side * bulge, from.y];
             c2 = [to.x + side * bulge, to.y];
         }

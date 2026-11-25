@@ -9,7 +9,7 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 <Navbar />
 
-<main class="min-h-screen bg-slate-950 ">
+<main class="min-h-screen overflow-x-clip bg-slate-950">
 
     <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {@render children()}
