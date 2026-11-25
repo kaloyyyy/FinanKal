@@ -15,7 +15,9 @@ LAYERS = [
     (2, "gRPC handlers"), (2, "Domain logic"), (2, "Repositories"), (2, "Cache & DB"),
 ]
 GENERATED = (".pb.go",)  # protobuf output: 343 accessors that would bury the hand-written Go
-COL_W, FN_X, FN_H, HEADER_H, GAP, SERVICE_GAP, SWEEPS = 360, 150, 58, 44, 40, 160, 12
+COL_W, FN_X, FN_H, HEADER_H, GAP, SERVICE_GAP, SWEEPS = 400, 125, 34, 44, 40, 160, 12
+BOX_W, PAD = 250, 12  # function box width; file card padding around its boxes
+MAX_H = 3000  # a layer taller than this wraps into side-by-side sub-columns, keeping the picture screen-shaped
 NOISE_PREFIXES = ("finankal-ui/src/", "finankal-ui/", "api-spring/src/main/java/com/finankal/api/", "api-spring/src/main/java/com/finankal/", "api-spring/", "engine-go/internal/", "engine-go/")
 
 
@@ -54,6 +56,22 @@ def stack(blocks):
     return ys, heads
 
 
+def wrap(blocks):
+    """Split one layer's ordered file blocks into sub-columns no taller than MAX_H; a taller file gets its own."""
+    cols, h = [[]], 0
+    for path, ids in blocks:
+        block_h = HEADER_H + len(ids) * FN_H + GAP
+        if cols[-1] and h + block_h > MAX_H:
+            cols.append([])
+            h = 0
+        cols[-1].append((path, ids))
+        h += block_h
+    return cols
+
+
+assert [len(col) for col in wrap([("a", [0] * 50), ("b", [0] * 50), ("c", [0])])] == [1, 2]
+
+
 def layered_layout(columns, G, nodes):
     """Barycenter sweeps: order functions and file blocks by the mean height of what they connect to.
     Files stay together. Anything with no links outside its own file sinks to the bottom of its column."""
@@ -88,7 +106,8 @@ def patch(html, old, new):
 
 def route_key(path):
     """/api/users/${id}/x and /api/users/{userId}/x compare equal; a trailing slash or query does not matter."""
-    path = re.sub(r"\$\{[^}]*\}|\{[^}]*\}", "{}", path.split("?")[0])
+    # A trailing unclosed ${ is a query-string expression cut short by its nested backtick.
+    path = re.sub(r"\$\{[^}]*\}|\{[^}]*\}", "{}", re.sub(r"\$\{[^}]*$", "", path.split("?")[0]))
     return path.rstrip("/") or "/"
 
 
@@ -120,7 +139,7 @@ def link_services(nodes):
     for path in source_files("api-spring/src/main/java/com/finankal/api/controller", {".java"}):
         text, rel = path.read_text(encoding="utf-8"), path.as_posix()
         base = re.search(r'@RequestMapping\("([^"]*)"\)', text).group(1)
-        found = re.findall(r'@(Get|Post|Put|Delete|Patch)Mapping(?:\("([^"]*)"\))?\s+public [^(]*?(\w+)\(', text)
+        found = re.findall(r'@(Get|Post|Put|Delete|Patch)Mapping(?:\((?:value\s*=\s*)?"([^"]*)"[^)]*\))?\s+public [^(]*?(\w+)\(', text)
         assert len(found) == len(re.findall(r"@(?:Get|Post|Put|Delete|Patch)Mapping", text)), f"unparsed route in {rel}"
         for verb, sub, name in found:
             ids = by_label[(rel, f".{name}()")]
@@ -162,6 +181,7 @@ graph = json.loads(Path("graphify-out/graph.json").read_text(encoding="utf-8"))
 nodes = {
     n["id"]: n for n in graph["nodes"]
     if n["label"].endswith("()") and not n["source_file"].endswith(GENERATED)
+    and n["source_file"].startswith(tuple(prefix for _, prefix in SERVICES))  # skips this script and other tooling
 }
 
 G = nx.Graph()
@@ -184,7 +204,7 @@ for node_id, n in nodes.items():
     communities[i].append(node_id)
     columns[layer_of(n["source_file"])].setdefault(n["source_file"], []).append(node_id)
 
-order, ys = layered_layout(columns, G, nodes)
+order, _ys = layered_layout(columns, G, nodes)  # sweep heights only rank the blocks; wrap() sets the final y
 positions, headers, subtitles, titles, left, seen = {}, [], [], [], 0, None
 for c, (service, heading) in enumerate(LAYERS):
     if service != seen:
@@ -192,12 +212,13 @@ for c, (service, heading) in enumerate(LAYERS):
         titles.append({"x": left, "y": -150, "text": f"{SERVICES[service][0]} ({len(communities[service])} functions)"})
         seen = service
     subtitles.append({"x": left, "y": -80, "text": heading})
-    for path, y0 in stack(order[c])[1]:
-        text = short_path(path)
-        headers.append({"x": left, "y": y0, "text": text if len(text) <= 38 else "…" + text[-37:]})
-    for path, ids in order[c]:
-        positions.update({i: (left + FN_X, ys[i]) for i in ids})
-    left += COL_W
+    for blocks in wrap(order[c]):
+        sub_ys, heads = stack(blocks)
+        for (path, y0), (_path, ids) in zip(heads, blocks):
+            text = short_path(path)
+            headers.append({"x": left, "y": y0, "h": HEADER_H + len(ids) * FN_H, "text": text if len(text) <= 32 else "…" + text[-31:]})
+            positions.update({i: (left + FN_X, sub_ys[i]) for i in ids})
+        left += COL_W
 titles.append({"x": 0, "y": -230, "text": "Teal lines: HTTP (Svelte to Spring Boot) and gRPC (Spring Boot to Go)"})
 
 assert set(positions) == set(nodes) == set(G.nodes), "every function must be placed exactly once"
@@ -208,24 +229,51 @@ assert to_html(G, communities, out, community_labels={i: s[0] for i, s in enumer
 
 html = Path(out).read_text(encoding="utf-8")
 # The exporter hides low-degree labels (font size 0), but here the names are the point.
-html = patch(html, "font: n.font, title: n.title,", "font: {size: 13, color: n.font.color}, title: n.title,")
+html = patch(html, "font: n.font, title: n.title,", "font: {size: 13, face: 'monospace', color: n.font.color}, title: n.title,")
+# Tinted boxes with the name inside read as a list; the label takes the theme colour, so the fill stays faint.
+html = patch(html, "id: n.id, label: n.label, color: n.color, size: n.size,", "id: n.id, label: n.label, color: {background: n.color.background + '33', border: n.color.border, highlight: {background: n.color.background, border: n.color.border}, hover: {background: n.color.background + '77', border: n.color.border}},")
+html = patch(html, "nodes: { shape: 'dot', borderWidth: 1.5 },", f"nodes: {{ shape: 'box', borderWidth: 1, margin: 5, widthConstraint: {{ minimum: {BOX_W} }}, shapeProperties: {{ borderRadius: 4 }} }},")
 html = patch(html, "x: 30 * Math.sqrt(i) * Math.cos(i * 2.4),", "x: POS[n.id][0], fixed: true,")
 html = patch(html, "y: 30 * Math.sqrt(i) * Math.sin(i * 2.4),", "y: POS[n.id][1],")
-html = patch(html, "const edgesDS = new vis.DataSet(", "const NETWORK = /^(http|grpc) /, NETWORK_COLOR = {color: '#14b8a6', highlight: '#2dd4bf', hover: '#2dd4bf', opacity: 0.95};\nconst edgesDS = new vis.DataSet(")
-html = patch(html, "width: e.width,", "width: NETWORK.test(e.title) ? 3 : e.width,")
-html = patch(html, "color: e.color,", "color: NETWORK.test(e.title) ? NETWORK_COLOR : e.color,")
+html = patch(html, "const edgesDS = new vis.DataSet(", "const NETWORK = /^(http|grpc) /, NETWORK_COLOR = {color: '#14b8a6', highlight: '#2dd4bf', hover: '#2dd4bf', opacity: 0.95};\nconst sameCol = e => e.from !== e.to && POS[e.from][0] === POS[e.to][0];\nconst edgesDS = new vis.DataSet(")
+html = patch(html, "width: e.width,", "width: NETWORK.test(e.title) ? 3 : 1, hidden: sameCol(e),")  # same-column calls are drawn by hand in afterDrawing
+# Ordinary calls stay thin and faint so the teal network hops stand out; selecting a node still thickens its edges.
+html = patch(html, "color: e.color,", "color: NETWORK.test(e.title) ? NETWORK_COLOR : {inherit: 'from', opacity: 0.3},")
 html = patch(html, "// Build vis datasets", "const POS = " + json.dumps(positions) + ";")
 html = patch(html, "physics: {\n    enabled: true,", "physics: {\n    enabled: false,")
-html = patch(html, "const container = document.getElementById('graph');", "const container = document.getElementById('graph');\nconst TITLES = " + json.dumps(titles) + ", SUBTITLES = " + json.dumps(subtitles) + ", HEADERS = " + json.dumps(headers) + ";")
+html = patch(html, "const container = document.getElementById('graph');", f"const container = document.getElementById('graph');\nconst BOX_W = {BOX_W}, PAD = {PAD}, TITLES = " + json.dumps(titles) + ", SUBTITLES = " + json.dumps(subtitles) + ", HEADERS = " + json.dumps(headers) + ";")
 html = patch(html, "smooth: { type: 'continuous', roundness: 0.2 }", "smooth: { type: 'cubicBezier', forceDirection: 'horizontal', roundness: 0.5 }")
-html = patch(html, "network.once('stabilizationIterationsDone', () => {", """network.on('afterDrawing', ctx => {
+html = patch(html, "network.once('stabilizationIterationsDone', () => {", """network.on('beforeDrawing', ctx => {
+  // One card per file, behind its function boxes.
+  ctx.fillStyle = ctx.strokeStyle = getComputedStyle(document.body).color;
+  ctx.lineWidth = 1;
+  HEADERS.forEach(h => {
+    ctx.beginPath(); ctx.roundRect(h.x - PAD, h.y - PAD, BOX_W + 2 * PAD, h.h, 8);
+    ctx.globalAlpha = 0.05; ctx.fill(); ctx.globalAlpha = 0.2; ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+});
+network.on('afterDrawing', ctx => {
+  // Calls inside one column loop out through the gutter on its right; a straight line would run over the boxes between.
+  const picked = new Set(network.getSelectedNodes());
+  RAW_EDGES.filter(sameCol).forEach(e => {
+    const from = nodesDS.get(e.from), to = nodesDS.get(e.to);
+    if (from.hidden || to.hidden) return;
+    const a = network.getBoundingBox(e.from), b = network.getBoundingBox(e.to);
+    const ya = (a.top + a.bottom) / 2, yb = (b.top + b.bottom) / 2, on = picked.has(e.from) || picked.has(e.to);
+    const out = Math.max(a.right, b.right) + 30 + Math.min(70, Math.abs(yb - ya) / 10);  // longer calls bow further
+    ctx.strokeStyle = ctx.fillStyle = from.color.border; ctx.globalAlpha = on ? 1 : 0.3; ctx.lineWidth = on ? 3 : 1;
+    ctx.beginPath(); ctx.moveTo(a.right, ya); ctx.bezierCurveTo(out, ya, out, yb, b.right + 6, yb); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.right, yb); ctx.lineTo(b.right + 7, yb - 4); ctx.lineTo(b.right + 7, yb + 4); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
   ctx.textBaseline = 'top';
   const ink = getComputedStyle(document.body).color;
   ctx.fillStyle = ink; ctx.font = 'bold 44px sans-serif';
   TITLES.forEach(t => ctx.fillText(t.text, t.x, t.y));
   ctx.font = 'bold 24px sans-serif';
   SUBTITLES.forEach(t => ctx.fillText(t.text, t.x, t.y));
-  ctx.font = '15px monospace';
+  ctx.font = 'bold 13px monospace';
   HEADERS.forEach(h => ctx.fillText(h.text, h.x, h.y));
 });
 network.once('stabilizationIterationsDone', () => {""")
