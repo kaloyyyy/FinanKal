@@ -384,7 +384,7 @@ func (s *Server) GetPayables(ctx context.Context, req *finance.GetPayablesReques
 	if err != nil {
 		return nil, toStatus(err)
 	}
-	if payables, err = s.loanService.Settle(ctx, userID, payables); err != nil {
+	if payables, err = s.loanService.Settle(ctx, userID, payables, today); err != nil {
 		return nil, toStatus(err)
 	}
 
@@ -644,12 +644,12 @@ func (s *Server) UpdateInstallments(ctx context.Context, req *finance.UpdateInst
 	if err != nil {
 		return nil, toStatus(err)
 	}
-	payables, err := s.loanService.Settle(ctx, userID, stored)
+	payables, err := s.loanService.Settle(ctx, userID, stored, today)
 	if err != nil {
 		return nil, toStatus(err)
 	}
 	firstPending := 0
-	// A partly paid first installment is shown at what's left of it; left and full are those two amounts.
+	// A loan's first installment can be shown below its stored amount (paid early or in part); left and full are those two.
 	var left, full decimal.Decimal
 	for _, p := range payables {
 		if p.ScheduleID == scheduleID && p.InstallmentNumber != nil {
@@ -685,7 +685,7 @@ func (s *Server) UpdateInstallments(ctx context.Context, req *finance.UpdateInst
 	// Payments are taken off the stored amount on every read, so saving what's left would count them twice.
 	if len(items) > 0 && firstNumber == firstPending && !left.Equal(full) {
 		if !items[0].Amount.Equal(left) {
-			return nil, status.Error(codes.FailedPrecondition, "the first installment is partly paid; leave its amount as shown")
+			return nil, status.Error(codes.FailedPrecondition, "the first installment's amount due is worked out from your payments; leave it as shown")
 		}
 		items[0].Amount = full
 	}

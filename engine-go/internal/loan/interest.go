@@ -6,6 +6,7 @@ package loan
 import (
 	"time"
 
+	"github.com/kaloy/finankal/engine-go/internal/schedule"
 	"github.com/shopspring/decimal"
 )
 
@@ -28,6 +29,54 @@ type Charge struct {
 // This is Maya Personal Loan's rule: paid on schedule it reproduces the amortization table, and from the
 // app's principal after the 20 Oct 2026 payments it gives the app's 9 Nov interest (₱2,511.74) to a centavo.
 func Charges(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal, today time.Time) []Charge {
+	charges, _ := replay(principal, from, dues, payments, rate, today)
+	return charges
+}
+
+// NextDue says how many installments the payments after paidThrough covered, and what the next one asks for
+// today. Maya's rule: an installment asks for its table amount less the interest the principal would still
+// build up between today and its due date, so paying early costs less (₱5,099.44 on 9 Nov 2026 and ₱6,857.66
+// on 23 Nov for the ₱7,862.36 due 1 Dec). Money beyond a covered installment counts toward the next.
+// The result is zero or less when nothing is asked yet. installments and payments are oldest first.
+func NextDue(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal,
+	installments []schedule.Installment, paidThrough, today time.Time) (int, decimal.Decimal) {
+	principalAfter := func(day time.Time) decimal.Decimal {
+		_, p := replay(principal, from, dues, payments, rate, day)
+		return p
+	}
+	asked := func(n int, day time.Time, p decimal.Decimal) decimal.Decimal {
+		days := max(0, int64(installments[n].DueDate.Sub(day)/(24*time.Hour)))
+		return installments[n].Amount.Sub(p.Mul(rate).Mul(decimal.NewFromInt(days))).Round(2)
+	}
+	n, credit := 0, decimal.Zero
+	for i, pay := range payments {
+		if !pay.Date.After(paidThrough) || pay.Date.After(today) {
+			continue
+		}
+		credit = credit.Add(pay.Amount)
+		if i+1 < len(payments) && payments[i+1].Date.Equal(pay.Date) {
+			continue // a day's payments count together
+		}
+		// The first installment is priced on the principal the day's money arrived to, later ones on what it left.
+		p := principalAfter(pay.Date.AddDate(0, 0, -1))
+		for n < len(installments) && credit.IsPositive() {
+			need := asked(n, pay.Date, p)
+			if credit.LessThan(need) {
+				break
+			}
+			credit = credit.Sub(decimal.Max(need, decimal.Zero))
+			n++
+			p = principalAfter(pay.Date)
+		}
+	}
+	if n == len(installments) {
+		return n, decimal.Zero
+	}
+	return n, asked(n, today, principalAfter(today)).Sub(credit)
+}
+
+// replay is Charges that also returns the principal left at the end of today.
+func replay(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal, today time.Time) ([]Charge, decimal.Decimal) {
 	isDue := map[time.Time]bool{}
 	for _, d := range dues {
 		isDue[d] = true
@@ -57,5 +106,5 @@ func Charges(principal decimal.Decimal, from time.Time, dues []time.Time, paymen
 			accrued = accrued.Add(p.Mul(rate))
 		}
 	}
-	return out
+	return out, p
 }

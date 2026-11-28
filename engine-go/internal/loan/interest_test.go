@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kaloy/finankal/engine-go/internal/schedule"
 	"github.com/shopspring/decimal"
 )
 
@@ -62,4 +63,28 @@ func TestFromMayaAppFigures(t *testing.T) {
 	got := Charges(decimal.RequireFromString("94426.59"), day(2026, 10, 20), dues, nil, mayaRate, day(2026, 12, 1))
 	// ₱125.5873647 a day: 12 days to 1 Nov, then 30 days to 1 Dec on the same principal.
 	assertCharges(t, got, "1 Nov 1507.05", "1 Dec 3767.62")
+}
+
+func TestNextDueCostsLessPaidEarly(t *testing.T) {
+	// Maya app: the ₱7,862.36 due 1 Dec asked ₱5,099.44 on 9 Nov and ₱6,857.66 on 23 Nov; paying that left
+	// 1 Jan asking ₱3,709.40 on 28 Nov.
+	d := decimal.RequireFromString
+	dues := []time.Time{day(2026, 11, 1), day(2026, 12, 1), day(2027, 1, 1)}
+	installments := []schedule.Installment{{DueDate: dues[1], Amount: d("7862.36")}, {DueDate: dues[2], Amount: d("7862.36")}}
+	paid := []Payment{{day(2026, 11, 23), d("6857.66")}}
+	for _, c := range []struct {
+		payments []Payment
+		today    time.Time
+		covered  int
+		due      string
+	}{
+		{nil, day(2026, 11, 9), 0, "5099.44"},
+		{nil, day(2026, 11, 23), 0, "6857.66"},
+		{paid, day(2026, 11, 28), 1, "3709.40"},
+	} {
+		n, due := NextDue(d("94426.59"), day(2026, 10, 20), dues, c.payments, mayaRate, installments, dues[0], c.today)
+		if n != c.covered || due.StringFixed(2) != c.due {
+			t.Fatalf("%s: covered %d, due %s; want %d, %s", c.today.Format("2 Jan"), n, due.StringFixed(2), c.covered, c.due)
+		}
+	}
 }

@@ -336,15 +336,7 @@ func (s *Service) accrue(ctx context.Context, userID uuid.UUID, l loanRow, today
 		}
 	}
 
-	dueRows, err := tx.Query(ctx, `
-		SELECT DISTINCT o.scheduled_date FROM scheduled_transaction_occurrences o
-		JOIN scheduled_transactions s ON s.id = o.scheduled_transaction_id
-		WHERE s.destination_account_id = $1 ORDER BY 1
-	`, l.id)
-	if err != nil {
-		return err
-	}
-	dues, err := pgx.CollectRows(dueRows, pgx.RowTo[time.Time])
+	dues, err := loanDues(ctx, tx, l.id)
 	if err != nil {
 		return err
 	}
@@ -397,10 +389,25 @@ func (s *Service) accrue(ctx context.Context, userID uuid.UUID, l loanRow, today
 	return nil
 }
 
-// loanPayments is the money that reached the loan (its DEBIT entries), oldest first, by Manila calendar day.
-func loanPayments(ctx context.Context, q interface {
+type querier interface {
 	Query(context.Context, string, ...any) (pgx.Rows, error)
-}, loanID uuid.UUID) ([]Payment, error) {
+}
+
+// loanDues is every due date scheduled for the loan, oldest first.
+func loanDues(ctx context.Context, q querier, loanID uuid.UUID) ([]time.Time, error) {
+	rows, err := q.Query(ctx, `
+		SELECT DISTINCT o.scheduled_date FROM scheduled_transaction_occurrences o
+		JOIN scheduled_transactions s ON s.id = o.scheduled_transaction_id
+		WHERE s.destination_account_id = $1 ORDER BY 1
+	`, loanID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[time.Time])
+}
+
+// loanPayments is the money that reached the loan (its DEBIT entries), oldest first, by Manila calendar day.
+func loanPayments(ctx context.Context, q querier, loanID uuid.UUID) ([]Payment, error) {
 	rows, err := q.Query(ctx, `
 		SELECT (t.created_at AT TIME ZONE 'Asia/Manila')::date, e.amount
 		FROM entries e JOIN transactions t ON t.id = e.transaction_id
@@ -437,59 +444,85 @@ func booked(ctx context.Context, tx pgx.Tx, loanID uuid.UUID) ([]booking, error)
 	})
 }
 
-// Settle takes paid installments off a loan's payables: payments to the loan cover its installments
-// oldest first, and a partly covered one shows what's left of it. A loan that's paid off has none left.
-// When the lender's app says installments are paid through a date (paid_through), those are taken as
-// paid, and only payments after that date cover later installments.
-func (s *Service) Settle(ctx context.Context, userID uuid.UUID, payables []schedule.Payable) ([]schedule.Payable, error) {
+// Settle takes paid installments off a loan's payables, and shows the next one at what it asks for today
+// (NextDue): less than its table amount when paid early, or what's left of it when partly paid. A loan that's
+// paid off has none left. When the lender's app says installments are paid through a date (paid_through),
+// those are taken as paid, and only payments after that date cover later installments.
+func (s *Service) Settle(ctx context.Context, userID uuid.UUID, payables []schedule.Payable, today time.Time) ([]schedule.Payable, error) {
 	rows, err := s.db.Query(ctx, `
-		SELECT l.account_id, COALESCE(l.paid_through, l.booked_on),
-		       COALESCE(SUM(e.amount) FILTER (WHERE e.type = 'DEBIT' AND c.transaction_id IS NULL
-		           AND (l.paid_through IS NULL OR (t.created_at AT TIME ZONE 'Asia/Manila')::date > l.paid_through)), 0),
+		SELECT l.account_id, COALESCE(l.paid_through, l.booked_on), l.principal_on, l.principal, l.daily_rate,
 		       COALESCE(SUM(CASE WHEN e.type = 'CREDIT' THEN e.amount ELSE -e.amount END), 0)
 		FROM loans l JOIN accounts a ON a.id = l.account_id
 		LEFT JOIN entries e ON e.account_id = l.account_id
-		LEFT JOIN transactions t ON t.id = e.transaction_id
-		LEFT JOIN loan_charges c ON c.transaction_id = e.transaction_id
 		WHERE a.user_id = $1
-		GROUP BY l.account_id, l.paid_through, l.booked_on
+		GROUP BY l.account_id
 	`, userID)
 	if err != nil {
-		return nil, fmt.Errorf("loan payments: %w", err)
+		return nil, fmt.Errorf("loan balances: %w", err)
 	}
-	paid := map[uuid.UUID]decimal.Decimal{}
-	owed := map[uuid.UUID]decimal.Decimal{}
-	settledBy := map[uuid.UUID]time.Time{}
-	for rows.Next() {
-		var id uuid.UUID
-		var pinned time.Time
-		var p, o decimal.Decimal
-		if err := rows.Scan(&id, &pinned, &p, &o); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		paid[id], owed[id], settledBy[id] = p, o, pinned
+	type state struct {
+		id                       uuid.UUID
+		paidThrough, principalOn time.Time
+		principal, rate, owed    decimal.Decimal
 	}
-	if err := rows.Err(); err != nil {
+	loans, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (state, error) {
+		var l state
+		err := r.Scan(&l.id, &l.paidThrough, &l.principalOn, &l.principal, &l.rate, &l.owed)
+		return l, err
+	})
+	if err != nil {
 		return nil, err
+	}
+
+	drop := map[uuid.UUID]bool{}              // occurrences that ask for nothing
+	amount := map[uuid.UUID]decimal.Decimal{} // the next installment's amount today, by occurrence
+	for _, l := range loans {
+		var open []schedule.Payable
+		var installments []schedule.Installment
+		for _, p := range payables {
+			if p.AccountID != l.id {
+				continue
+			}
+			if !l.owed.IsPositive() || !p.DueDate.After(l.paidThrough) {
+				drop[p.OccurrenceID] = true
+				continue
+			}
+			open = append(open, p)
+			installments = append(installments, schedule.Installment{DueDate: p.DueDate, Amount: p.Amount})
+		}
+		if len(open) == 0 {
+			continue
+		}
+		dues, err := loanDues(ctx, s.db, l.id)
+		if err != nil {
+			return nil, fmt.Errorf("loan due dates: %w", err)
+		}
+		payments, err := loanPayments(ctx, s.db, l.id)
+		if err != nil {
+			return nil, fmt.Errorf("loan payments: %w", err)
+		}
+		n, due := NextDue(l.principal, l.principalOn, dues, payments, l.rate, installments, l.paidThrough, today)
+		for _, p := range open[:n] {
+			drop[p.OccurrenceID] = true
+		}
+		if n == len(open) {
+			continue
+		}
+		if due.IsPositive() {
+			amount[open[n].OccurrenceID] = decimal.Min(due, l.owed)
+		} else {
+			drop[open[n].OccurrenceID] = true
+		}
 	}
 
 	out := make([]schedule.Payable, 0, len(payables))
 	for _, p := range payables {
-		left, isLoan := paid[p.AccountID]
-		if !isLoan {
-			out = append(out, p)
+		if drop[p.OccurrenceID] {
 			continue
 		}
-		if !owed[p.AccountID].IsPositive() || !p.DueDate.After(settledBy[p.AccountID]) {
-			continue
+		if a, ok := amount[p.OccurrenceID]; ok {
+			p.Amount = a
 		}
-		covered := decimal.Min(left, p.Amount)
-		paid[p.AccountID] = left.Sub(covered)
-		if covered.Equal(p.Amount) {
-			continue
-		}
-		p.Amount = p.Amount.Sub(covered)
 		out = append(out, p)
 	}
 	return out, nil
