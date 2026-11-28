@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Local dev: compiles every component first (stops on the first failure), then runs them all
-# in this terminal with prefixed logs. Ctrl-C stops everything.
+# Local dev: compiles engine and api first (stops on the first failure), then runs each component
+# in its own tmux tab. Click a tab or Alt-Left/Right to switch. Ctrl-C stops everything.
 # Usage: ./dev.sh            # all components
 #        ./dev.sh engine ui  # only the ones you name (ui | api | engine)
 set -euo pipefail
@@ -30,7 +30,8 @@ build_api() {
 }
 
 build_ui() {
-  (cd finankal-ui && { [ -d node_modules ] || npm install; } && npm run build)
+  # No build step: the ui runs under `npm run dev` below.
+  (cd finankal-ui && { [ -d node_modules ] || npm install; })
 }
 
 for c in "${components[@]}"; do
@@ -39,14 +40,30 @@ for c in "${components[@]}"; do
 done
 echo "== build ok, starting components"
 
-# run <name> <dir> <command> in the background, each log line prefixed with [name].
+# Private tmux server, so the settings below never touch your own tmux.
+t() { tmux -L finankal -f /dev/null "$@"; }
+if t has-session 2>/dev/null; then
+  echo "already running; attach with: tmux -L finankal attach"; exit 1
+fi
+
+# run <name> <dir> <command> in its own tab.
 run() {
-  ( cd "$ROOT/$2" && bash -c "$3" 2>&1 | sed -u "s/^/[$1] /" ) &
+  if t has-session 2>/dev/null; then
+    t new-window -d -t finankal: -n "$1" -c "$ROOT/$2" "$3"
+  else
+    # remain-on-exit keeps a crashed component's log on screen.
+    t start-server \; set -g history-limit 50000 \; \
+      new-session -d -s finankal -n "$1" -c "$ROOT/$2" "$3" \; \
+      set -g remain-on-exit on \; set -g mouse on \; \
+      set -g status-right "click tab / Alt-arrows: switch | Ctrl-C: stop all " \; \
+      set -g status-right-length 60 \; \
+      bind -n M-Left previous-window \; bind -n M-Right next-window \; \
+      bind -n C-c kill-session
+    # Ctrl-C (or script exit) stops every component.
+    trap 't kill-server 2>/dev/null || true' EXIT
+  fi
 }
 
-set +e
-# Ctrl-C (or script exit) stops every component.
-trap 'trap - INT TERM EXIT; kill 0' INT TERM EXIT
 for c in "${components[@]}"; do
   case $c in
     engine) run engine engine-go "./bin/server" ;;
@@ -54,4 +71,4 @@ for c in "${components[@]}"; do
     ui)     run ui finankal-ui "npm run dev" ;; # vite dev keeps hot reload
   esac
 done
-wait
+TMUX= t attach -t finankal
