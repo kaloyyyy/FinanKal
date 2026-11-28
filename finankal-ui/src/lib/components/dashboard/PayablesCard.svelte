@@ -144,7 +144,7 @@
                 <table class="w-full min-w-[36rem] text-sm tabular-nums">
                     <thead>
                         <tr class="text-xs text-slate-500">
-                            <th scope="col" class="pb-2 text-left font-normal">Card</th>
+                            <th scope="col" class="sticky left-0 bg-slate-900 pb-2 text-left font-normal">Card</th>
                             <th scope="col" class="pb-2 text-right font-normal">Limit</th>
                             <th scope="col" class="pb-2 text-right font-normal">Now</th>
                             <th scope="col" class="pb-2 text-right font-normal">After {month(thisMonth.month)} dues</th>
@@ -155,7 +155,7 @@
                     <tbody class="divide-y divide-slate-800/70">
                         {#each cardLimits as card (card.id)}
                             <tr>
-                                <th scope="row" class="py-2 pr-3 text-left font-normal text-slate-200">{card.name}</th>
+                                <th scope="row" class="sticky left-0 bg-slate-900 py-2 pr-3 text-left font-normal text-slate-200">{card.name}</th>
                                 <td class="py-2 text-right text-slate-400">{currency.format(card.limit)}</td>
                                 <td class={`py-2 text-right ${left(card.now)}`}>{currency.format(card.now)}</td>
                                 <td class={`py-2 text-right ${left(card.afterThisMonth)}`}>{currency.format(card.afterThisMonth)}</td>

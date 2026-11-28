@@ -75,18 +75,18 @@
             <NetPositionCarousel slides={positionSlides} />
         {:else}
         <!-- Balance sheet: have − owe = net, with each account as a slice of the bar -->
-        <section aria-labelledby="position" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
+        <section aria-labelledby="position" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-8">
             <h2 id="position" class="sr-only">Your position</h2>
 
             <dl class="grid grid-cols-[1fr_auto_1fr] items-end gap-x-3 gap-y-6 sm:grid-cols-[1fr_auto_1fr_auto_1.4fr] sm:gap-x-6">
                 <div>
                     <dt class="text-sm text-slate-400">You have</dt>
-                    <dd class="mt-1 text-xl font-semibold tabular-nums text-emerald-400 sm:text-2xl">{currency.format(totalHeld)}</dd>
+                    <dd class="mt-1 text-base min-[400px]:text-xl font-semibold tabular-nums text-emerald-400 sm:text-2xl">{currency.format(totalHeld)}</dd>
                 </div>
                 <span aria-hidden="true" class="pb-1 text-2xl font-light text-slate-600">−</span>
                 <div>
                     <dt class="text-sm text-slate-400">You owe</dt>
-                    <dd class="mt-1 text-xl font-semibold tabular-nums text-rose-400 sm:text-2xl">{currency.format(totalOwed)}</dd>
+                    <dd class="mt-1 text-base min-[400px]:text-xl font-semibold tabular-nums text-rose-400 sm:text-2xl">{currency.format(totalOwed)}</dd>
                 </div>
                 <span aria-hidden="true" class="hidden pb-2 text-3xl font-light text-slate-600 sm:block">=</span>
                 <div class="col-span-3 border-t border-slate-800 pt-5 sm:col-span-1 sm:border-0 sm:pt-0">

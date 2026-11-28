@@ -91,7 +91,7 @@
     });
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-lg font-semibold text-white">Forecast vs reality</h2>

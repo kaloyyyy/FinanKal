@@ -69,7 +69,7 @@
                 ← {data.back === "/transactions" ? "Transactions" : "Account"}
             </a>
 
-            <h1 class="mt-2 text-3xl font-bold tracking-tight text-white">
+            <h1 class="mt-2 text-3xl font-bold tracking-tight break-words text-white">
                 {data.transaction.description}
             </h1>
 
@@ -197,15 +197,15 @@
 
                 <tr>
 
-                    <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Account
                     </th>
 
-                    <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Type
                     </th>
 
-                    <th class="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Amount
                     </th>
 
@@ -219,7 +219,7 @@
 
                     <tr class="transition hover:bg-slate-800/40">
 
-                        <td class="px-5 py-4">
+                        <td class="px-3 py-4 sm:px-5">
 
                             <a
                                     href={`/accounts/${entry.accountId}`}
@@ -230,7 +230,7 @@
 
                         </td>
 
-                        <td class="px-5 py-4">
+                        <td class="px-3 py-4 sm:px-5">
 
                                 <span
                                         class={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${typeClass(entry.type)}`}
@@ -240,7 +240,7 @@
 
                         </td>
 
-                        <td class="px-5 py-4 text-right font-semibold text-white">
+                        <td class="px-3 py-4 sm:px-5 whitespace-nowrap text-right font-semibold text-white">
                             {currency.format(entry.amount)}
                         </td>
 

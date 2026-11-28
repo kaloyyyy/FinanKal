@@ -291,7 +291,7 @@
                 };
             }}
     >
-        <header class="flex items-start justify-between gap-4 border-b border-slate-800 px-6 py-5">
+        <header class="flex items-start justify-between gap-4 border-b border-slate-800 px-4 sm:px-6 py-5">
             <div>
                 <h2 id="installments-title" class="text-lg font-semibold text-white">Add installments</h2>
                 <p class="mt-1 text-sm text-slate-400">
@@ -308,7 +308,7 @@
             </button>
         </header>
 
-        <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 sm:px-6 py-5">
             <label class="block">
                 <span class="mb-1.5 block text-sm font-medium text-slate-300">Pay from</span>
                 <select bind:value={sourceAccountId} class={field} required>
@@ -404,12 +404,12 @@
 
             <section aria-label="Schedule">
                 {#if rows.length}
-                    <div class="grid grid-cols-[2rem_1fr_1fr_2rem] items-center gap-x-2 border-b border-slate-800 pb-2 text-xs text-slate-500">
+                    <div class="grid grid-cols-[1.5rem_minmax(0,1.3fr)_minmax(0,1fr)_1.75rem] items-center gap-x-2 border-b border-slate-800 pb-2 text-xs text-slate-500">
                         <span>{installmentKind === "UNIONBANK" ? "Month" : "#"}</span><span>Due</span><span>Amount (₱)</span><span></span>
                     </div>
                     <ol class="divide-y divide-slate-800/70">
                         {#each rows as row, i}
-                            <li class="grid grid-cols-[2rem_1fr_1fr_2rem] items-center gap-x-2 py-1.5">
+                            <li class="grid grid-cols-[1.5rem_minmax(0,1.3fr)_minmax(0,1fr)_1.75rem] items-center gap-x-2 py-1.5">
                                 <span class="text-sm text-slate-500 tabular-nums">{installmentKind === "UNIONBANK" && unionBankFirstStatement ? (Number(row.dueDate.slice(0, 4)) - Number(unionBankFirstStatement.slice(0, 4))) * 12 + Number(row.dueDate.slice(5, 7)) - Number(unionBankFirstStatement.slice(5, 7)) : i + 1}</span>
                                 <input type="date" bind:value={row.dueDate} class={field}
                                        aria-label={`Installment ${i + 1} due date`} />
@@ -434,7 +434,7 @@
             </label>
         </div>
 
-        <footer class="space-y-3 border-t border-slate-800 bg-slate-950/40 px-6 py-4">
+        <footer class="space-y-3 border-t border-slate-800 bg-slate-950/40 px-4 sm:px-6 py-4">
             {#if error}
                 <p role="alert" class="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400">
                     {error.charAt(0).toUpperCase() + error.slice(1)}

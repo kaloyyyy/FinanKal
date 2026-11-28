@@ -71,10 +71,11 @@
                 {/each}
             </div>
 
+            <p class="mb-3 text-xs text-slate-500 sm:hidden">Swipe sideways to see the whole graph.</p>
             <div class="overflow-x-auto">
                 <svg
                         viewBox={`0 0 ${graph.width} ${graph.height}`}
-                        class="block w-full min-w-[900px]" style="height: calc(100vh - 11rem); min-height: 420px"
+                        class="block w-full min-w-[900px] sm:h-[calc(100dvh-11rem)] sm:min-h-[420px]"
                         role="img"
                         aria-label="Money flow between your accounts"
                 >

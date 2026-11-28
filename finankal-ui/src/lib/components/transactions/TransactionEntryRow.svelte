@@ -37,11 +37,12 @@
     );
 </script>
 
-<tr class="border-b border-slate-800 last:border-none">
+<tr class="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-800 p-4 last:border-none sm:table-row sm:p-0">
 
-    <td class="px-5 py-4">
+    <td class="col-span-3 sm:table-cell sm:px-5 sm:py-4">
 
         <select
+                aria-label="Account"
                 value={entry.accountId}
                 onchange={(e) =>
             update({
@@ -115,9 +116,10 @@
 
     </td>
 
-    <td class="px-5 py-4">
+    <td class="sm:table-cell sm:px-5 sm:py-4">
 
         <select
+                aria-label="Type"
                 value={entry.type}
                 onchange={(e) =>
             update({
@@ -140,10 +142,12 @@
 
     </td>
 
-    <td class="px-5 py-4">
+    <td class="sm:table-cell sm:px-5 sm:py-4">
 
         <input
                 type="number"
+                inputmode="decimal"
+                aria-label="Amount"
                 step="0.01"
                 min="0"
                 value={entry.amount}
@@ -159,11 +163,12 @@
 
     </td>
 
-    <td class="px-5 py-4 text-center">
+    <td class="sm:table-cell sm:px-5 sm:py-4 text-center">
 
         <button
                 type="button"
                 onclick={onDelete}
+                aria-label="Remove entry"
                 class="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/10 hover:text-red-400"
         >
             ✕

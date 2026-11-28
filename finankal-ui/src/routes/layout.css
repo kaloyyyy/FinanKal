@@ -62,3 +62,11 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #4b5563;
 }
+
+
+/* iOS zooms the page when a focused field's text is under 16px. Unlayered, so it beats text-sm. */
+@media (pointer: coarse) {
+    input, select, textarea {
+        font-size: 16px;
+    }
+}
