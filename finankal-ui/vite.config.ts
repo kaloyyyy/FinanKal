@@ -4,6 +4,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// Listen on all interfaces so other devices on the LAN can reach the UI (there is no login).
+	server: { host: true },
 	plugins: [
 		tailwindcss(),
 		sveltekit({
