@@ -158,6 +158,42 @@ func (s *Service) releaseTransfers(ctx context.Context, tx pgx.Tx, userID uuid.U
 	return touched, nil
 }
 
+// keptLinks reads where the rows of the statements about to be replaced are filed, other than the transfer
+// defaults, so links made by hand survive the re-import. Keyed by keptKey; identical rows queue in order.
+// shortcut: a row the new reading dates, describes or prices differently loses its link.
+func keptLinks(ctx context.Context, tx pgx.Tx, s Statement) (map[string][]string, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT (t.created_at AT TIME ZONE 'Asia/Manila')::date, t.description, e.amount, e.type = 'CREDIT', ca.name
+		FROM transactions t
+		JOIN bank_statements b ON b.id = t.statement_id
+		JOIN entries e ON e.transaction_id = t.id AND e.account_id = b.account_id
+		JOIN entries c ON c.transaction_id = t.id AND c.id <> e.id
+		JOIN accounts ca ON ca.id = c.account_id
+		WHERE b.account_id = $1 AND (b.file_sha256 = $2 OR (b.period_start = $3 AND b.period_end = $4))
+		  AND NOT t.opening_balance AND ca.name NOT IN ($5, $6)
+		  AND (SELECT count(*) FROM entries x WHERE x.transaction_id = t.id) = 2
+		ORDER BY t.created_at, t.id
+	`, s.AccountID, s.FileSHA256, s.PeriodStart, s.PeriodEnd, defaultExpenseAccount, defaultIncomeAccount)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	kept := map[string][]string{}
+	for rows.Next() {
+		var row Row
+		var name string
+		if err := rows.Scan(&row.Date, &row.Description, &row.Amount, &row.MoneyOut, &name); err != nil {
+			return nil, err
+		}
+		kept[keptKey(row)] = append(kept[keptKey(row)], name)
+	}
+	return kept, rows.Err()
+}
+
+func keptKey(row Row) string {
+	return fmt.Sprint(row.Date.Format(time.DateOnly), "|", row.Amount.StringFixed(2), "|", row.MoneyOut, "|", row.Description)
+}
+
 // deleteStatement removes the account's statements with the same file or the same period; their transactions
 // go with them (ON DELETE CASCADE). It returns the other accounts those transactions touched, for cache invalidation.
 func deleteStatement(ctx context.Context, tx pgx.Tx, s Statement) ([]uuid.UUID, error) {

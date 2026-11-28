@@ -632,6 +632,31 @@ func TestImportFollowsHowEarlierRowsWereLabelled(t *testing.T) {
 	}
 }
 
+// Re-importing a statement keeps a row the user linked to another account by hand.
+func TestReplacingAStatementKeepsHandMadeLinks(t *testing.T) {
+	f := setup(t)
+	st := f.september()
+	f.importOK(st)
+	if _, err := f.pool.Exec(f.ctx, `
+		WITH c AS (INSERT INTO accounts (user_id, name, type) VALUES ($1, 'Atome', 'CREDIT_CARD') RETURNING id)
+		UPDATE entries e SET account_id = (SELECT id FROM c)
+		FROM accounts a WHERE a.id = e.account_id AND a.user_id = $1 AND a.name = 'Outgoing Transfers'
+	`, f.userID); err != nil {
+		t.Fatal(err)
+	}
+	linked := f.entriesOn("Atome")
+
+	st.Replace = true
+	f.importOK(st)
+
+	if got := f.entriesOn("Atome"); linked == 0 || got != linked {
+		t.Fatalf("Atome has %d entries, want %d", got, linked)
+	}
+	if got := f.entriesOn("Outgoing Transfers"); got != 0 {
+		t.Fatalf("Outgoing Transfers has %d entries, want 0", got)
+	}
+}
+
 // A credit card statement: balances are owed (negative), charges are money out, a payment is money in,
 // and the payment joins the bank row that paid it.
 func TestCreditCardStatement(t *testing.T) {

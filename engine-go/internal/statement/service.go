@@ -134,12 +134,16 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	userID := acct.UserID
 
 	touched := []uuid.UUID{st.AccountID}
+	var kept map[string][]string // where the replaced rows were filed
 	if st.Replace {
 		// A statement that was read wrong: drop it and its rows, then import the new reading in its place.
 		// shortcut: a row that was joined as a transfer with another bank's statement stays with that statement
 		// and is skipped as a duplicate on re-import; delete the other statement too if that row was wrong.
 		released, err := s.releaseTransfers(ctx, tx, userID, st)
 		if err != nil {
+			return Result{}, err
+		}
+		if kept, err = keptLinks(ctx, tx, st); err != nil {
 			return Result{}, err
 		}
 		replaced, err := deleteStatement(ctx, tx, st)
@@ -175,6 +179,10 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 	}
 
 	for _, row := range st.Rows {
+		// Where the user had this row before the replace wins over the parser, rules and history.
+		if key := keptKey(row); len(kept[key]) > 0 {
+			row.Category, kept[key] = kept[key][0], kept[key][1:]
+		}
 		// An overlapping statement, a matched transfer or a hand-entered transaction already has this movement.
 		if takeExisting(existing, row) {
 			direction := "in"

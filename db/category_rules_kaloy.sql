@@ -20,7 +20,7 @@ INSERT INTO wanted VALUES
     ('Leisure', 'climbcentral'), ('Leisure', 'goodclimbs'), ('Leisure', 'nicaong'),
     ('Leisure', 'ninajavier'), ('Leisure', 'classpass'),
     -- Payments to Atome go into the Atome card and pay its bills ("Atome Card (Transfer)", "UB… Sent to Atome AUB …")
-    ('Atome', 'atomecard'), ('Atome', 'senttoatome'),
+    ('Atome', 'atomecard'), ('Atome', 'senttoatome'), ('Atome', 'atomepayment'),
     ('Transportation', 'lrt'), ('Transportation', 'mrt3'), ('Transportation', 'dotr'),
     ('Transportation', 'angkas'), ('Transportation', 'moveit'), ('Transportation', 'beeptm'),
     ('Transportation', 'autosweep'),
@@ -51,7 +51,7 @@ WHERE t.id = e.transaction_id AND oa.id = e.account_id
   AND oa.user_id = 'bcc539f6-fc94-4a2e-9ce6-3c03c0560204' AND oa.type = 'EXPENSE' AND oa.name = 'Outgoing Transfers'
   AND ap.user_id = oa.user_id AND ap.type = 'EXPENSE' AND ap.name = 'Atome Purchases'
   AND e.type = 'DEBIT'
-  AND lower(regexp_replace(t.description, '[^[:alnum:]]', '', 'g')) ~ '(atomecard|senttoatome)'
+  AND lower(regexp_replace(t.description, '[^[:alnum:]]', '', 'g')) ~ '(atomecard|senttoatome|atomepayment)'
   AND t.created_at < (SELECT min(t2.created_at) FROM entries e2 JOIN transactions t2 ON t2.id = e2.transaction_id
                       JOIN accounts a2 ON a2.id = e2.account_id
                       WHERE a2.user_id = oa.user_id AND a2.type = 'CREDIT_CARD' AND a2.name = 'Atome');
