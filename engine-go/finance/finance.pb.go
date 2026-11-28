@@ -2531,6 +2531,8 @@ type LoanDetails struct {
 	DailyRate     string                 `protobuf:"bytes,4,opt,name=daily_rate,json=dailyRate,proto3" json:"daily_rate,omitempty"`
 	PrincipalOn   string                 `protobuf:"bytes,5,opt,name=principal_on,json=principalOn,proto3" json:"principal_on,omitempty"`
 	Principal     string                 `protobuf:"bytes,6,opt,name=principal,proto3" json:"principal,omitempty"`
+	PrincipalLeft string                 `protobuf:"bytes,7,opt,name=principal_left,json=principalLeft,proto3" json:"principal_left,omitempty"` // principal outstanding today, without further interest
+	ScheduledLeft string                 `protobuf:"bytes,8,opt,name=scheduled_left,json=scheduledLeft,proto3" json:"scheduled_left,omitempty"` // total still to pay on schedule; zero without a schedule
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2603,6 +2605,20 @@ func (x *LoanDetails) GetPrincipalOn() string {
 func (x *LoanDetails) GetPrincipal() string {
 	if x != nil {
 		return x.Principal
+	}
+	return ""
+}
+
+func (x *LoanDetails) GetPrincipalLeft() string {
+	if x != nil {
+		return x.PrincipalLeft
+	}
+	return ""
+}
+
+func (x *LoanDetails) GetScheduledLeft() string {
+	if x != nil {
+		return x.ScheduledLeft
 	}
 	return ""
 }
@@ -4650,7 +4666,7 @@ const file_finance_proto_rawDesc = "" +
 	"\x0eGetLoanRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x02 \x01(\tR\taccountId\"\xbd\x01\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\"\x8b\x02\n" +
 	"\vLoanDetails\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x12\n" +
@@ -4659,7 +4675,9 @@ const file_finance_proto_rawDesc = "" +
 	"\n" +
 	"daily_rate\x18\x04 \x01(\tR\tdailyRate\x12!\n" +
 	"\fprincipal_on\x18\x05 \x01(\tR\vprincipalOn\x12\x1c\n" +
-	"\tprincipal\x18\x06 \x01(\tR\tprincipal\"V\n" +
+	"\tprincipal\x18\x06 \x01(\tR\tprincipal\x12%\n" +
+	"\x0eprincipal_left\x18\a \x01(\tR\rprincipalLeft\x12%\n" +
+	"\x0escheduled_left\x18\b \x01(\tR\rscheduledLeft\"V\n" +
 	"\x11UpdateLoanRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12(\n" +
 	"\x04loan\x18\x02 \x01(\v2\x14.finance.LoanDetailsR\x04loan\"\x14\n" +

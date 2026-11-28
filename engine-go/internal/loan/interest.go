@@ -29,7 +29,7 @@ type Charge struct {
 // This is Maya Personal Loan's rule: paid on schedule it reproduces the amortization table, and from the
 // app's principal after the 20 Oct 2026 payments it gives the app's 9 Nov interest (₱2,511.74) to a centavo.
 func Charges(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal, today time.Time) []Charge {
-	charges, _ := replay(principal, from, dues, payments, rate, today)
+	charges, _, _ := replay(principal, from, dues, payments, rate, today)
 	return charges
 }
 
@@ -40,13 +40,59 @@ func Charges(principal decimal.Decimal, from time.Time, dues []time.Time, paymen
 // The result is zero or less when nothing is asked yet. installments and payments are oldest first.
 func NextDue(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal,
 	installments []schedule.Installment, paidThrough, today time.Time) (int, decimal.Decimal) {
-	principalAfter := func(day time.Time) decimal.Decimal {
-		_, p := replay(principal, from, dues, payments, rate, day)
-		return p
+	n, credit := covered(principal, from, dues, payments, rate, installments, paidThrough, today)
+	if n == len(installments) {
+		return n, decimal.Zero
 	}
-	asked := func(n int, day time.Time, p decimal.Decimal) decimal.Decimal {
-		days := max(0, int64(installments[n].DueDate.Sub(day)/(24*time.Hour)))
-		return installments[n].Amount.Sub(p.Mul(rate).Mul(decimal.NewFromInt(days))).Round(2)
+	_, p, _ := replay(principal, from, dues, payments, rate, today)
+	return n, asked(installments[n], today, p, rate).Sub(credit)
+}
+
+// Left is what's still to pay on the loan: without further interest (its principal today), and in total when
+// every remaining installment is paid on its due date.
+func Left(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal,
+	installments []schedule.Installment, paidThrough, today time.Time) (decimal.Decimal, decimal.Decimal) {
+	n, credit := covered(principal, from, dues, payments, rate, installments, paidThrough, today)
+	_, p, unpaid := replay(principal, from, dues, payments, rate, today)
+	p = decimal.Max(p, decimal.Zero)
+	without, total, last := p, decimal.Zero, today
+	for i, in := range installments[n:] {
+		if in.DueDate.After(last) {
+			days := int64(in.DueDate.Sub(last) / (24 * time.Hour))
+			unpaid = unpaid.Add(p.Mul(rate).Mul(decimal.NewFromInt(days)).Round(2))
+			last = in.DueDate
+		}
+		pay := in.Amount
+		if i == 0 {
+			pay = decimal.Max(pay.Sub(credit), decimal.Zero)
+		}
+		// The last installment clears whatever remains; an earlier one never takes more than that.
+		if owed := p.Add(unpaid); n+i == len(installments)-1 || pay.GreaterThan(owed) {
+			pay = owed
+		}
+		total = total.Add(pay)
+		toInterest := decimal.Min(pay, unpaid)
+		unpaid = unpaid.Sub(toInterest)
+		p = p.Sub(pay.Sub(toInterest))
+	}
+	if n == len(installments) {
+		total = p.Add(unpaid)
+	}
+	return without, total
+}
+
+// asked is what an installment asks for on day, with p of principal outstanding.
+func asked(in schedule.Installment, day time.Time, p, rate decimal.Decimal) decimal.Decimal {
+	days := max(0, int64(in.DueDate.Sub(day)/(24*time.Hour)))
+	return in.Amount.Sub(p.Mul(rate).Mul(decimal.NewFromInt(days))).Round(2)
+}
+
+// covered is how many installments the payments after paidThrough paid, and the money left toward the next.
+func covered(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal,
+	installments []schedule.Installment, paidThrough, today time.Time) (int, decimal.Decimal) {
+	principalAfter := func(day time.Time) decimal.Decimal {
+		_, p, _ := replay(principal, from, dues, payments, rate, day)
+		return p
 	}
 	n, credit := 0, decimal.Zero
 	for i, pay := range payments {
@@ -60,7 +106,7 @@ func NextDue(principal decimal.Decimal, from time.Time, dues []time.Time, paymen
 		// The first installment is priced on the principal the day's money arrived to, later ones on what it left.
 		p := principalAfter(pay.Date.AddDate(0, 0, -1))
 		for n < len(installments) && credit.IsPositive() {
-			need := asked(n, pay.Date, p)
+			need := asked(installments[n], pay.Date, p, rate)
 			if credit.LessThan(need) {
 				break
 			}
@@ -69,14 +115,11 @@ func NextDue(principal decimal.Decimal, from time.Time, dues []time.Time, paymen
 			p = principalAfter(pay.Date)
 		}
 	}
-	if n == len(installments) {
-		return n, decimal.Zero
-	}
-	return n, asked(n, today, principalAfter(today)).Sub(credit)
+	return n, credit
 }
 
-// replay is Charges that also returns the principal left at the end of today.
-func replay(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal, today time.Time) ([]Charge, decimal.Decimal) {
+// replay is Charges that also returns the principal and the charged interest still unpaid at the end of today.
+func replay(principal decimal.Decimal, from time.Time, dues []time.Time, payments []Payment, rate decimal.Decimal, today time.Time) ([]Charge, decimal.Decimal, decimal.Decimal) {
 	isDue := map[time.Time]bool{}
 	for _, d := range dues {
 		isDue[d] = true
@@ -106,5 +149,5 @@ func replay(principal decimal.Decimal, from time.Time, dues []time.Time, payment
 			accrued = accrued.Add(p.Mul(rate))
 		}
 	}
-	return out, p
+	return out, p, unpaid
 }

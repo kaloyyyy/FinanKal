@@ -209,12 +209,48 @@ type Details struct {
 	DailyRate   decimal.Decimal
 	PrincipalOn time.Time
 	Principal   decimal.Decimal
+	// Filled by Get (see Left).
+	PrincipalLeft decimal.Decimal
+	ScheduledLeft decimal.Decimal
 }
 
-func (s *Service) Get(ctx context.Context, userID, accountID uuid.UUID) (Details, error) {
+func (s *Service) Get(ctx context.Context, userID, accountID uuid.UUID, today time.Time) (Details, error) {
 	var d Details
-	err := s.db.QueryRow(ctx, `SELECT a.id,a.name,l.booked_on,l.daily_rate,l.principal_on,l.principal FROM loans l JOIN accounts a ON a.id=l.account_id WHERE a.user_id=$1 AND a.id=$2`, userID, accountID).Scan(&d.AccountID, &d.Name, &d.BookedOn, &d.DailyRate, &d.PrincipalOn, &d.Principal)
-	return d, err
+	var paidThrough time.Time
+	if err := s.db.QueryRow(ctx, `SELECT a.id,a.name,l.booked_on,l.daily_rate,l.principal_on,l.principal,COALESCE(l.paid_through,l.booked_on) FROM loans l JOIN accounts a ON a.id=l.account_id WHERE a.user_id=$1 AND a.id=$2`, userID, accountID).Scan(&d.AccountID, &d.Name, &d.BookedOn, &d.DailyRate, &d.PrincipalOn, &d.Principal, &paidThrough); err != nil {
+		return d, err
+	}
+	rows, err := s.db.Query(ctx, `
+		SELECT o.scheduled_date, COALESCE(o.amount, s.amount) FROM scheduled_transaction_occurrences o
+		JOIN scheduled_transactions s ON s.id = o.scheduled_transaction_id
+		WHERE s.destination_account_id = $1 AND s.active AND o.status = 'PENDING' AND o.scheduled_date > $2
+		ORDER BY 1
+	`, accountID, paidThrough)
+	if err != nil {
+		return d, err
+	}
+	installments, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (schedule.Installment, error) {
+		var in schedule.Installment
+		err := r.Scan(&in.DueDate, &in.Amount)
+		return in, err
+	})
+	if err != nil {
+		return d, err
+	}
+	dues, err := loanDues(ctx, s.db, accountID)
+	if err != nil {
+		return d, err
+	}
+	payments, err := loanPayments(ctx, s.db, accountID)
+	if err != nil {
+		return d, err
+	}
+	d.PrincipalLeft, d.ScheduledLeft = Left(d.Principal, d.PrincipalOn, dues, payments, d.DailyRate, installments, paidThrough, today)
+	// Without a schedule there is no "normal payments" total to show.
+	if len(installments) == 0 {
+		d.ScheduledLeft = decimal.Zero
+	}
+	return d, nil
 }
 
 func (s *Service) Update(ctx context.Context, userID uuid.UUID, d Details) error {

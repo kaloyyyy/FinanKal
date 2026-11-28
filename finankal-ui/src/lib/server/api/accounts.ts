@@ -8,6 +8,8 @@ export interface LoanDetails {
     dailyRate: number;
     principalOn: string;
     principal: number;
+    principalLeft?: number; // read only
+    scheduledLeft?: number; // read only
 }
 
 export interface Account {

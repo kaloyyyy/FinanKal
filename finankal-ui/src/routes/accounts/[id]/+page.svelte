@@ -111,6 +111,19 @@
                 </p>
             </div>
 
+            {#if data.loan?.principalLeft != null}
+                <dl class="grid max-w-3xl grid-cols-2 gap-x-6 gap-y-4">
+                    <div>
+                        <dt class="text-sm text-slate-300">Left without interest</dt>
+                        <dd class="mt-1 font-semibold tabular-nums text-white">{currency.format(data.loan.principalLeft)}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-slate-300">Left with normal payments</dt>
+                        <dd class="mt-1 font-semibold tabular-nums text-white">{data.loan.scheduledLeft ? currency.format(data.loan.scheduledLeft) : "—"}</dd>
+                    </div>
+                </dl>
+            {/if}
+
             {#if card}
                 <div class="max-w-3xl space-y-4">
                     {#if card.used != null}

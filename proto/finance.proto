@@ -351,6 +351,8 @@ message LoanDetails {
   string daily_rate = 4;
   string principal_on = 5;
   string principal = 6;
+  string principal_left = 7; // principal outstanding today, without further interest
+  string scheduled_left = 8; // total still to pay on schedule; zero without a schedule
 }
 message UpdateLoanRequest { string user_id = 1; LoanDetails loan = 2; }
 message UpdateLoanResponse {}

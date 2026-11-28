@@ -748,11 +748,12 @@ func (s *Server) GetLoan(ctx context.Context, req *finance.GetLoanRequest) (*fin
 	if err != nil {
 		return nil, err
 	}
-	d, err := s.loanService.Get(ctx, userID, accountID)
+	now := time.Now().In(time.FixedZone("PHT", 8*60*60))
+	d, err := s.loanService.Get(ctx, userID, accountID, time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC))
 	if err != nil {
 		return nil, toStatus(err)
 	}
-	return &finance.LoanDetails{AccountId: d.AccountID.String(), Name: d.Name, BookedOn: d.BookedOn.Format(statementDateFormat), DailyRate: d.DailyRate.String(), PrincipalOn: d.PrincipalOn.Format(statementDateFormat), Principal: d.Principal.String()}, nil
+	return &finance.LoanDetails{AccountId: d.AccountID.String(), Name: d.Name, BookedOn: d.BookedOn.Format(statementDateFormat), DailyRate: d.DailyRate.String(), PrincipalOn: d.PrincipalOn.Format(statementDateFormat), Principal: d.Principal.String(), PrincipalLeft: d.PrincipalLeft.StringFixed(2), ScheduledLeft: d.ScheduledLeft.StringFixed(2)}, nil
 }
 
 func (s *Server) UpdateLoan(ctx context.Context, req *finance.UpdateLoanRequest) (*finance.UpdateLoanResponse, error) {

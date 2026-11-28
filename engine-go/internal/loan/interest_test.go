@@ -88,3 +88,13 @@ func TestNextDueCostsLessPaidEarly(t *testing.T) {
 		}
 	}
 }
+
+func TestLeftWithoutInterestAndOnSchedule(t *testing.T) {
+	d := decimal.RequireFromString
+	installments := []schedule.Installment{{DueDate: day(2026, 1, 11), Amount: d("51000")}, {DueDate: day(2026, 1, 21), Amount: d("51000")}}
+	// 10 days on 100,000 = 1,000, so 51,000 leaves 50,000; its 10 days = 500 and the last payment clears 50,500.
+	without, total := Left(d("100000"), day(2026, 1, 1), nil, nil, d("0.001"), installments, day(2026, 1, 1), day(2026, 1, 1))
+	if without.StringFixed(2) != "100000.00" || total.StringFixed(2) != "101500.00" {
+		t.Fatalf("without %s, total %s", without, total)
+	}
+}

@@ -139,7 +139,7 @@ public class UserService {
         FinanceProtos.LoanDetails d;
         try { d = financeEngineStub.getLoan(FinanceProtos.GetLoanRequest.newBuilder().setUserId(userId.toString()).setAccountId(accountId.toString()).build()); }
         catch (StatusRuntimeException e) { throw apiError(e); }
-        return new LoanDetailsDto(d.getAccountId(),d.getName(),d.getBookedOn(),new BigDecimal(d.getDailyRate()),d.getPrincipalOn(),new BigDecimal(d.getPrincipal()));
+        return new LoanDetailsDto(d.getAccountId(),d.getName(),d.getBookedOn(),new BigDecimal(d.getDailyRate()),d.getPrincipalOn(),new BigDecimal(d.getPrincipal()),new BigDecimal(d.getPrincipalLeft()),new BigDecimal(d.getScheduledLeft()));
     }
 
     public void updateLoan(UUID userId, LoanDetailsDto dto) {
