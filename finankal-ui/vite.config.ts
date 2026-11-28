@@ -5,7 +5,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
 	// Listen on all interfaces so other devices on the LAN can reach the UI (there is no login).
-	server: { host: true },
+	// Must be IPv4: with `true`, Windows only forwards WSL's port on ::1 and the LAN portproxy fails.
+	server: { host: '0.0.0.0' },
 	plugins: [
 		tailwindcss(),
 		sveltekit({
