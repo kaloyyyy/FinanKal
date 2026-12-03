@@ -1,4 +1,6 @@
 <script lang="ts">
+    import TypeToggle from "./TypeToggle.svelte";
+
     interface Account {
         id: string;
         name: string;
@@ -119,27 +121,7 @@
 
     <td class="@2xl:table-cell @2xl:px-5 @2xl:py-4">
 
-        <select
-                aria-label="Type"
-                value={entry.type}
-                onchange={(e) =>
-            update({
-                type: (e.currentTarget as HTMLSelectElement)
-                    .value as "DEBIT" | "CREDIT"
-            })
-        }
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500"
-        >
-
-            <option value="DEBIT">
-                Debit
-            </option>
-
-            <option value="CREDIT">
-                Credit
-            </option>
-
-        </select>
+        <TypeToggle value={entry.type} onchange={(type) => update({ type })} />
 
     </td>
 

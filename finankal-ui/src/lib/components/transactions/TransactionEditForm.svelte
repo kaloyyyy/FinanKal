@@ -1,8 +1,9 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import type { ActionResult } from "@sveltejs/kit";
+    import TypeToggle from "./TypeToggle.svelte";
 
-    // Editing: description, day, each entry's account and amount, and adding a fee (entries can't be removed).
+    // Editing: description, day, each entry's type, account and amount, and adding a fee (entries can't be removed).
     interface Props {
         transaction: any;
         accounts: { id: string; name: string; type: string }[];
@@ -30,6 +31,14 @@
     const twoSided = $derived(draft.entries.length === 2);
     function setAmount(value: number) {
         for (const e of draft.entries) e.amount = value;
+    }
+    function setType(entry: Draft["entries"][number], type: "DEBIT" | "CREDIT") {
+        entry.type = type;
+        // With two entries the other must take the opposite side, so one click swaps the direction.
+        if (twoSided) for (const e of draft.entries) if (e !== entry) e.type = type === "DEBIT" ? "CREDIT" : "DEBIT";
+        // The fee's target entries may have changed sides.
+        payerId = credits[0]?.id ?? "";
+        receiverId = debits[0]?.id ?? "";
     }
     const balanced = $derived(
         Math.abs(draft.entries.reduce((sum, e) => sum + (e.type === "DEBIT" ? 1 : -1) * (Number(e.amount) || 0), 0)) < 0.005
@@ -104,7 +113,8 @@
 
     <div class="space-y-3">
         {#each draft.entries as entry, i (entry.id)}
-            <div class="grid items-end gap-3 @xl:grid-cols-[1fr_10rem]">
+            <div class="grid items-end gap-3 @xl:grid-cols-[9rem_1fr_10rem]">
+                <TypeToggle value={entry.type} onchange={(type) => setType(entry, type)} />
                 <label class="space-y-1.5">
                     <span class="text-sm text-slate-400">{entry.type === "DEBIT" ? "Debit account" : "Credit account"}</span>
                     <select bind:value={entry.accountId} class={field}>
