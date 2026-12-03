@@ -2,6 +2,8 @@
 # Copies the local Docker Postgres into an empty cloud database, then compares row counts.
 # Put CLOUD_DATABASE_URL='postgresql://...?sslmode=require' in cloud.env (gitignored) at the repo root.
 # Stop the app first so nothing is written during the copy. The local database is only read.
+# Afterwards run db/migrations/013_row_level_security.sql on the cloud database: --no-privileges drops the
+# finankal_app grants, and the role itself and its password must exist there before the engine can connect.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . ./cloud.env

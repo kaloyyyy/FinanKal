@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/google/uuid"
 	"github.com/joho/godotenv"
 	"github.com/kaloy/finankal/engine-go/finance"
 	"github.com/kaloy/finankal/engine-go/internal/cache"
@@ -33,6 +34,10 @@ func main() {
 	}
 
 	defer dbConn.Close()
+
+	if err := db.CheckNoRLSBypass(context.Background(), dbConn); err != nil {
+		log.Fatal(err)
+	}
 
 	log.Println("✓ Connected to PostgreSQL")
 
@@ -100,7 +105,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(userInterceptor))
 
 	finance.RegisterFinanceEngineServer(
 		grpcServer,
@@ -114,6 +119,17 @@ func main() {
 	if err := grpcServer.Serve(lis); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// userInterceptor tells the database who a call is for: the request's own user_id, so there is nothing to disagree with.
+// A call without a valid one (HealthCheck, ResolveUser) runs with no user and sees no rows.
+func userInterceptor(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+	if r, ok := req.(interface{ GetUserId() string }); ok {
+		if id, err := uuid.Parse(r.GetUserId()); err == nil {
+			ctx = db.WithUser(ctx, id)
+		}
+	}
+	return handler(ctx, req)
 }
 
 func loadEnvFromRepoRoot() {
