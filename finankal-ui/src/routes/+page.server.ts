@@ -27,7 +27,7 @@ export const load: PageServerLoad = async () => {
         }),
         loadFlowHistory(accounts).catch((error) => {
             console.error("Gains history failed to load:", error);
-            return { gainsHistory: [], weeklyGains: [] };
+            return { gainsHistory: [], weeklyGains: [], dailyGains: [] };
         }),
         loadNetPositions(USER_ID, accounts)
     ]);
@@ -37,8 +37,9 @@ export const load: PageServerLoad = async () => {
 const MANILA = 8 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 const HISTORY_MONTHS = 12;
-const HISTORY_WEEKS = 26;
+const HISTORY_WEEKS = 52;
 const NET_WORTH_POINTS = 6; // days or weeks on the net worth chart
+const HISTORY_DAYS = 365;
 const dayOf = (createdAt?: string) => {
     const at = Date.parse(createdAt ?? "");
     return Number.isNaN(at) ? null : new Date(at + MANILA).toISOString().slice(0, 10);
@@ -67,36 +68,41 @@ const lastWeeks = (n: number) => {
 /**
  * From the income and expense ledgers, for each of the last twelve months (this month: so far): what you gained
  * (income) and lost (every expense, debt costs included).
- * Also what you gained and lost in each of the last HISTORY_WEEKS weeks, Monday to Sunday. Opening balances and loan
- * proceeds are booked to Opening Balance Equity, so they're neither a gain nor a loss.
+ * Also what you gained and lost in each of the last HISTORY_WEEKS weeks, Monday to Sunday, and HISTORY_DAYS days.
+ * Opening balances and loan proceeds are booked to Opening Balance Equity, so they're neither a gain nor a loss.
  */
 async function loadFlowHistory(accounts: { id: string; name: string; type: string }[]) {
     const flows = accounts.filter((a) => a.type === "INCOME" || a.type === "EXPENSE");
     const ledgers = await Promise.all(flows.map((a) => getLedgerEntries(a.id)));
     const gained = new Map<string, number>(), lost = new Map<string, number>();
     const gainedWeekly = new Map<string, number>(), lostWeekly = new Map<string, number>();
+    const gainedDaily = new Map<string, number>(), lostDaily = new Map<string, number>();
     const add = (sums: Map<string, number>, key: string, amount: number) => sums.set(key, (sums.get(key) ?? 0) + amount);
     flows.forEach((account, i) => {
         const income = account.type === "INCOME";
         for (const entry of ledgers[i]) {
-            const month = monthOf(entry.createdAt), week = weekOf(entry.createdAt);
-            if (!month || !week) continue;
+            const month = monthOf(entry.createdAt), week = weekOf(entry.createdAt), day = dayOf(entry.createdAt);
+            if (!month || !week || !day) continue;
             const debit = (entry.type === "DEBIT" ? 1 : -1) * Number(entry.amount);
             // Income is credited, expenses debited.
-            if (income) { add(gained, month, -debit); add(gainedWeekly, week, -debit); }
-            else { add(lost, month, debit); add(lostWeekly, week, debit); }
+            if (income) { add(gained, month, -debit); add(gainedWeekly, week, -debit); add(gainedDaily, day, -debit); }
+            else { add(lost, month, debit); add(lostWeekly, week, debit); add(lostDaily, day, debit); }
         }
     });
     const first = (...sums: Map<string, number>[]) => sums.flatMap((s) => [...s.keys()]).sort()[0];
     const at = (sums: Map<string, number>, key: string) => Math.round(sums.get(key) ?? 0);
     const months = (from?: string) => lastMonths(HISTORY_MONTHS).filter((month) => from && month >= from);
     const weeksFrom = first(gainedWeekly, lostWeekly);
+    const daysFrom = first(gainedDaily, lostDaily);
     return {
         gainsHistory: months(first(gained, lost))
             .map((month) => ({ month, label: formatMonth(`${month}-01`), gained: at(gained, month), lost: at(lost, month) })),
         weeklyGains: lastWeeks(HISTORY_WEEKS)
             .filter((week) => weeksFrom && week >= weeksFrom)
-            .map((week) => ({ week, label: formatDate(week).slice(0, 6), gained: at(gainedWeekly, week), lost: at(lostWeekly, week) }))
+            .map((week) => ({ week, label: formatDate(week).slice(0, 6), gained: at(gainedWeekly, week), lost: at(lostWeekly, week) })),
+        dailyGains: lastDays(HISTORY_DAYS)
+            .filter((day) => daysFrom && day >= daysFrom)
+            .map((day) => ({ label: formatDate(day).slice(0, 6), gained: at(gainedDaily, day), lost: at(lostDaily, day) }))
     };
 }
 

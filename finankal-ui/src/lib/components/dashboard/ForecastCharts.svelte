@@ -7,15 +7,21 @@
     type Point = { month: string; label: string; value: number };
     type Flow = { label: string; gained: number; lost: number };
 
-    let { history = [], gains = [], weeklyGains = [] }: {
-        history: Point[]; gains: (Flow & { month: string })[]; weeklyGains: Flow[];
+    let { history = [], gains = [], weeklyGains = [], dailyGains = [] }: {
+        history: Point[]; gains: (Flow & { month: string })[]; weeklyGains: Flow[]; dailyGains: Flow[];
     } = $props();
 
-    let weekly = $state(false);
+    const PERIODS = {
+        daily: { name: "Daily", unit: "day", note: "Last 365 days." },
+        weekly: { name: "Weekly", unit: "week", note: "Monday to Sunday, last 52 weeks." },
+        monthly: { name: "Monthly", unit: "month", note: "Gained: income. Lost: every expense, loan interest and fees included. Net against each scenario's change in net worth." }
+    };
+    let period = $state<keyof typeof PERIODS>("monthly");
 
     let netCanvas: HTMLCanvasElement;
     let gainCanvas: HTMLCanvasElement;
     let weekCanvas: HTMLCanvasElement;
+    let dayCanvas: HTMLCanvasElement;
 
     // The page palette as hex: canvas can't read CSS variables.
     const TICK = "#94a3b8";
@@ -126,6 +132,14 @@
                 options: gainOptions()
             }));
         }
+        if (dailyGains.length) {
+            // No dots on the net line: 365 of them would hide the bars.
+            const datasets = flowBars(dailyGains).map((d) => (d.type === "line" ? { ...d, pointRadius: 0 } : d));
+            charts.push(new Chart(dayCanvas, {
+                data: { labels: dailyGains.map((p) => p.label), datasets },
+                options: gainOptions()
+            }));
+        }
         return () => charts.forEach((c) => c.destroy());
     });
 </script>
@@ -138,20 +152,21 @@
 
     <div class="mt-6 h-64 sm:h-80" role="img" aria-label="Actual net worth against forecast scenarios A, B and C to 2030"><canvas bind:this={netCanvas}></canvas></div>
     <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h3 class="text-sm font-medium text-slate-300">Gained or lost each {weekly ? "week" : "month"}</h3>
+        <h3 class="text-sm font-medium text-slate-300">Gained or lost each {PERIODS[period].unit}</h3>
         <div class="flex gap-1 rounded-lg border border-slate-800 p-1" role="group" aria-label="Gained or lost period">
-            {#each [[false, "Monthly"], [true, "Weekly"]] as const as [id, name]}
+            {#each ["daily", "weekly", "monthly"] as const as id}
                 <button
                     type="button"
-                    aria-pressed={weekly === id}
-                    onclick={() => (weekly = id)}
-                    class={`rounded-md px-3 py-1 text-xs font-medium ${weekly === id ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
-                >{name}</button>
+                    aria-pressed={period === id}
+                    onclick={() => (period = id)}
+                    class={`rounded-md px-3 py-1 text-xs font-medium ${period === id ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
+                >{PERIODS[id].name}</button>
             {/each}
         </div>
     </div>
-    <p class="mt-1 text-xs text-slate-500">{weekly ? "Monday to Sunday, last 26 weeks." : "Gained: income. Lost: every expense, loan interest and fees included. Net against each scenario's change in net worth."}</p>
-    <!-- Both stay mounted so each chart is built once; Chart.js resizes a canvas when it is shown. -->
-    <div class="mt-2 h-60" class:hidden={weekly} role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
-    <div class="mt-2 h-60" class:hidden={!weekly} role="img" aria-label="Income, expenses and the net in each of the last 26 weeks"><canvas bind:this={weekCanvas}></canvas></div>
+    <p class="mt-1 text-xs text-slate-500">{PERIODS[period].note}</p>
+    <!-- All stay mounted so each chart is built once; Chart.js resizes a canvas when it is shown. -->
+    <div class="mt-2 h-60" class:hidden={period !== "monthly"} role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
+    <div class="mt-2 h-60" class:hidden={period !== "weekly"} role="img" aria-label="Income, expenses and the net in each of the last 52 weeks"><canvas bind:this={weekCanvas}></canvas></div>
+    <div class="mt-2 h-60" class:hidden={period !== "daily"} role="img" aria-label="Income, expenses and the net on each day of the last year"><canvas bind:this={dayCanvas}></canvas></div>
 </div>

@@ -43,7 +43,7 @@
     </div>
 
     <div class="max-lg:order-6 lg:col-span-12">
-        <ForecastCharts history={data.netWorthHistory} gains={data.gainsHistory} weeklyGains={data.weeklyGains} />
+        <ForecastCharts history={data.netWorthHistory} gains={data.gainsHistory} weeklyGains={data.weeklyGains} dailyGains={data.dailyGains} />
     </div>
 
 </div>
