@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/kaloy/finankal/engine-go/internal/cache"
 	"github.com/kaloy/finankal/engine-go/internal/ledger"
 )
@@ -27,12 +28,12 @@ func (s *Service) PayCreditCardStatement(
 		return uuid.Nil, err
 	}
 
-	card, err := s.cardRepo.GetCreditCard(ctx, request.CardID)
-	if err != nil {
+	userID := request.UserID
+	if err := s.ownCard(ctx, userID, request.CardID); err != nil {
 		return uuid.Nil, err
 	}
 
-	userID, err := s.ledgerRepo.GetUserIDFromAccount(ctx, card.CardID)
+	card, err := s.cardRepo.GetCreditCard(ctx, request.CardID)
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -53,6 +54,10 @@ func (s *Service) PayCreditCardStatement(
 		return uuid.Nil, err
 	}
 
+	// Another user's statement must look missing, not mismatched.
+	if err := s.ownCard(ctx, userID, statement.CardID); err != nil {
+		return uuid.Nil, err
+	}
 	if statement.CardID != request.CardID {
 		return uuid.Nil, ErrStatementCardMismatch
 	}
@@ -100,13 +105,16 @@ func (s *Service) validatePaymentAccount(ctx context.Context, accountID, userID 
 	if err != nil {
 		return err
 	}
+	if owner != userID {
+		return pgx.ErrNoRows
+	}
 
 	_, accountType, _, err := s.ledgerRepo.GetAccount(ctx, accountID)
 	if err != nil {
 		return err
 	}
 
-	if owner != userID || accountType != ledger.ASSET {
+	if accountType != ledger.ASSET {
 		return ErrInvalidPaymentAccount
 	}
 

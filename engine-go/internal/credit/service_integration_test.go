@@ -101,7 +101,7 @@ func (f *fixture) insertAccount(userID uuid.UUID, name, accountType string) uuid
 func (f *fixture) createCard(limit string) uuid.UUID {
 	f.t.Helper()
 	account := f.insertAccount(f.userID, "Card", "CREDIT_CARD")
-	id, err := f.credit.CreateCreditCard(f.ctx, account, "", amount(limit), 15, 20)
+	id, err := f.credit.CreateCreditCard(f.ctx, f.userID, account, "", amount(limit), 15, 20)
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -110,6 +110,7 @@ func (f *fixture) createCard(limit string) uuid.UUID {
 
 func (f *fixture) purchase(cardID uuid.UUID, value string, when time.Time) error {
 	_, err := f.credit.RecordCreditCardTransaction(f.ctx, credit.CreditCardTransactionRequest{
+		UserID: f.userID,
 		CardID: cardID, Amount: amount(value), Description: "purchase", PurchaseDate: when,
 	})
 	return err
@@ -117,6 +118,7 @@ func (f *fixture) purchase(cardID uuid.UUID, value string, when time.Time) error
 
 func (f *fixture) pay(cardID, statementID, fromAccount uuid.UUID, value string) error {
 	_, err := f.credit.PayCreditCardStatement(f.ctx, credit.CreditCardPaymentRequest{
+		UserID: f.userID,
 		CardID: cardID, StatementID: statementID, PaymentAccountID: fromAccount, Amount: amount(value), Description: "payment",
 	})
 	return err
@@ -220,7 +222,7 @@ func TestPaymentRules(t *testing.T) {
 	f.insertUser(otherUser)
 
 	wantErr(t, f.pay(otherCard, statementID, f.bankID, "10"), credit.ErrStatementCardMismatch)
-	wantErr(t, f.pay(f.cardID, statementID, f.insertAccount(otherUser, "Theirs", "ASSET"), "10"), credit.ErrInvalidPaymentAccount)
+	wantErr(t, f.pay(f.cardID, statementID, f.insertAccount(otherUser, "Theirs", "ASSET"), "10"), pgx.ErrNoRows)
 	wantErr(t, f.pay(f.cardID, statementID, f.cardID, "10"), credit.ErrInvalidPaymentAccount)
 	wantErr(t, f.pay(f.cardID, statementID, f.bankID, "300.01"), credit.ErrPaymentTooLarge)
 	wantErr(t, f.pay(f.cardID, statementID, f.bankID, "-5"), credit.ErrInvalidAmount)
@@ -229,7 +231,7 @@ func TestPaymentRules(t *testing.T) {
 	if err := f.pay(f.cardID, statementID, f.bankID, "100"); err != nil {
 		t.Fatal(err)
 	}
-	statement, err := f.credit.GetStatement(f.ctx, statementID)
+	statement, err := f.credit.GetStatement(f.ctx, f.userID, statementID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,7 +244,7 @@ func TestPaymentRules(t *testing.T) {
 	}
 	wantErr(t, f.pay(f.cardID, statementID, f.bankID, "1"), credit.ErrStatementAlreadyPaid)
 
-	balance, err := f.ledger.GetBalance(f.ctx, f.cardID)
+	balance, err := f.ledger.GetBalance(f.ctx, f.userID, f.cardID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +284,7 @@ func TestConcurrentPaymentsCannotOverpay(t *testing.T) {
 		t.Errorf("%d full payments succeeded, want 1", succeeded)
 	}
 
-	balance, err := f.ledger.GetBalance(f.ctx, f.bankID)
+	balance, err := f.ledger.GetBalance(f.ctx, f.userID, f.bankID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -306,7 +308,7 @@ func TestPurchaseAfterFullPaymentReopensStatement(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	statement, err := f.credit.GetStatement(f.ctx, statementID)
+	statement, err := f.credit.GetStatement(f.ctx, f.userID, statementID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -368,7 +370,7 @@ func TestCreateCreditCardLeavesNoOrphansOnFailure(t *testing.T) {
 	before := countAccounts()
 
 	// The account already has a card, so inserting a second one violates the primary key.
-	if _, err := f.credit.CreateCreditCard(f.ctx, f.cardID, "", amount("100"), 15, 20); err == nil {
+	if _, err := f.credit.CreateCreditCard(f.ctx, f.userID, f.cardID, "", amount("100"), 15, 20); err == nil {
 		t.Fatal("want an error for a duplicate card")
 	}
 
@@ -383,11 +385,11 @@ func TestLedgerRejectsCrossUserTransaction(t *testing.T) {
 	otherUser := uuid.New()
 	f.insertUser(otherUser)
 
-	_, err := f.ledger.CreateTransaction(f.ctx, "cross user", []ledger.Entry{
+	_, err := f.ledger.CreateTransaction(f.ctx, f.userID, "cross user", []ledger.Entry{
 		{AccountID: f.bankID, Amount: amount("10"), Type: ledger.DEBIT},
 		{AccountID: f.insertAccount(otherUser, "Theirs", "ASSET"), Amount: amount("10"), Type: ledger.CREDIT},
 	}, nil)
-	wantErr(t, err, ledger.ErrInvalidTransaction)
+	wantErr(t, err, pgx.ErrNoRows)
 }
 
 func TestClearTransactionsKeepsAccounts(t *testing.T) {
@@ -396,7 +398,7 @@ func TestClearTransactionsKeepsAccounts(t *testing.T) {
 	if err := f.purchase(f.cardID, "100", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.ledger.CreateTransaction(f.ctx, "groceries", []ledger.Entry{
+	if _, err := f.ledger.CreateTransaction(f.ctx, f.userID, "groceries", []ledger.Entry{
 		{AccountID: expense, Amount: amount("50"), Type: ledger.DEBIT},
 		{AccountID: f.bankID, Amount: amount("50"), Type: ledger.CREDIT},
 	}, nil); err != nil {
@@ -442,7 +444,7 @@ func TestLedgerKeepsTheGivenTransactionDate(t *testing.T) {
 	expense := f.insertAccount(f.userID, "Spending", "EXPENSE")
 	when := time.Date(2026, 10, 1, 0, 0, 0, 0, time.FixedZone("PHT", 8*60*60))
 
-	txID, err := f.ledger.CreateTransaction(f.ctx, "statement row", []ledger.Entry{
+	txID, err := f.ledger.CreateTransaction(f.ctx, f.userID, "statement row", []ledger.Entry{
 		{AccountID: expense, Amount: amount("250"), Type: ledger.DEBIT},
 		{AccountID: f.bankID, Amount: amount("250"), Type: ledger.CREDIT},
 	}, &when)
@@ -462,6 +464,6 @@ func TestLedgerKeepsTheGivenTransactionDate(t *testing.T) {
 func TestMissingStatementIsNoRows(t *testing.T) {
 	f := setup(t)
 
-	_, err := f.credit.GetStatement(f.ctx, uuid.New())
+	_, err := f.credit.GetStatement(f.ctx, f.userID, uuid.New())
 	wantErr(t, err, pgx.ErrNoRows)
 }

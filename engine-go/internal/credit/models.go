@@ -62,6 +62,7 @@ type CreditCardStatement struct {
 }
 
 type CreditCardTransactionRequest struct {
+	UserID       uuid.UUID
 	CardID       uuid.UUID
 	Amount       decimal.Decimal
 	Description  string
@@ -76,6 +77,7 @@ type BillingCycle struct {
 }
 
 type CreditCardPaymentRequest struct {
+	UserID           uuid.UUID
 	CardID           uuid.UUID
 	StatementID      uuid.UUID
 	PaymentAccountID uuid.UUID // cash/bank account

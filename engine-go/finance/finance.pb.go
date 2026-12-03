@@ -169,6 +169,7 @@ type CreateTransactionRequest struct {
 	Entries     []*Entry               `protobuf:"bytes,2,rep,name=entries,proto3" json:"entries,omitempty"`
 	// When the transaction happened (e.g. the date on a bank statement). Unset = now.
 	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	UserId        string                 `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -222,6 +223,13 @@ func (x *CreateTransactionRequest) GetOccurredAt() *timestamppb.Timestamp {
 		return x.OccurredAt
 	}
 	return nil
+}
+
+func (x *CreateTransactionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
 }
 
 type CreateTransactionResponse struct {
@@ -331,6 +339,7 @@ func (x *Entry) GetType() string {
 type GetBalanceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -368,6 +377,13 @@ func (*GetBalanceRequest) Descriptor() ([]byte, []int) {
 func (x *GetBalanceRequest) GetAccountId() string {
 	if x != nil {
 		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GetBalanceRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -419,6 +435,7 @@ func (x *GetBalanceResponse) GetBalance() string {
 type GetAccountSummaryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -456,6 +473,13 @@ func (*GetAccountSummaryRequest) Descriptor() ([]byte, []int) {
 func (x *GetAccountSummaryRequest) GetAccountId() string {
 	if x != nil {
 		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GetAccountSummaryRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -841,6 +865,7 @@ func (x *GetUserAccountsResponse) GetAccounts() []*Account {
 type GetLedgerEntriesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -878,6 +903,13 @@ func (*GetLedgerEntriesRequest) Descriptor() ([]byte, []int) {
 func (x *GetLedgerEntriesRequest) GetAccountId() string {
 	if x != nil {
 		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GetLedgerEntriesRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -1109,6 +1141,7 @@ func (x *GetRecentTransactionsResponse) GetTransactions() []*RecentTransaction {
 type GetTransactionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TransactionId string                 `protobuf:"bytes,1,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1146,6 +1179,13 @@ func (*GetTransactionRequest) Descriptor() ([]byte, []int) {
 func (x *GetTransactionRequest) GetTransactionId() string {
 	if x != nil {
 		return x.TransactionId
+	}
+	return ""
+}
+
+func (x *GetTransactionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -4002,6 +4042,7 @@ type CreateCreditCardRequest struct {
 	CreditLimit    string                 `protobuf:"bytes,3,opt,name=credit_limit,json=creditLimit,proto3" json:"credit_limit,omitempty"`
 	BillingDay     int32                  `protobuf:"varint,4,opt,name=billing_day,json=billingDay,proto3" json:"billing_day,omitempty"`
 	PaymentDueDays int32                  `protobuf:"varint,5,opt,name=payment_due_days,json=paymentDueDays,proto3" json:"payment_due_days,omitempty"`
+	UserId         string                 `protobuf:"bytes,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -4071,6 +4112,13 @@ func (x *CreateCreditCardRequest) GetPaymentDueDays() int32 {
 	return 0
 }
 
+func (x *CreateCreditCardRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 type CreateCreditCardResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CreditCardId  string                 `protobuf:"bytes,1,opt,name=credit_card_id,json=creditCardId,proto3" json:"credit_card_id,omitempty"`
@@ -4121,6 +4169,7 @@ type RecordCreditCardTransactionRequest struct {
 	Amount        string                 `protobuf:"bytes,2,opt,name=amount,proto3" json:"amount,omitempty"`
 	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	PurchaseDate  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=purchase_date,json=purchaseDate,proto3" json:"purchase_date,omitempty"`
+	UserId        string                 `protobuf:"bytes,5,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4183,6 +4232,13 @@ func (x *RecordCreditCardTransactionRequest) GetPurchaseDate() *timestamppb.Time
 	return nil
 }
 
+func (x *RecordCreditCardTransactionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 type RecordCreditCardTransactionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TransactionId string                 `protobuf:"bytes,1,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
@@ -4234,6 +4290,7 @@ type PayCreditCardStatementRequest struct {
 	PaymentAccountId string                 `protobuf:"bytes,3,opt,name=payment_account_id,json=paymentAccountId,proto3" json:"payment_account_id,omitempty"`
 	Amount           string                 `protobuf:"bytes,4,opt,name=amount,proto3" json:"amount,omitempty"`
 	Description      string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	UserId           string                 `protobuf:"bytes,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -4303,6 +4360,13 @@ func (x *PayCreditCardStatementRequest) GetDescription() string {
 	return ""
 }
 
+func (x *PayCreditCardStatementRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 type PayCreditCardStatementResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TransactionId string                 `protobuf:"bytes,1,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
@@ -4350,6 +4414,7 @@ func (x *PayCreditCardStatementResponse) GetTransactionId() string {
 type GetCreditCardStatementRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	StatementId   string                 `protobuf:"bytes,1,opt,name=statement_id,json=statementId,proto3" json:"statement_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4387,6 +4452,13 @@ func (*GetCreditCardStatementRequest) Descriptor() ([]byte, []int) {
 func (x *GetCreditCardStatementRequest) GetStatementId() string {
 	if x != nil {
 		return x.StatementId
+	}
+	return ""
+}
+
+func (x *GetCreditCardStatementRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -4498,27 +4570,30 @@ const file_finance_proto_rawDesc = "" +
 	"\rfinance.proto\x12\afinance\x1a\x1fgoogle/protobuf/timestamp.proto\"\x0f\n" +
 	"\rHealthRequest\"(\n" +
 	"\x0eHealthResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\"\xa3\x01\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"\xbc\x01\n" +
 	"\x18CreateTransactionRequest\x12 \n" +
 	"\vdescription\x18\x01 \x01(\tR\vdescription\x12(\n" +
 	"\aentries\x18\x02 \x03(\v2\x0e.finance.EntryR\aentries\x12;\n" +
 	"\voccurred_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"occurredAt\"B\n" +
+	"occurredAt\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\tR\x06userId\"B\n" +
 	"\x19CreateTransactionResponse\x12%\n" +
 	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"R\n" +
 	"\x05Entry\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\tR\x06amount\x12\x12\n" +
-	"\x04type\x18\x03 \x01(\tR\x04type\"2\n" +
+	"\x04type\x18\x03 \x01(\tR\x04type\"K\n" +
 	"\x11GetBalanceRequest\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\tR\taccountId\".\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\".\n" +
 	"\x12GetBalanceResponse\x12\x18\n" +
-	"\abalance\x18\x01 \x01(\tR\abalance\"9\n" +
+	"\abalance\x18\x01 \x01(\tR\abalance\"R\n" +
 	"\x18GetAccountSummaryRequest\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\tR\taccountId\"G\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"G\n" +
 	"\x19GetAccountSummaryResponse\x12*\n" +
 	"\aaccount\x18\x01 \x01(\v2\x10.finance.AccountR\aaccount\"\xc8\x02\n" +
 	"\aAccount\x12\x0e\n" +
@@ -4549,10 +4624,11 @@ const file_finance_proto_rawDesc = "" +
 	"\x16GetUserAccountsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"G\n" +
 	"\x17GetUserAccountsResponse\x12,\n" +
-	"\baccounts\x18\x01 \x03(\v2\x10.finance.AccountR\baccounts\"8\n" +
+	"\baccounts\x18\x01 \x03(\v2\x10.finance.AccountR\baccounts\"Q\n" +
 	"\x17GetLedgerEntriesRequest\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\tR\taccountId\"J\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"J\n" +
 	"\x18GetLedgerEntriesResponse\x12.\n" +
 	"\aentries\x18\x01 \x03(\v2\x14.finance.LedgerEntryR\aentries\"\xc0\x01\n" +
 	"\vLedgerEntry\x12%\n" +
@@ -4568,9 +4644,10 @@ const file_finance_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\"_\n" +
 	"\x1dGetRecentTransactionsResponse\x12>\n" +
-	"\ftransactions\x18\x01 \x03(\v2\x1a.finance.RecentTransactionR\ftransactions\">\n" +
+	"\ftransactions\x18\x01 \x03(\v2\x1a.finance.RecentTransactionR\ftransactions\"W\n" +
 	"\x15GetTransactionRequest\x12%\n" +
-	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"\xb7\x01\n" +
+	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xb7\x01\n" +
 	"\x13TransactionResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x129\n" +
@@ -4804,7 +4881,7 @@ const file_finance_proto_rawDesc = "" +
 	"\ftotal_credit\x18\x02 \x01(\tR\vtotalCredit\x12\x1f\n" +
 	"\vtotal_debit\x18\x03 \x01(\tR\n" +
 	"totalDebit\x12#\n" +
-	"\rtotal_balance\x18\x04 \x01(\tR\ftotalBalance\"\xc9\x01\n" +
+	"\rtotal_balance\x18\x04 \x01(\tR\ftotalBalance\"\xe2\x01\n" +
 	"\x17CreateCreditCardRequest\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12!\n" +
@@ -4812,26 +4889,30 @@ const file_finance_proto_rawDesc = "" +
 	"\fcredit_limit\x18\x03 \x01(\tR\vcreditLimit\x12\x1f\n" +
 	"\vbilling_day\x18\x04 \x01(\x05R\n" +
 	"billingDay\x12(\n" +
-	"\x10payment_due_days\x18\x05 \x01(\x05R\x0epaymentDueDays\"@\n" +
+	"\x10payment_due_days\x18\x05 \x01(\x05R\x0epaymentDueDays\x12\x17\n" +
+	"\auser_id\x18\x06 \x01(\tR\x06userId\"@\n" +
 	"\x18CreateCreditCardResponse\x12$\n" +
-	"\x0ecredit_card_id\x18\x01 \x01(\tR\fcreditCardId\"\xb8\x01\n" +
+	"\x0ecredit_card_id\x18\x01 \x01(\tR\fcreditCardId\"\xd1\x01\n" +
 	"\"RecordCreditCardTransactionRequest\x12\x17\n" +
 	"\acard_id\x18\x01 \x01(\tR\x06cardId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\tR\x06amount\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12?\n" +
-	"\rpurchase_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\fpurchaseDate\"L\n" +
+	"\rpurchase_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\fpurchaseDate\x12\x17\n" +
+	"\auser_id\x18\x05 \x01(\tR\x06userId\"L\n" +
 	"#RecordCreditCardTransactionResponse\x12%\n" +
-	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"\xc3\x01\n" +
+	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"\xdc\x01\n" +
 	"\x1dPayCreditCardStatementRequest\x12!\n" +
 	"\fstatement_id\x18\x01 \x01(\tR\vstatementId\x12\x17\n" +
 	"\acard_id\x18\x02 \x01(\tR\x06cardId\x12,\n" +
 	"\x12payment_account_id\x18\x03 \x01(\tR\x10paymentAccountId\x12\x16\n" +
 	"\x06amount\x18\x04 \x01(\tR\x06amount\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\"G\n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x17\n" +
+	"\auser_id\x18\x06 \x01(\tR\x06userId\"G\n" +
 	"\x1ePayCreditCardStatementResponse\x12%\n" +
-	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"B\n" +
+	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\"[\n" +
 	"\x1dGetCreditCardStatementRequest\x12!\n" +
-	"\fstatement_id\x18\x01 \x01(\tR\vstatementId\"\xa0\x02\n" +
+	"\fstatement_id\x18\x01 \x01(\tR\vstatementId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xa0\x02\n" +
 	"\x1eGetCreditCardStatementResponse\x12!\n" +
 	"\fstatement_id\x18\x01 \x01(\tR\vstatementId\x12$\n" +
 	"\x0ecredit_card_id\x18\x02 \x01(\tR\fcreditCardId\x12\x1d\n" +

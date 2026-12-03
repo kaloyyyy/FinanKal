@@ -15,7 +15,7 @@ function backTo(url: URL): string {
 export const load: PageServerLoad = async ({ params, url }) => {
     try {
         const [transaction, accounts] = await Promise.all([
-            getTransaction(params.id),
+            getTransaction(USER_ID, params.id),
             getUserAccounts(USER_ID)
         ]);
         // The API returns entries in no fixed order: money's source (credit) first, then where it went, each by name.

@@ -16,6 +16,10 @@ func (s *Service) RecordCreditCardTransaction(
 	request CreditCardTransactionRequest,
 ) (uuid.UUID, error) {
 
+	if err := s.ownCard(ctx, request.UserID, request.CardID); err != nil {
+		return uuid.Nil, err
+	}
+
 	card, err := s.cardRepo.GetCreditCard(ctx, request.CardID)
 	if err != nil {
 		return uuid.Nil, err
@@ -25,10 +29,7 @@ func (s *Service) RecordCreditCardTransaction(
 		return uuid.Nil, err
 	}
 
-	userID, err := s.ledgerRepo.GetUserIDFromAccount(ctx, card.CardID)
-	if err != nil {
-		return uuid.Nil, err
-	}
+	userID := request.UserID
 
 	tx, err := s.ledgerRepo.BeginTx(ctx)
 	if err != nil {

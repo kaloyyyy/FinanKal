@@ -19,16 +19,18 @@ public class AccountService {
     @Autowired
     private AccountMapper accountMapper;
 
-    public AccountDto getAccountSummary(String accountId) {
+    public AccountDto getAccountSummary(String userId, String accountId) {
         FinanceProtos.GetAccountSummaryRequest request = FinanceProtos.GetAccountSummaryRequest.newBuilder()
+                .setUserId(userId)
                 .setAccountId(accountId)
                 .build();
         FinanceProtos.GetAccountSummaryResponse response = financeEngineStub.getAccountSummary(request);
         return accountMapper.toDto(response);
     }
 
-    public BigDecimal getBalance(String accountId) {
+    public BigDecimal getBalance(String userId, String accountId) {
         FinanceProtos.GetBalanceRequest request = FinanceProtos.GetBalanceRequest.newBuilder()
+                .setUserId(userId)
                 .setAccountId(accountId)
                 .build();
         FinanceProtos.GetBalanceResponse response = financeEngineStub.getBalance(request);

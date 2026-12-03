@@ -508,7 +508,8 @@ func (r *ScheduleRepository) PayCardInstallment(ctx context.Context, userID, occ
 	txID := linkTxID
 	if linkTxID != uuid.Nil {
 		// Locked so two installments can't claim the same money at once.
-		if _, err := tx.Exec(ctx, `SELECT 1 FROM transactions WHERE id=$1 FOR UPDATE`, linkTxID); err != nil {
+		var locked int
+		if err := tx.QueryRow(ctx, `SELECT 1 FROM transactions WHERE id=$1 AND user_id=$2 FOR UPDATE`, linkTxID, userID).Scan(&locked); err != nil {
 			return uuid.Nil, uuid.Nil, uuid.Nil, err
 		}
 		// One payment may cover several installments, but never more than it paid in.

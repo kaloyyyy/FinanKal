@@ -134,7 +134,8 @@ message HealthResponse {string status = 1;}
 message CreateTransactionRequest {string description = 1;
   repeated Entry entries = 2;
   // When the transaction happened (e.g. the date on a bank statement). Unset = now.
-  google.protobuf.Timestamp occurred_at = 3;}
+  google.protobuf.Timestamp occurred_at = 3;
+  string user_id = 4;}
 
 message CreateTransactionResponse {string transaction_id = 1;}
 
@@ -144,11 +145,13 @@ message Entry {string account_id = 1;
   string type = 3;}
 
 
-message GetBalanceRequest {string account_id = 1;}
+message GetBalanceRequest {string account_id = 1;
+  string user_id = 2;}
 
 message GetBalanceResponse {string balance = 1;}
 
-message GetAccountSummaryRequest {string account_id = 1;}
+message GetAccountSummaryRequest {string account_id = 1;
+  string user_id = 2;}
 
 message GetAccountSummaryResponse {
   Account account = 1;
@@ -198,7 +201,8 @@ message GetUserAccountsResponse {
   repeated Account accounts = 1;
 }
 
-message GetLedgerEntriesRequest {string account_id = 1;}
+message GetLedgerEntriesRequest {string account_id = 1;
+  string user_id = 2;}
 
 
 message GetLedgerEntriesResponse {repeated LedgerEntry entries = 1;}
@@ -222,6 +226,7 @@ message GetRecentTransactionsResponse {
 
 message GetTransactionRequest {
   string transaction_id = 1;
+  string user_id = 2;
 }
 
 message TransactionResponse {
@@ -502,7 +507,8 @@ message CreateCreditCardRequest {string account_id = 1;      // optional
   string account_name = 2;    // used when creating one
   string credit_limit = 3;
   int32 billing_day = 4;
-  int32 payment_due_days = 5;}
+  int32 payment_due_days = 5;
+  string user_id = 6;}
 
 
 message CreateCreditCardResponse {string credit_card_id = 1;}
@@ -512,7 +518,8 @@ message CreateCreditCardResponse {string credit_card_id = 1;}
 message RecordCreditCardTransactionRequest {string card_id = 1;
   string amount = 2;
   string description = 3;
-  google.protobuf.Timestamp purchase_date = 4;}
+  google.protobuf.Timestamp purchase_date = 4;
+  string user_id = 5;}
 
 
 
@@ -525,6 +532,7 @@ message PayCreditCardStatementRequest {string statement_id = 1;
   string payment_account_id = 3;
   string amount = 4;
   string description = 5;
+  string user_id = 6;
 
 }
 
@@ -534,7 +542,8 @@ message PayCreditCardStatementResponse {string transaction_id = 1;}
 
 
 
-message GetCreditCardStatementRequest {string statement_id = 1;}
+message GetCreditCardStatementRequest {string statement_id = 1;
+  string user_id = 2;}
 
 
 

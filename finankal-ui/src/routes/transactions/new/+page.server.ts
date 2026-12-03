@@ -38,7 +38,7 @@ export const actions: Actions = {
             );
 
             const transaction =
-                await createTransaction(payload);
+                await createTransaction(USER_ID, payload);
 
             return {
                 success: true,

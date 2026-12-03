@@ -23,11 +23,12 @@ public class TransactionService {
 
 
     public TransactionDto createTransaction(
+            String userId,
             CreateTransactionRequestDto requestDto
     ) {
 
         FinanceProtos.CreateTransactionRequest request =
-                transactionMapper.toProto(requestDto);
+                transactionMapper.toProto(userId, requestDto);
 
         FinanceProtos.CreateTransactionResponse response =
                 financeEngineStub.createTransaction(request);
@@ -37,11 +38,13 @@ public class TransactionService {
 
 
     public TransactionDto getTransaction(
+            String userId,
             UUID transactionId
     ) {
 
         FinanceProtos.GetTransactionRequest request =
                 FinanceProtos.GetTransactionRequest.newBuilder()
+                        .setUserId(userId)
                         .setTransactionId(transactionId.toString())
                         .build();
 

@@ -156,6 +156,11 @@ func (s *Server) HealthCheck(ctx context.Context, req *finance.HealthRequest) (*
 // ===============================
 
 func (s *Server) CreateTransaction(ctx context.Context, req *finance.CreateTransactionRequest) (*finance.CreateTransactionResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
+
 	entries := make([]ledger.Entry, len(req.Entries))
 
 	for i, e := range req.Entries {
@@ -185,7 +190,7 @@ func (s *Server) CreateTransaction(ctx context.Context, req *finance.CreateTrans
 		occurredAt = &t
 	}
 
-	txID, err := s.ledgerService.CreateTransaction(ctx, req.Description, entries, occurredAt)
+	txID, err := s.ledgerService.CreateTransaction(ctx, userID, req.Description, entries, occurredAt)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -194,12 +199,16 @@ func (s *Server) CreateTransaction(ctx context.Context, req *finance.CreateTrans
 }
 
 func (s *Server) GetBalance(ctx context.Context, req *finance.GetBalanceRequest) (*finance.GetBalanceResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	accountID, err := parseID(req.AccountId, "account id")
 	if err != nil {
 		return nil, err
 	}
 
-	balance, err := s.ledgerService.GetBalance(ctx, accountID)
+	balance, err := s.ledgerService.GetBalance(ctx, userID, accountID)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -208,12 +217,16 @@ func (s *Server) GetBalance(ctx context.Context, req *finance.GetBalanceRequest)
 }
 
 func (s *Server) GetAccountSummary(ctx context.Context, req *finance.GetAccountSummaryRequest) (*finance.GetAccountSummaryResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	accountID, err := parseID(req.AccountId, "account id")
 	if err != nil {
 		return nil, err
 	}
 
-	summary, err := s.ledgerService.GetAccountSummary(ctx, accountID)
+	summary, err := s.ledgerService.GetAccountSummary(ctx, userID, accountID)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -924,12 +937,16 @@ func (s *Server) GetUserAccounts(ctx context.Context, req *finance.GetUserAccoun
 }
 
 func (s *Server) GetLedgerEntries(ctx context.Context, req *finance.GetLedgerEntriesRequest) (*finance.GetLedgerEntriesResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	accountID, err := parseID(req.AccountId, "account id")
 	if err != nil {
 		return nil, err
 	}
 
-	entries, err := s.ledgerService.GetLedgerEntries(ctx, accountID)
+	entries, err := s.ledgerService.GetLedgerEntries(ctx, userID, accountID)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -1020,12 +1037,16 @@ func (s *Server) GetRecentTransactions(ctx context.Context, req *finance.GetRece
 }
 
 func (s *Server) GetTransaction(ctx context.Context, req *finance.GetTransactionRequest) (*finance.TransactionResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	transactionID, err := parseID(req.GetTransactionId(), "transaction id")
 	if err != nil {
 		return nil, err
 	}
 
-	transaction, err := s.ledgerService.GetTransaction(ctx, transactionID)
+	transaction, err := s.ledgerService.GetTransaction(ctx, userID, transactionID)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -1122,8 +1143,11 @@ func (s *Server) GetUserTransactions(ctx context.Context, req *finance.GetUserTr
 // ===============================
 
 func (s *Server) CreateCreditCard(ctx context.Context, req *finance.CreateCreditCardRequest) (*finance.CreateCreditCardResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	var accountID uuid.UUID
-	var err error
 
 	// Optional: an empty id asks for a new account.
 	if req.AccountId != "" {
@@ -1138,7 +1162,7 @@ func (s *Server) CreateCreditCard(ctx context.Context, req *finance.CreateCredit
 		return nil, err
 	}
 
-	cardID, err := s.creditService.CreateCreditCard(ctx, accountID, req.AccountName, limit, int(req.BillingDay), int(req.PaymentDueDays))
+	cardID, err := s.creditService.CreateCreditCard(ctx, userID, accountID, req.AccountName, limit, int(req.BillingDay), int(req.PaymentDueDays))
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -1147,6 +1171,10 @@ func (s *Server) CreateCreditCard(ctx context.Context, req *finance.CreateCredit
 }
 
 func (s *Server) RecordCreditCardTransaction(ctx context.Context, req *finance.RecordCreditCardTransactionRequest) (*finance.RecordCreditCardTransactionResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	cardID, err := parseID(req.CardId, "card id")
 	if err != nil {
 		return nil, err
@@ -1163,6 +1191,7 @@ func (s *Server) RecordCreditCardTransaction(ctx context.Context, req *finance.R
 	}
 
 	txID, err := s.creditService.RecordCreditCardTransaction(ctx, credit.CreditCardTransactionRequest{
+		UserID:       userID,
 		CardID:       cardID,
 		Amount:       amount,
 		Description:  req.Description,
@@ -1176,6 +1205,10 @@ func (s *Server) RecordCreditCardTransaction(ctx context.Context, req *finance.R
 }
 
 func (s *Server) PayCreditCardStatement(ctx context.Context, req *finance.PayCreditCardStatementRequest) (*finance.PayCreditCardStatementResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	statementID, err := parseID(req.StatementId, "statement id")
 	if err != nil {
 		return nil, err
@@ -1197,6 +1230,7 @@ func (s *Server) PayCreditCardStatement(ctx context.Context, req *finance.PayCre
 	}
 
 	txID, err := s.creditService.PayCreditCardStatement(ctx, credit.CreditCardPaymentRequest{
+		UserID:           userID,
 		StatementID:      statementID,
 		CardID:           cardID,
 		PaymentAccountID: paymentAccountID,
@@ -1211,12 +1245,16 @@ func (s *Server) PayCreditCardStatement(ctx context.Context, req *finance.PayCre
 }
 
 func (s *Server) GetCreditCardStatement(ctx context.Context, req *finance.GetCreditCardStatementRequest) (*finance.GetCreditCardStatementResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
 	statementID, err := parseID(req.StatementId, "statement id")
 	if err != nil {
 		return nil, err
 	}
 
-	statement, err := s.creditService.GetStatement(ctx, statementID)
+	statement, err := s.creditService.GetStatement(ctx, userID, statementID)
 	if err != nil {
 		return nil, toStatus(err)
 	}

@@ -73,7 +73,7 @@ const lastWeeks = (n: number) => {
  */
 async function loadFlowHistory(accounts: { id: string; name: string; type: string }[]) {
     const flows = accounts.filter((a) => a.type === "INCOME" || a.type === "EXPENSE");
-    const ledgers = await Promise.all(flows.map((a) => getLedgerEntries(a.id)));
+    const ledgers = await Promise.all(flows.map((a) => getLedgerEntries(USER_ID, a.id)));
     const gained = new Map<string, number>(), lost = new Map<string, number>();
     const gainedWeekly = new Map<string, number>(), lostWeekly = new Map<string, number>();
     const gainedDaily = new Map<string, number>(), lostDaily = new Map<string, number>();
@@ -114,7 +114,7 @@ async function loadFlowHistory(accounts: { id: string; name: string; type: strin
  */
 async function loadNetWorthHistory(accounts: { id: string; type: string }[]) {
     const ledgers = await Promise.all(
-        accounts.filter((a) => ["ASSET", "LIABILITY", "CREDIT_CARD"].includes(a.type)).map((a) => getLedgerEntries(a.id))
+        accounts.filter((a) => ["ASSET", "LIABILITY", "CREDIT_CARD"].includes(a.type)).map((a) => getLedgerEntries(USER_ID, a.id))
     );
     const entries = ledgers.flat();
     const series = (keyOf: (createdAt?: string) => string | null, keys: string[]) => {

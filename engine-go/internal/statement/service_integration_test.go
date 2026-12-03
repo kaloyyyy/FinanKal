@@ -234,7 +234,7 @@ func TestHandEnteredTransactionIsNotRecordedTwice(t *testing.T) {
 	}
 	// Entered by hand on 5 Oct (Manila) with its own description, before the statement arrives.
 	at := time.Date(2026, time.October, 5, 0, 0, 0, 0, time.FixedZone("PHT", 8*60*60))
-	if _, err := f.ledger.CreateTransaction(f.ctx, "Rent", []ledger.Entry{
+	if _, err := f.ledger.CreateTransaction(f.ctx, f.userID, "Rent", []ledger.Entry{
 		{AccountID: foodID, Amount: decimal.RequireFromString("149855.08"), Type: ledger.DEBIT},
 		{AccountID: f.bankID, Amount: decimal.RequireFromString("149855.08"), Type: ledger.CREDIT},
 	}, &at); err != nil {

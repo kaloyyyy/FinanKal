@@ -3,7 +3,7 @@ const API_URL = "http://localhost:8080";
 /**
  * Create a new double-entry transaction.
  */
-export async function createTransaction(payload: {
+export async function createTransaction(userId: string, payload: {
     description: string;
     /** yyyy-MM-dd; omitted = now */
     date?: string;
@@ -14,7 +14,7 @@ export async function createTransaction(payload: {
     }[];
 }): Promise<{ id: string }> {
     const response = await fetch(
-        `${API_URL}/api/transactions`,
+        `${API_URL}/api/transactions?userId=${encodeURIComponent(userId)}`,
         {
             method: "POST",
             headers: {
@@ -216,14 +216,15 @@ async function rejection(response: Response, fallback: string): Promise<string> 
 /**
  * Get a specific transaction.
  *
- * GET /api/transactions/{id}
+ * GET /api/transactions/{id}?userId=...
  */
 export async function getTransaction(
+    userId: string,
     transactionId: string
 ): Promise<Transaction> {
 
     const response = await fetch(
-        `${API_URL}/api/transactions/${transactionId}`
+        `${API_URL}/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`
     );
 
     if (!response.ok) {

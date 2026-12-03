@@ -14,10 +14,6 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// shortcut: new card accounts all belong to this user because CreateCreditCardRequest
-// has no user_id. Add one to the proto once the API has real users.
-const DefaultUserID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-
 type Service struct {
 	cardRepo      *CardRepository
 	statementRepo *StatementRepository
@@ -47,6 +43,7 @@ func NewService(
 // Everything is created in one transaction, so a failure leaves no orphaned accounts.
 func (s *Service) CreateCreditCard(
 	ctx context.Context,
+	userID uuid.UUID,
 	accountID uuid.UUID,
 	accountName string,
 	creditLimit decimal.Decimal,
@@ -58,7 +55,6 @@ func (s *Service) CreateCreditCard(
 		return uuid.Nil, err
 	}
 
-	userID := uuid.MustParse(DefaultUserID)
 	createAccount := accountID == uuid.Nil
 
 	if createAccount {
@@ -66,11 +62,12 @@ func (s *Service) CreateCreditCard(
 			return uuid.Nil, fmt.Errorf("%w: account name is required for a new card account", ErrInvalidRequest)
 		}
 	} else {
-		var err error
-
-		userID, err = s.ledgerRepo.GetUserIDFromAccount(ctx, accountID)
+		owner, err := s.ledgerRepo.GetUserIDFromAccount(ctx, accountID)
 		if err != nil {
 			return uuid.Nil, err
+		}
+		if owner != userID {
+			return uuid.Nil, pgx.ErrNoRows
 		}
 
 		existingName, accountType, _, err := s.ledgerRepo.GetAccount(ctx, accountID)

@@ -23,6 +23,7 @@ func NewService(repo *LedgerRepository, redis *redis.Client) *Service {
 
 func (s *Service) CreateTransaction(
 	ctx context.Context,
+	userID uuid.UUID,
 	description string,
 	entries []Entry,
 	occurredAt *time.Time, // nil = now
@@ -32,20 +33,10 @@ func (s *Service) CreateTransaction(
 		return uuid.Nil, err
 	}
 
-	userID, err := s.repo.GetUserIDFromAccount(ctx, entries[0].AccountID)
-	if err != nil {
-		return uuid.Nil, err
-	}
-
-	// The transaction is stored against one user, so an entry on another user's account
-	// would change their balance without appearing in their transaction list.
-	for _, entry := range entries[1:] {
-		owner, err := s.repo.GetUserIDFromAccount(ctx, entry.AccountID)
-		if err != nil {
+	// An entry on another user's account would change their balance, so it counts as a missing account.
+	for _, entry := range entries {
+		if err := s.ownAccount(ctx, userID, entry.AccountID); err != nil {
 			return uuid.Nil, err
-		}
-		if owner != userID {
-			return uuid.Nil, fmt.Errorf("%w: all accounts must belong to the same user", ErrInvalidTransaction)
 		}
 	}
 
@@ -146,12 +137,8 @@ func (s *Service) UpdateTransaction(
 		if e.ID == uuid.Nil && e.AccountID == uuid.Nil {
 			continue // the Transfer Fees account, found or created below
 		}
-		owner, err := s.repo.GetUserIDFromAccount(ctx, e.AccountID)
-		if err != nil {
+		if err := s.ownAccount(ctx, userID, e.AccountID); err != nil {
 			return err
-		}
-		if owner != userID {
-			return fmt.Errorf("%w: all accounts must belong to the same user", ErrInvalidTransaction)
 		}
 		if e.ID == uuid.Nil {
 			_, accountType, _, err := s.repo.GetAccount(ctx, e.AccountID)
@@ -238,6 +225,18 @@ func (s *Service) ownTransaction(ctx context.Context, userID, transactionID uuid
 	return t, nil
 }
 
+// ownAccount returns pgx.ErrNoRows (not found) when the account is missing or isn't the user's.
+func (s *Service) ownAccount(ctx context.Context, userID, accountID uuid.UUID) error {
+	owner, err := s.repo.GetUserIDFromAccount(ctx, accountID)
+	if err != nil {
+		return err
+	}
+	if owner != userID {
+		return pgx.ErrNoRows
+	}
+	return nil
+}
+
 // invalidate drops the cached balances, ledgers and summaries of the accounts a change touched.
 func (s *Service) invalidate(ctx context.Context, userID uuid.UUID, accountIDs []uuid.UUID) {
 	for _, id := range accountIDs {
@@ -254,13 +253,19 @@ func (s *Service) GetUserAccounts(ctx context.Context, userID uuid.UUID) ([]Acco
 	})
 }
 
-func (s *Service) GetBalance(ctx context.Context, accountID uuid.UUID) (decimal.Decimal, error) {
+func (s *Service) GetBalance(ctx context.Context, userID, accountID uuid.UUID) (decimal.Decimal, error) {
+	if err := s.ownAccount(ctx, userID, accountID); err != nil {
+		return decimal.Zero, err
+	}
 	return cache.GetOrLoad(ctx, s.redis, cache.AccountBalanceKey(accountID), 5*time.Minute, func() (decimal.Decimal, error) {
 		return s.repo.GetBalance(ctx, accountID)
 	})
 }
 
-func (s *Service) GetAccountSummary(ctx context.Context, accountID uuid.UUID) (*AccountSummary, error) {
+func (s *Service) GetAccountSummary(ctx context.Context, userID, accountID uuid.UUID) (*AccountSummary, error) {
+	if err := s.ownAccount(ctx, userID, accountID); err != nil {
+		return nil, err
+	}
 	return cache.GetOrLoad(ctx, s.redis, cache.AccountSummaryKey(accountID), 10*time.Minute, func() (*AccountSummary, error) {
 		name, accountType, createdAt, err := s.repo.GetAccount(ctx, accountID)
 		if err != nil {
@@ -282,7 +287,10 @@ func (s *Service) GetAccountSummary(ctx context.Context, accountID uuid.UUID) (*
 	})
 }
 
-func (s *Service) GetLedgerEntries(ctx context.Context, accountID uuid.UUID) ([]Entry, error) {
+func (s *Service) GetLedgerEntries(ctx context.Context, userID, accountID uuid.UUID) ([]Entry, error) {
+	if err := s.ownAccount(ctx, userID, accountID); err != nil {
+		return nil, err
+	}
 	return cache.GetOrLoad(ctx, s.redis, cache.AccountLedgerEntriesKey(accountID), 2*time.Minute, func() ([]Entry, error) {
 		return s.repo.GetLedgerEntries(ctx, accountID)
 	})
@@ -314,8 +322,8 @@ func (s *Service) GetMoneyFlows(ctx context.Context, userID uuid.UUID, from, to 
 	return s.repo.GetMoneyFlows(ctx, userID, from, to)
 }
 
-func (s *Service) GetTransaction(ctx context.Context, transactionID uuid.UUID) (*TransactionDetail, error) {
-	return s.repo.GetTransaction(ctx, transactionID)
+func (s *Service) GetTransaction(ctx context.Context, userID, transactionID uuid.UUID) (*TransactionDetail, error) {
+	return s.ownTransaction(ctx, userID, transactionID)
 }
 
 func (s *Service) GetUserTransactions(ctx context.Context, userID uuid.UUID, limit int, offset int) ([]TransactionDetail, int, error) {

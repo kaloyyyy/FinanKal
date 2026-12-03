@@ -12,10 +12,11 @@ import java.time.format.DateTimeFormatter;
 @Component
 public class CreditCardMapper {
 
-    public FinanceProtos.CreateCreditCardRequest toCreateCreditCardProto(CreateCreditCardRequestDto dto) {
+    public FinanceProtos.CreateCreditCardRequest toCreateCreditCardProto(String userId, CreateCreditCardRequestDto dto) {
 
         FinanceProtos.CreateCreditCardRequest.Builder builder =
                 FinanceProtos.CreateCreditCardRequest.newBuilder()
+                        .setUserId(userId)
                         .setCreditLimit(dto.getCreditLimit().toPlainString())
                         .setBillingDay(dto.getBillingDay())
                         .setPaymentDueDays(dto.getPaymentDueDays());
@@ -37,13 +38,14 @@ public class CreditCardMapper {
         return dto;
     }
 
-    public FinanceProtos.RecordCreditCardTransactionRequest toRecordTransactionProto(RecordCreditCardTransactionRequestDto dto) {
+    public FinanceProtos.RecordCreditCardTransactionRequest toRecordTransactionProto(String userId, RecordCreditCardTransactionRequestDto dto) {
         Timestamp timestamp = Timestamp.newBuilder()
                 .setSeconds(dto.getPurchaseDate().getEpochSecond())
                 .setNanos(dto.getPurchaseDate().getNano())
                 .build();
 
         FinanceProtos.RecordCreditCardTransactionRequest.Builder builder = FinanceProtos.RecordCreditCardTransactionRequest.newBuilder()
+                .setUserId(userId)
                 .setCardId(dto.getCardId())
                 .setAmount(dto.getAmount().toString())
                 .setPurchaseDate(timestamp);
@@ -61,8 +63,9 @@ public class CreditCardMapper {
         return dto;
     }
 
-    public FinanceProtos.PayCreditCardStatementRequest toPayStatementProto(PayCreditCardStatementRequestDto dto) {
+    public FinanceProtos.PayCreditCardStatementRequest toPayStatementProto(String userId, PayCreditCardStatementRequestDto dto) {
         FinanceProtos.PayCreditCardStatementRequest.Builder builder = FinanceProtos.PayCreditCardStatementRequest.newBuilder()
+                .setUserId(userId)
                 .setStatementId(dto.getStatementId())
                 .setCardId(dto.getCardId())
                 .setPaymentAccountId(dto.getPaymentAccountId())

@@ -22,10 +22,12 @@ public class TransactionMapper {
      * Maps API create request to protobuf request.
      */
     public FinanceProtos.CreateTransactionRequest toProto(
+            String userId,
             CreateTransactionRequestDto dto
     ) {
         FinanceProtos.CreateTransactionRequest.Builder builder =
                 FinanceProtos.CreateTransactionRequest.newBuilder()
+                        .setUserId(userId)
                         .setDescription(dto.getDescription());
 
         if (dto.getDate() != null) {

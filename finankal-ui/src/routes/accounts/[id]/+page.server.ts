@@ -22,8 +22,8 @@ async function allTransactions() {
 export const load: PageServerLoad = async ({ params }) => {
     try {
         const [account, entries, payables, accounts, transactions] = await Promise.all([
-            getAccount(params.id),
-            getLedgerEntries(params.id),
+            getAccount(USER_ID, params.id),
+            getLedgerEntries(USER_ID, params.id),
             // The page still loads without deadlines if they can't be fetched.
             getPayables(USER_ID).catch((e) => {
                 console.error("Payables failed to load:", e);
@@ -58,8 +58,8 @@ export const load: PageServerLoad = async ({ params }) => {
         const disbursementEntry = account.type === "LIABILITY" ? linkedEntry((description) => isDisbursementFor(description, account.name)) : undefined;
         const repaymentEntry = account.type === "LIABILITY" ? linkedEntry((description) => description?.toLowerCase().includes("loan installment payment") ?? false) : undefined;
         const [disbursementTransaction, repaymentTransaction] = await Promise.all([
-            disbursementEntry?.transactionId ? getTransaction(disbursementEntry.transactionId).catch(() => null) : null,
-            repaymentEntry?.transactionId ? getTransaction(repaymentEntry.transactionId).catch(() => null) : null
+            disbursementEntry?.transactionId ? getTransaction(USER_ID, disbursementEntry.transactionId).catch(() => null) : null,
+            repaymentEntry?.transactionId ? getTransaction(USER_ID, repaymentEntry.transactionId).catch(() => null) : null
         ]);
         const assetCounterpart = (transaction: typeof disbursementTransaction) =>
             transaction?.entries.find((entry) => assets.some((asset) => asset.id === entry.accountId))?.accountId;
@@ -128,7 +128,7 @@ export const actions: Actions = {
         try {
             // Refresh Maya's accrued interest before using its ledger balance as the overpayment cap.
             const payables = await getPayables(USER_ID);
-            const account = await getAccount(params.id);
+            const account = await getAccount(USER_ID, params.id);
             if (account.type !== "LIABILITY" && account.type !== "CREDIT_CARD") return fail(400, { payError: "Only loan or card installments can be paid here." });
             const oldest = payables.find((payable) => payable.accountId === params.id && payable.scheduleId === scheduleId);
             if (!oldest || oldest.name !== name || oldest.dueDate !== dueDate ||
@@ -157,7 +157,7 @@ export const actions: Actions = {
             const number = oldest.installmentNumber ? ` #${oldest.installmentNumber}` : "";
             const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
             if (!registeredLoan) await payCardInstallment(USER_ID, oldest.occurrenceId, typeof linkTransactionId === "string" && linkTransactionId ? linkTransactionId : undefined);
-            else await createTransaction({
+            else await createTransaction(USER_ID, {
                     description: `Loan installment payment${number}${amount > Number(oldest.amount) ? " (advance)" : ""}`, date: today,
                     entries: [{ accountId: oldest.accountId, amount, type: "DEBIT" }, { accountId: oldest.sourceAccountId, amount, type: "CREDIT" }]
                 });
@@ -182,10 +182,10 @@ export const actions: Actions = {
 
         try {
             const { disbursement, ...installmentSchedule } = schedule;
-            const account = await getAccount(params.id);
+            const account = await getAccount(USER_ID, params.id);
             let transactionId: string | undefined;
             if (account.type === "LIABILITY") {
-                const existingEntries = await getLedgerEntries(params.id);
+                const existingEntries = await getLedgerEntries(USER_ID, params.id);
                 const alreadyRecorded = existingEntries.some((entry) => isDisbursementFor(entry.description, account.name));
                 if (!alreadyRecorded && disbursement == null) return fail(400, { error: "Enter the loan disbursement details before adding its installments." });
                 if (disbursement != null) {
@@ -214,7 +214,7 @@ export const actions: Actions = {
                         { accountId: params.id, amount: principal, type: "CREDIT" as const },
                         ...(fees > 0 ? [{ accountId: disbursement.feeAccountId, amount: fees, type: "DEBIT" as const }] : [])
                     ];
-                    const transaction = await createTransaction({
+                    const transaction = await createTransaction(USER_ID, {
                         description: `${String(schedule.name).trim()} disbursement`, date, entries
                     });
                     transactionId = transaction.id;

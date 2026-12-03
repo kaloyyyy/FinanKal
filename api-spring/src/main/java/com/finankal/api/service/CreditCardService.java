@@ -20,7 +20,7 @@ public class CreditCardService {
     @Autowired
     private CreditCardMapper creditCardMapper;
 
-    public CreateCreditCardResponseDto createCreditCard(CreateCreditCardRequestDto requestDto) {
+    public CreateCreditCardResponseDto createCreditCard(String userId, CreateCreditCardRequestDto requestDto) {
 
         if (!requestDto.isValid()) {
             throw new IllegalArgumentException("Either accountId or accountName must be provided.");
@@ -28,7 +28,7 @@ public class CreditCardService {
 
         logger.info("Creating credit card. accountId={}, accountName={}, creditLimit={}", requestDto.getAccountId(), requestDto.getAccountName(), requestDto.getCreditLimit());
 
-        FinanceProtos.CreateCreditCardRequest protoRequest = creditCardMapper.toCreateCreditCardProto(requestDto);
+        FinanceProtos.CreateCreditCardRequest protoRequest = creditCardMapper.toCreateCreditCardProto(userId, requestDto);
 
         FinanceProtos.CreateCreditCardResponse protoResponse = financeEngineStub.createCreditCard(protoRequest);
 
@@ -39,10 +39,10 @@ public class CreditCardService {
         return responseDto;
     }
 
-    public RecordCreditCardTransactionResponseDto recordTransaction(RecordCreditCardTransactionRequestDto requestDto) {
+    public RecordCreditCardTransactionResponseDto recordTransaction(String userId, RecordCreditCardTransactionRequestDto requestDto) {
         logger.info("Recording credit card transaction for card: {} amount: {} description: '{}'", requestDto.getCardId(), requestDto.getAmount(), requestDto.getDescription());
 
-        FinanceProtos.RecordCreditCardTransactionRequest protoRequest = creditCardMapper.toRecordTransactionProto(requestDto);
+        FinanceProtos.RecordCreditCardTransactionRequest protoRequest = creditCardMapper.toRecordTransactionProto(userId, requestDto);
         FinanceProtos.RecordCreditCardTransactionResponse protoResponse = financeEngineStub.recordCreditCardTransaction(protoRequest);
 
         RecordCreditCardTransactionResponseDto responseDto = creditCardMapper.toRecordTransactionResponseDto(protoResponse);
@@ -51,10 +51,10 @@ public class CreditCardService {
         return responseDto;
     }
 
-    public PayCreditCardStatementResponseDto payStatement(PayCreditCardStatementRequestDto requestDto) {
+    public PayCreditCardStatementResponseDto payStatement(String userId, PayCreditCardStatementRequestDto requestDto) {
         logger.info("Processing payment for statement: {} card: {} amount: {}", requestDto.getStatementId(), requestDto.getCardId(), requestDto.getAmount());
 
-        FinanceProtos.PayCreditCardStatementRequest protoRequest = creditCardMapper.toPayStatementProto(requestDto);
+        FinanceProtos.PayCreditCardStatementRequest protoRequest = creditCardMapper.toPayStatementProto(userId, requestDto);
         FinanceProtos.PayCreditCardStatementResponse protoResponse = financeEngineStub.payCreditCardStatement(protoRequest);
 
         PayCreditCardStatementResponseDto responseDto = creditCardMapper.toPayStatementResponseDto(protoResponse);
@@ -63,10 +63,10 @@ public class CreditCardService {
         return responseDto;
     }
 
-    public CreditCardStatementDto getStatement(String statementId) {
+    public CreditCardStatementDto getStatement(String userId, String statementId) {
         logger.info("Retrieving credit card statement: {}", statementId);
 
-        FinanceProtos.GetCreditCardStatementRequest protoRequest = FinanceProtos.GetCreditCardStatementRequest.newBuilder().setStatementId(statementId).build();
+        FinanceProtos.GetCreditCardStatementRequest protoRequest = FinanceProtos.GetCreditCardStatementRequest.newBuilder().setUserId(userId).setStatementId(statementId).build();
 
         FinanceProtos.GetCreditCardStatementResponse protoResponse = financeEngineStub.getCreditCardStatement(protoRequest);
 

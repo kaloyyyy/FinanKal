@@ -27,10 +27,11 @@ public class TransactionController {
     /**
      * Create a new double-entry transaction.
      *
-     * POST /api/transactions
+     * POST /api/transactions?userId=...
      */
     @PostMapping
     public ResponseEntity<TransactionDto> createTransaction(
+            @RequestParam UUID userId,
             @RequestBody CreateTransactionRequestDto request
     ) {
 
@@ -46,7 +47,7 @@ public class TransactionController {
         );
 
         TransactionDto transaction =
-                transactionService.createTransaction(request);
+                transactionService.createTransaction(userId.toString(), request);
 
         logger.info(
                 "Successfully created transaction with ID: {}",
@@ -60,11 +61,12 @@ public class TransactionController {
     /**
      * Get a specific transaction.
      *
-     * GET /api/transactions/{id}
+     * GET /api/transactions/{id}?userId=...
      */
     @GetMapping("/{id}")
     public ResponseEntity<TransactionDto> getTransaction(
-            @PathVariable UUID id
+            @PathVariable UUID id,
+            @RequestParam UUID userId
     ) {
 
         logger.info(
@@ -73,7 +75,7 @@ public class TransactionController {
         );
 
         TransactionDto transaction =
-                transactionService.getTransaction(id);
+                transactionService.getTransaction(userId.toString(), id);
 
         return ResponseEntity.ok(transaction);
     }

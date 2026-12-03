@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/credit-cards")
 public class CreditCardController {
@@ -18,7 +20,7 @@ public class CreditCardController {
     private CreditCardService creditCardService;
 
     @PostMapping
-    public ResponseEntity<CreateCreditCardResponseDto> createCreditCard(@RequestBody CreateCreditCardRequestDto request) {
+    public ResponseEntity<CreateCreditCardResponseDto> createCreditCard(@RequestParam UUID userId, @RequestBody CreateCreditCardRequestDto request) {
 
         if (!request.isValid()) {
             logger.warn("POST /api/credit-cards - Either accountId or accountName must be provided.");
@@ -27,29 +29,29 @@ public class CreditCardController {
 
         logger.info("POST /api/credit-cards - Creating credit card. accountId={}, accountName={}, creditLimit={}", request.getAccountId(), request.getAccountName(), request.getCreditLimit());
 
-        CreateCreditCardResponseDto response = creditCardService.createCreditCard(request);
+        CreateCreditCardResponseDto response = creditCardService.createCreditCard(userId.toString(), request);
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/transactions")
-    public ResponseEntity<RecordCreditCardTransactionResponseDto> recordTransaction(@RequestBody RecordCreditCardTransactionRequestDto request) {
+    public ResponseEntity<RecordCreditCardTransactionResponseDto> recordTransaction(@RequestParam UUID userId, @RequestBody RecordCreditCardTransactionRequestDto request) {
         logger.info("POST /api/credit-cards/transactions - Recording purchase on card: {}", request.getCardId());
-        RecordCreditCardTransactionResponseDto response = creditCardService.recordTransaction(request);
+        RecordCreditCardTransactionResponseDto response = creditCardService.recordTransaction(userId.toString(), request);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/payment")
-    public ResponseEntity<PayCreditCardStatementResponseDto> payStatement(@RequestBody PayCreditCardStatementRequestDto request) {
+    public ResponseEntity<PayCreditCardStatementResponseDto> payStatement(@RequestParam UUID userId, @RequestBody PayCreditCardStatementRequestDto request) {
         logger.info("POST /api/credit-cards/payment - Processing payment for statement: {}", request.getStatementId());
-        PayCreditCardStatementResponseDto response = creditCardService.payStatement(request);
+        PayCreditCardStatementResponseDto response = creditCardService.payStatement(userId.toString(), request);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/statements/{statementId}")
-    public ResponseEntity<CreditCardStatementDto> getStatement(@PathVariable String statementId) {
+    public ResponseEntity<CreditCardStatementDto> getStatement(@PathVariable String statementId, @RequestParam UUID userId) {
         logger.info("GET /api/credit-cards/statements/{} - Retrieving statement", statementId);
-        CreditCardStatementDto response = creditCardService.getStatement(statementId);
+        CreditCardStatementDto response = creditCardService.getStatement(userId.toString(), statementId);
         return ResponseEntity.ok(response);
     }
 }

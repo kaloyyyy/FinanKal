@@ -16,8 +16,9 @@ public class LedgerEntryService {
     @Autowired
     private FinanceEngineGrpc.FinanceEngineBlockingStub financeEngineStub;
 
-    public List<LedgerEntryDto> getLedgerEntries(String accountId) {
+    public List<LedgerEntryDto> getLedgerEntries(String userId, String accountId) {
         FinanceProtos.GetLedgerEntriesRequest request = FinanceProtos.GetLedgerEntriesRequest.newBuilder()
+                .setUserId(userId)
                 .setAccountId(accountId)
                 .build();
 
