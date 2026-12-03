@@ -4,7 +4,7 @@
     import { formatDate } from "$lib/utils/date";
     import type { Payable } from "$lib/utils/payables";
 
-    let { deadlines, isLoan = false, isCard = false, isMayaLoan = false, payFrom = [], linkable = [], error = "" }: { deadlines: Payable[]; isLoan?: boolean; isCard?: boolean; isMayaLoan?: boolean; payFrom?: { id: string; name: string }[]; linkable?: { transactionId: string; label: string }[]; error?: string } = $props();
+    let { deadlines, billed = [], isLoan = false, isCard = false, isMayaLoan = false, payFrom = [], linkable = [], error = "" }: { deadlines: Payable[]; billed?: Payable[]; isLoan?: boolean; isCard?: boolean; isMayaLoan?: boolean; payFrom?: { id: string; name: string }[]; linkable?: { transactionId: string; label: string }[]; error?: string } = $props();
     let paying = $state(false);
 
     const SHOWN = 3; // upcoming rows per plan before "show more"
@@ -16,10 +16,12 @@
         days < 0 ? `${-days} ${days === -1 ? "day" : "days"} overdue` : days === 0 ? "due today" : `in ${days} ${days === 1 ? "day" : "days"}`;
     const urgency = (days: number) => (days < 0 ? "text-red-400" : days <= 7 ? "text-amber-300" : "text-slate-400");
 
-    // Deadlines grouped by the schedule (or card bill) they come from, soonest plan first.
+    // Deadlines grouped by the schedule (or card bill) they come from, soonest plan first. A card plan starts
+    // with its installments already on a bill, due with it.
     const plans = $derived.by(() => {
         const byName = new Map<string, Payable[]>();
-        for (const d of deadlines) { const key=d.scheduleId ?? d.name; byName.set(key, [...(byName.get(key) ?? []), d]); }
+        const all = [...deadlines, ...billed].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        for (const d of all) { const key=d.scheduleId ?? d.name; byName.set(key, [...(byName.get(key) ?? []), d]); }
         return [...byName].map(([key, items]) => {
             const name=items[0].name;
             const term = items[0].installments; // the loan's last installment number
@@ -30,9 +32,11 @@
         });
     });
 
-    const total = $derived(plans.reduce((cents, p) => cents + Math.round(p.left * 100), 0) / 100);
+    // Billed installments are in their bill's amount already.
+    const total = $derived(deadlines.reduce((cents, d) => cents + Math.round(Number(d.amount) * 100), 0) / 100);
     const next = $derived(deadlines[0]);
-    const canPay = (d: Payable) => (isLoan || isCard) && !!d.scheduleId && !!d.occurrenceId && !!d.sourceAccountId && deadlines.find((item) => item.scheduleId === d.scheduleId) === d;
+    // Only a plan's next installment, and not one a bill pays: that one is checked off once the bill is paid.
+    const canPay = (d: Payable) => (isLoan || isCard) && !d.onBill && !!d.scheduleId && !!d.occurrenceId && !!d.sourceAccountId && plans.find((p) => p.key === d.scheduleId)?.items[0] === d;
 </script>
 
 <div class="space-y-4">
@@ -108,7 +112,7 @@
             {/if}
 
             <ul class="mt-4 divide-y divide-slate-800 border-t border-slate-800">
-                {#each plan.items.slice(0, SHOWN) as d (d.dueDate)}
+                {#each plan.items.slice(0, SHOWN) as d (d.occurrenceId ?? d.dueDate)}
                     {@render row(d)}
                 {/each}
             </ul>
@@ -119,7 +123,7 @@
                         <span class="hidden group-open:inline">Show fewer</span>
                     </summary>
                     <ul class="divide-y divide-slate-800 border-t border-slate-800">
-                        {#each plan.items.slice(SHOWN) as d (d.dueDate)}
+                        {#each plan.items.slice(SHOWN) as d (d.occurrenceId ?? d.dueDate)}
                             {@render row(d)}
                         {/each}
                     </ul>
@@ -143,6 +147,9 @@
         </span>
         <span class="ml-auto flex shrink-0 flex-col items-end gap-1">
             <span class="font-semibold text-white tabular-nums">{currency.format(Number(d.amount))}</span>
+            {#if d.onBill}
+                <span class="text-xs text-slate-400">On the card bill due then · checked off when it's paid</span>
+            {/if}
             {#if canPay(d)}
                 <form method="POST" action="?/payInstallment" class={`flex flex-col items-end gap-1 ${isMayaLoan ? "rounded-lg border border-slate-800 bg-slate-950/40 p-2" : ""}`} use:enhance={({ formElement }) => {
                     const checkbox = formElement.querySelector<HTMLInputElement>('input[type="checkbox"]');

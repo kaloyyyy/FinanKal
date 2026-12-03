@@ -361,6 +361,15 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		}
 	}
 
+	// The installments a card statement bills date their plans, so they're settled with this bill.
+	if acct.Type == string(ledger.CREDIT_CARD) {
+		planWarnings, err := dateCardPlans(ctx, tx, userID, st.AccountID, st.Rows)
+		if err != nil {
+			return Result{}, err
+		}
+		unmatched = append(unmatched, planWarnings...)
+	}
+
 	// Either side of a card payment may have just arrived: mark the installments on the bills it covered.
 	settled, err := credit.SettleInstallmentsTx(ctx, tx, userID)
 	if err != nil {

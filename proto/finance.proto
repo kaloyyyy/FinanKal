@@ -297,6 +297,9 @@ message Payable {
   string paikot_fee = 17;
   string principal = 18; // how much of the amount holds a card's limit until paid; empty = all of it
   string monthly_rate_percent = 19; // the plan's monthly interest rate, e.g. "1.78805"; empty = none
+  // A card installment billed on one of the card's bills listed here (same due date): it's in that bill's
+  // amount already, so it's listed for its plan, not as a due of its own.
+  bool on_bill = 20;
 }
 
 message SetPaikotLinkRequest {

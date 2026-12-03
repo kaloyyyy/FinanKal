@@ -26,7 +26,8 @@ export async function loadNetPositions(
     }).flat();
 
     const [payables, salaryFlows] = await Promise.all([
-        getPayables(userId).catch((error) => {
+        // A card installment on a bill is already in that bill's amount.
+        getPayables(userId).then((all) => all.filter((p) => !p.onBill)).catch((error) => {
             console.error("Payables failed to load:", error);
             return null;
         }),

@@ -88,7 +88,9 @@ export const load: PageServerLoad = async ({ params }) => {
             loan,
             disbursementAlreadyRecorded: account.type === "LIABILITY" && entries.some((entry) => isDisbursementFor(entry.description, account.name)),
             // This account's own deadlines (a loan's installments, a card's bills), soonest first.
-            deadlines: payables.filter((p) => p.accountId === params.id),
+            deadlines: payables.filter((p) => p.accountId === params.id && !p.onBill),
+            // A card's installments already on one of those bills: shown in their plans only.
+            billedInstallments: payables.filter((p) => p.accountId === params.id && p.onBill),
             // A card installment can be linked to a payment into the card that's already recorded (newest first).
             linkablePayments: account.type === "CREDIT_CARD"
                 ? entries.filter((e) => e.type === "DEBIT" && e.transactionId).slice(0, 25)

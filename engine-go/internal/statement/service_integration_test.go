@@ -657,6 +657,56 @@ func TestReplacingAStatementKeepsHandMadeLinks(t *testing.T) {
 	}
 }
 
+// A card statement's installment lines date the plan they bill: the 6th of 12 on the statement's day and the
+// plan's other pending installments a month apart, whatever dates it had. (00/12) bills no installment.
+func TestCardStatementDatesItsPlan(t *testing.T) {
+	f := setup(t)
+	var cardID, planID uuid.UUID
+	if err := f.pool.QueryRow(f.ctx, `INSERT INTO accounts (user_id, name, type) VALUES ($1, 'Plan Card', 'CREDIT_CARD') RETURNING id`, f.userID).Scan(&cardID); err != nil {
+		t.Fatal(err)
+	}
+	// Installments 6–12, entered a month late (on each bill's due date instead of its statement).
+	if err := f.pool.QueryRow(f.ctx, `
+		WITH plan AS (
+			INSERT INTO scheduled_transactions (user_id, name, schedule_type, transaction_type, amount, source_account_id,
+				destination_account_id, start_date, frequency, day_of_month, amount_type)
+			VALUES ($1, 'EasyBill', 'RECURRING', 'TRANSFER', 1481.68, $2, $3, '2026-12-10', 'MONTHLY', 10, 'FIXED') RETURNING id),
+		occurrences AS (
+			INSERT INTO scheduled_transaction_occurrences (scheduled_transaction_id, scheduled_date, installment_number, amount, status)
+			SELECT id, ('2026-12-10'::date + make_interval(months => n - 6))::date, n, 1481.68, 'PENDING' FROM plan, generate_series(6, 12) n)
+		SELECT id FROM plan
+	`, f.userID, f.bankID, cardID).Scan(&planID); err != nil {
+		t.Fatal(err)
+	}
+
+	f.fileSeed++
+	nov23 := date(2026, time.November, 23)
+	result := f.importOK(statement.Statement{
+		UserID: f.userID, AccountID: cardID, AccountType: "CREDIT_CARD", Bank: "UNIONBANK_CARD",
+		PeriodStart: date(2026, time.October, 24), PeriodEnd: nov23, FileSHA256: fmt.Sprintf("%064x", f.fileSeed),
+		Rows: []statement.Row{
+			{Date: nov23, Description: "Instalment Principal (06/12) [8782672]", Amount: decimal.RequireFromString("1308.81"), MoneyOut: true},
+			{Date: nov23, Description: "Instalment Interest (06/12) [8782672]", Amount: decimal.RequireFromString("172.87"), MoneyOut: true},
+			{Date: nov23, Description: "Instalment Interest (00/12) [8628521]", Amount: decimal.RequireFromString("59.13"), MoneyOut: true},
+		},
+	})
+	if len(result.Warnings) != 0 {
+		t.Fatalf("warnings %v, want none", result.Warnings)
+	}
+
+	var sixth, seventh, twelfth time.Time
+	if err := f.pool.QueryRow(f.ctx, `
+		SELECT MAX(scheduled_date) FILTER (WHERE installment_number = 6), MAX(scheduled_date) FILTER (WHERE installment_number = 7),
+		       MAX(scheduled_date) FILTER (WHERE installment_number = 12)
+		FROM scheduled_transaction_occurrences WHERE scheduled_transaction_id = $1`, planID).Scan(&sixth, &seventh, &twelfth); err != nil {
+		t.Fatal(err)
+	}
+	if !sixth.Equal(nov23) || !seventh.Equal(date(2026, time.December, 23)) || !twelfth.Equal(date(2027, time.May, 23)) {
+		t.Fatalf("installments 6, 7, 12 dated %s, %s, %s; want 2026-11-23, 2026-12-23, 2027-05-23",
+			sixth.Format(time.DateOnly), seventh.Format(time.DateOnly), twelfth.Format(time.DateOnly))
+	}
+}
+
 // A credit card statement: balances are owed (negative), charges are money out, a payment is money in,
 // and the payment joins the bank row that paid it.
 func TestCreditCardStatement(t *testing.T) {

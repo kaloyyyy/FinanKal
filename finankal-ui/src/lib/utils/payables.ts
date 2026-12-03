@@ -15,6 +15,8 @@ export interface Payable {
     principal?: number | null;
     /** The plan's monthly interest rate, e.g. 1.78805; unset = none. */
     monthlyRatePercent?: number | null;
+    /** A card installment already in a card bill listed alongside (same due date): shown in its plan, never summed. */
+    onBill?: boolean;
     /** Paikot: set when a card is linked to pay this account's dues. Charge it from payFrom to payBy and the due moves to dueDate. */
     paikot?: { cardId: string; cardName: string; payFrom: string; payBy: string; dueDate: string; fee: number } | null;
 }

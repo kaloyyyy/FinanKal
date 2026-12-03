@@ -437,18 +437,27 @@ func (s *Server) GetPayables(ctx context.Context, req *finance.GetPayablesReques
 			principal = schedule.Principal(p.Amount, p.MonthlyRate, unbilled[p.ScheduleID])
 		}
 		// A card installment is billed on the statement its date falls in: one in the current cycle is part
-		// of that bill, an earlier one is already on a statement.
+		// of that bill, an earlier one is already on a statement. While that bill is owed the installment is
+		// listed with it (OnBill), for its plan; once the statement is paid it's left out.
 		// shortcut: from a statement date until that statement is imported, its installments show in neither; fold by imported statements if the gap matters.
-		if b := current[p.AccountID]; b != nil && !p.DueDate.After(b.StatementDate) {
-			if !p.DueDate.Before(b.StartDate) {
-				b.Owed = b.Owed.Add(p.Amount)
-				billInterest[p.AccountID] = billInterest[p.AccountID].Add(p.Amount.Sub(principal))
-				withInstallments[p.AccountID] = true
+		var on *credit.Bill
+		for i := range bills {
+			if b := &bills[i]; b.CardID == p.AccountID && !p.DueDate.Before(b.StartDate) && !p.DueDate.After(b.StatementDate) {
+				on = b
 			}
+		}
+		if b := current[p.AccountID]; on == nil && b != nil && !p.DueDate.After(b.StatementDate) {
 			continue
 		}
+		if on != nil && on.SoFar {
+			on.Owed = on.Owed.Add(p.Amount)
+			billInterest[p.AccountID] = billInterest[p.AccountID].Add(p.Amount.Sub(principal))
+			withInstallments[p.AccountID] = true
+		}
 		dueDate := p.DueDate
-		if p.AccountType == string(ledger.CREDIT_CARD) {
+		if on != nil {
+			dueDate = on.DueDate
+		} else if p.AccountType == string(ledger.CREDIT_CARD) {
 			card, err := s.creditService.GetCreditCard(ctx, p.AccountID)
 			if err != nil {
 				return nil, toStatus(err)
@@ -466,6 +475,7 @@ func (s *Server) GetPayables(ctx context.Context, req *finance.GetPayablesReques
 			InstallmentNumber: deref(p.InstallmentNumber),
 			Installments:      deref(p.Installments),
 			ScheduledDate:     p.DueDate.Format(statementDateFormat),
+			OnBill:            on != nil,
 		}
 		if !principal.Equal(p.Amount) {
 			payable.Principal = principal.String()
@@ -476,7 +486,9 @@ func (s *Server) GetPayables(ctx context.Context, req *finance.GetPayablesReques
 		if p.SourceAccountID != nil {
 			payable.SourceAccountId = p.SourceAccountID.String()
 		}
-		roll(payable, p.AccountID, dueDate, p.Amount)
+		if on == nil {
+			roll(payable, p.AccountID, dueDate, p.Amount)
+		}
 		resp.Payables = append(resp.Payables, payable)
 	}
 

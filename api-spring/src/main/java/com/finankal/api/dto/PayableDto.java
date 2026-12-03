@@ -19,7 +19,9 @@ public record PayableDto(
         /** How much of the amount holds a card's limit until paid (installment principal); null = all of it. */
         BigDecimal principal,
         /** The plan's monthly interest rate, e.g. 1.78805; null = none. */
-        BigDecimal monthlyRatePercent
+        BigDecimal monthlyRatePercent,
+        /** A card installment already in one of the card's bills listed alongside (same due date): listed for its plan, not a due of its own. */
+        boolean onBill
 ) {
     /** Where the due lands if its account's linked card pays it; null without a link. Dates are yyyy-MM-dd. */
     public record Paikot(String cardId, String cardName, String payFrom, String payBy, String dueDate, BigDecimal fee) {
