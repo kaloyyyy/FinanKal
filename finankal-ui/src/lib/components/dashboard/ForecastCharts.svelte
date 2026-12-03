@@ -17,9 +17,9 @@
     let weekCanvas: HTMLCanvasElement;
 
     // The page palette (layout.css) as hex: canvas can't read CSS variables.
-    const TICK = "#a7b1a9";
-    const GRID = "#24312b";
-    const ACTUAL = "#d4aa60";
+    const TICK = "#a8a8a8";
+    const GRID = "#292929";
+    const ACTUAL = "#dedede";
     const GAINED = "#479b57"; // emerald-600: money in
     const LOST = "#b63b32"; // red-600: money out
     const peso = (v: number) => (v < 0 ? "-" : "") + "₱" + Math.round(Math.abs(v) / 1000).toLocaleString("en-PH") + "k";

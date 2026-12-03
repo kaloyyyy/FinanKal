@@ -77,7 +77,7 @@
         {#if data.total}
             <button type="button"
                     onclick={() => clearDialog.showModal()}
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
                 <Trash2 class="h-4 w-4" />
                 Clear all
             </button>
@@ -125,7 +125,7 @@
             <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button type="button"
                         onclick={() => clearDialog.close()}
-                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">
+                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
                     Keep transactions
                 </button>
                 <button type="submit"
@@ -150,7 +150,7 @@
                 Record a payment, a purchase or a transfer between accounts, or import a bank statement.
             </p>
             <a href="/transactions/new"
-               class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brass-600 px-5 py-3 font-medium text-slate-950 transition-colors hover:bg-brass-500">
+               class="mt-6 inline-flex items-center gap-2 rounded-xl bg-accent-600 px-5 py-3 font-medium text-slate-950 transition-colors hover:bg-accent-500">
                 <Plus class="h-4 w-4" />
                 New transaction
             </a>
@@ -169,7 +169,7 @@
                         {@const s = style[d.direction]}
                         <li>
                             <a href={`/transactions/${t.id}`}
-                               class="-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-xl md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-brass-500">
+                               class="-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-xl md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-accent-500">
                                 <span class={`flex h-10 w-10 items-center justify-center rounded-full ${s.tone}`}>
                                     <s.icon class="h-4 w-4" />
                                 </span>

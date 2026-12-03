@@ -1,44 +1,44 @@
 @import "tailwindcss";
 
 /*
- * A banker's lamp over a columnar pad: green felt, cream paper ink, brass fittings.
+ * Neutral dark: greys with no tint, so the only colour on screen is what money is doing.
  * The default names are re-pointed so every existing class picks the palette up:
- *   slate   → felt, the neutrals (950 ground, 900 panels, 800 rules, 400 secondary text)
- *   white   → paper, the ink for primary text
- *   brass   → the accent: buttons, links, focus, selection
+ *   slate   → the greys (950 ground, 900 panels, 800 rules, 400 secondary text)
+ *   white   → off-white, the ink for primary text
+ *   accent  → near-white: buttons, links, focus, selection
  *   emerald → money you have / money in
- *   red/rose → money you owe / money out, in ledger red
- *   amber   → copper, for what's due (kept apart from brass)
- * Chart and SVG code can't read these, so they repeat the hex values (ForecastCharts, NetWorthChart, flows, forecast.ts).
+ *   red/rose → money you owe / money out
+ *   amber   → copper, for what's due
+ * Chart and SVG code can't read these, so they repeat the hex values (ForecastCharts, NetWorthChart, flows).
  */
 @theme {
     --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
-    --color-white: oklch(0.958 0.017 95);
+    --color-white: oklch(0.96 0 0);
 
-    --color-slate-50: oklch(0.975 0.01 95);
-    --color-slate-100: oklch(0.95 0.014 95);
-    --color-slate-200: oklch(0.91 0.016 100);
-    --color-slate-300: oklch(0.84 0.016 120);
-    --color-slate-400: oklch(0.75 0.016 150);
-    --color-slate-500: oklch(0.655 0.016 160);
-    --color-slate-600: oklch(0.5 0.018 165);
-    --color-slate-700: oklch(0.37 0.02 165);
-    --color-slate-800: oklch(0.3 0.022 165);
-    --color-slate-900: oklch(0.25 0.024 165);
-    --color-slate-950: oklch(0.21 0.024 165);
+    --color-slate-50: oklch(0.975 0 0);
+    --color-slate-100: oklch(0.95 0 0);
+    --color-slate-200: oklch(0.91 0 0);
+    --color-slate-300: oklch(0.84 0 0);
+    --color-slate-400: oklch(0.73 0 0);
+    --color-slate-500: oklch(0.63 0 0);
+    --color-slate-600: oklch(0.48 0 0);
+    --color-slate-700: oklch(0.36 0 0);
+    --color-slate-800: oklch(0.28 0 0);
+    --color-slate-900: oklch(0.21 0 0);
+    --color-slate-950: oklch(0.165 0 0);
 
-    --color-brass-50: oklch(0.97 0.03 90);
-    --color-brass-100: oklch(0.94 0.05 90);
-    --color-brass-200: oklch(0.91 0.065 89);
-    --color-brass-300: oklch(0.88 0.075 88);
-    --color-brass-400: oklch(0.82 0.095 84);
-    --color-brass-500: oklch(0.76 0.105 80);
-    --color-brass-600: oklch(0.73 0.11 78);
-    --color-brass-700: oklch(0.6 0.1 76);
-    --color-brass-800: oklch(0.48 0.08 75);
-    --color-brass-900: oklch(0.38 0.06 75);
-    --color-brass-950: oklch(0.28 0.04 75);
+    --color-accent-50: oklch(0.985 0 0);
+    --color-accent-100: oklch(0.97 0 0);
+    --color-accent-200: oklch(0.95 0 0);
+    --color-accent-300: oklch(0.93 0 0);
+    --color-accent-400: oklch(0.9 0 0);
+    --color-accent-500: oklch(0.82 0 0);
+    --color-accent-600: oklch(0.9 0 0);
+    --color-accent-700: oklch(0.65 0 0);
+    --color-accent-800: oklch(0.5 0 0);
+    --color-accent-900: oklch(0.38 0 0);
+    --color-accent-950: oklch(0.27 0 0);
 
     --color-emerald-300: oklch(0.88 0.11 148);
     --color-emerald-400: oklch(0.81 0.13 148);
@@ -62,7 +62,7 @@
     --color-amber-400: oklch(0.79 0.12 56);
     --color-amber-500: oklch(0.72 0.14 54);
 
-    /* Crisper corners than the defaults: ledger books, not pebbles. */
+    /* Crisper corners than the defaults. */
     --radius-xl: 0.625rem;
     --radius-2xl: 0.875rem;
     --radius-3xl: 1.125rem;
@@ -98,12 +98,12 @@
     }
 
     ::selection {
-        background: color-mix(in oklab, var(--color-brass-500) 35%, transparent);
+        background: color-mix(in oklab, var(--color-accent-500) 35%, transparent);
     }
 
     /* A visible ring for anything that doesn't set its own. */
     :focus-visible {
-        outline: 2px solid var(--color-brass-400);
+        outline: 2px solid var(--color-accent-400);
         outline-offset: 2px;
     }
 }

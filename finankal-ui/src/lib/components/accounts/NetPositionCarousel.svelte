@@ -18,7 +18,7 @@
         {#each slides as slide, i (slide.tile.question)}
             {@const meter = coverage(slide.tile)}
             <button type="button" onclick={() => (picked = i)} aria-pressed={i === active}
-                    class={`flex flex-col items-start gap-1 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brass-400 sm:p-5 ${i === active ? "bg-slate-900" : "bg-slate-950 hover:bg-slate-900/70"}`}>
+                    class={`flex flex-col items-start gap-1 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent-400 sm:p-5 ${i === active ? "bg-slate-900" : "bg-slate-950 hover:bg-slate-900/70"}`}>
                 <span class={`text-sm ${i === active ? "text-white" : "text-slate-400"}`}>{i === 0 ? "Paying all debt today" : slide.tile.question}</span>
                 <span class={`text-base min-[400px]:text-lg font-extrabold tracking-tight whitespace-nowrap tabular-nums font-stretch-condensed sm:text-3xl lg:text-2xl xl:text-3xl ${slide.tile.value < 0 ? "text-rose-300" : "text-white"}`}>
                     {currency.format(slide.tile.value)}

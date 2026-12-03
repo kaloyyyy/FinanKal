@@ -36,7 +36,7 @@
     </dl>
 
     <div class="mt-3 border-t border-slate-600 pt-3 text-right">
-        <p class={`inline-block border-b-[3px] border-double border-brass-500 pb-1 text-[length:clamp(2.25rem,15cqi,4.5rem)] leading-none font-extrabold tracking-tight tabular-nums font-stretch-condensed ${net < 0 ? "text-red-300" : "text-white"}`}>
+        <p class={`inline-block border-b-[3px] border-double border-accent-500 pb-1 text-[length:clamp(2.25rem,15cqi,4.5rem)] leading-none font-extrabold tracking-tight tabular-nums font-stretch-condensed ${net < 0 ? "text-red-300" : "text-white"}`}>
             <span class="sr-only">Equals </span>{currency.format(net)}
         </p>
     </div>

@@ -50,7 +50,7 @@
                 accountId: (e.currentTarget as HTMLSelectElement).value
             })
         }
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-brass-500"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-accent-500"
         >
 
             <option value="">
@@ -128,7 +128,7 @@
                     .value as "DEBIT" | "CREDIT"
             })
         }
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-brass-500"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-accent-500"
         >
 
             <option value="DEBIT">
@@ -159,7 +159,7 @@
                 )
             })
         }
-                class={`w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right font-medium outline-none transition focus:border-brass-500 ${amountColor}`}
+                class={`w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right font-medium outline-none transition focus:border-accent-500 ${amountColor}`}
         />
 
     </td>

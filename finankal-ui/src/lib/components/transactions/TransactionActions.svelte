@@ -25,7 +25,7 @@
     <button
             type="submit"
             disabled={!canSubmit || loading}
-            class="rounded-xl bg-brass-600 px-6 py-3 font-semibold text-slate-950 transition hover:bg-brass-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+            class="rounded-xl bg-accent-600 px-6 py-3 font-semibold text-slate-950 transition hover:bg-accent-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
     >
         {#if loading}
             Creating…

@@ -62,7 +62,7 @@
             Total credit
         </p>
 
-        <p class="mt-2 text-3xl font-extrabold tracking-tight text-brass-400 tabular-nums font-stretch-condensed">
+        <p class="mt-2 text-3xl font-extrabold tracking-tight text-accent-400 tabular-nums font-stretch-condensed">
             {currency.format(totalCredit)}
         </p>
 

@@ -55,7 +55,7 @@
 
         <a
                 href="/transactions"
-                class="text-sm font-medium text-brass-400 transition hover:text-brass-300"
+                class="text-sm font-medium text-accent-400 transition hover:text-accent-300"
         >
             View all
         </a>
@@ -80,7 +80,7 @@
 
             <a
                     href="/transactions/new"
-                    class="mt-5 inline-flex items-center gap-2 rounded-xl bg-brass-600 px-4 py-2.5 text-sm font-medium text-slate-950 transition hover:bg-brass-500"
+                    class="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-medium text-slate-950 transition hover:bg-accent-500"
             >
                 <Plus class="h-4 w-4" />
                 New transaction

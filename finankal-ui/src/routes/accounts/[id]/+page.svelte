@@ -73,7 +73,7 @@
 <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_17.5rem] 2xl:grid-cols-[minmax(0,1fr)_clamp(18rem,calc(50vw-45.25rem),24rem)]">
 <div class="@container min-w-0 space-y-8">
     <a href="/accounts"
-       class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-brass-500">
+       class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-accent-500">
         <ChevronLeft class="h-4 w-4" /> Accounts
     </a>
 
@@ -186,7 +186,7 @@
                     <input name="paymentDueDays" type="number" min="1" max="28" required value={data.account.paymentDueDays ?? ""} class={field} />
                 </label>
                 <div class="flex items-end">
-                    <button type="submit" class="rounded-xl bg-brass-600 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">Save</button>
+                    <button type="submit" class="rounded-xl bg-accent-600 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-accent-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">Save</button>
                 </div>
                 {#if form?.cardError}<p role="alert" class="text-sm text-rose-400 sm:col-span-2 lg:col-span-3">{form.cardError}</p>{/if}
             </form>
@@ -215,7 +215,7 @@
                             Add the loan's payment schedule to see what's due and when it's paid off.
                         </p>
                         <button type="button" onclick={() => dialog.open()}
-                                class="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-brass-500">
+                                class="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-accent-500">
                             <Plus class="h-4 w-4" /> Add installments
                         </button>
                     </div>
