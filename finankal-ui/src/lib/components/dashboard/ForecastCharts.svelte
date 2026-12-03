@@ -166,7 +166,7 @@
     </div>
     <p class="mt-1 text-xs text-slate-500">{PERIODS[period].note}</p>
     <!-- All stay mounted so each chart is built once; Chart.js resizes a canvas when it is shown. -->
-    <div class="mt-2 h-60" class:hidden={period !== "monthly"} role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
-    <div class="mt-2 h-60" class:hidden={period !== "weekly"} role="img" aria-label="Income, expenses and the net in each of the last 52 weeks"><canvas bind:this={weekCanvas}></canvas></div>
-    <div class="mt-2 h-60" class:hidden={period !== "daily"} role="img" aria-label="Income, expenses and the net on each day of the last year"><canvas bind:this={dayCanvas}></canvas></div>
+    <div class="mt-2 h-64 sm:h-80" class:hidden={period !== "monthly"} role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
+    <div class="mt-2 h-64 sm:h-80" class:hidden={period !== "weekly"} role="img" aria-label="Income, expenses and the net in each of the last 52 weeks"><canvas bind:this={weekCanvas}></canvas></div>
+    <div class="mt-2 h-64 sm:h-80" class:hidden={period !== "daily"} role="img" aria-label="Income, expenses and the net on each day of the last year"><canvas bind:this={dayCanvas}></canvas></div>
 </div>
