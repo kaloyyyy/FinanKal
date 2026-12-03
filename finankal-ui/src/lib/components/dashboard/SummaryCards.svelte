@@ -41,7 +41,7 @@
 
 
 <div
-        class="grid w-full grid-cols-1 gap-4 md:grid-cols-3"
+        class="grid w-full grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3"
 >
     <SummaryCard
             title="Liquid Assets"
@@ -59,11 +59,15 @@
             variant="negative"
     />
 
-    <SummaryCard
-            title="Net Worth"
-            value={currency(netWorth)}
-            description="Assets minus liabilities"
-            icon={Number(netWorth) >= 0 ? TrendingUp : TrendingDown}
-            variant={Number(netWorth) >= 0 ? "positive" : "negative"}
-    />
+    <!-- Leads on phones, full width above the two it sums; last in the row from md. -->
+    <div class="order-first col-span-2 md:order-none md:col-span-1">
+        <SummaryCard
+                title="Net Worth"
+                value={currency(netWorth)}
+                description="Assets minus liabilities"
+                icon={Number(netWorth) >= 0 ? TrendingUp : TrendingDown}
+                variant={Number(netWorth) >= 0 ? "positive" : "negative"}
+                featured
+        />
+    </div>
 </div>

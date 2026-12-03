@@ -5,7 +5,7 @@
     let { tile, large = false }: { tile: PositionTile; large?: boolean } = $props();
 </script>
 
-<div class="flex h-full flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-5">
+<div class="flex h-full flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4 sm:p-5">
     <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">{tile.label}</p>
     <p class={`mt-2 font-bold tabular-nums ${large ? "text-4xl tracking-tight" : "text-2xl"} ${tile.value < 0 ? "text-rose-400" : "text-emerald-400"}`}>
         {currency.format(tile.value)}

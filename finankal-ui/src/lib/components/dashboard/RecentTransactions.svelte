@@ -39,7 +39,7 @@
 <div class="rounded-2xl border border-slate-800 bg-slate-900">
 
     <div
-            class="flex items-center justify-between border-b border-slate-800 px-5 py-4"
+            class="flex items-center justify-between border-b border-slate-800 px-4 py-4 sm:px-5"
     >
 
         <div>
@@ -103,7 +103,7 @@
 
                 <a
                         href={`/transactions/${transaction.id}`}
-                        class="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-5 py-4 transition hover:bg-slate-800/50 md:grid-cols-[2.5rem_1fr_160px_100px_140px] md:gap-4"
+                        class="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 transition hover:bg-slate-800/50 md:grid-cols-[2.5rem_1fr_160px_100px_140px] md:gap-4"
                 >
 
                     <div

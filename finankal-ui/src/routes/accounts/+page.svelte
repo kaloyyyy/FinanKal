@@ -56,9 +56,9 @@
     <title>Accounts | FinanKal</title>
 </svelte:head>
 
-<div class="space-y-10">
+<div class="space-y-8 sm:space-y-10">
     <header>
-        <h1 class="text-3xl font-bold tracking-tight text-white">Accounts</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Accounts</h1>
         <p class="mt-1 text-slate-400">Every account you track, and where you stand once debts are paid off.</p>
     </header>
 

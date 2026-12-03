@@ -76,21 +76,23 @@
 </script>
 
 <section class="rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="positions-heading">
-    <div class="p-6 pb-2">
+    <div class="p-4 pb-2 sm:p-6 sm:pb-2">
         <h2 id="positions-heading" class="text-lg font-semibold text-white">Net position</h2>
         <p class="mt-1 text-sm text-slate-400">What you have against what you owe, now, this month and over the next two.</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 p-6 pt-4 md:grid-cols-2 xl:grid-cols-4">
+    <!-- Phones: the tiles are a timeline you swipe through, the next one peeking in at the edge. -->
+    <ul class="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto p-4 pt-3 [scrollbar-width:none] md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:p-6 md:pt-4 xl:grid-cols-4">
         {#each tiles as tile}
-            <NetPositionTile {tile} />
+            <li class="w-[85%] max-w-sm shrink-0 snap-start md:w-auto md:max-w-none">
+                <NetPositionTile {tile} />
+            </li>
         {/each}
-
-    </div>
+    </ul>
 
     <div class="grid grid-cols-1 border-t border-slate-800 sm:grid-cols-3 sm:divide-x sm:divide-slate-800">
         {#each dues as due}
-            <div class="border-b border-slate-800 p-6 last:border-b-0 sm:border-b-0">
+            <div class="border-b border-slate-800 p-4 last:border-b-0 sm:border-b-0 sm:p-6">
                 <div class="flex items-baseline justify-between gap-3">
                     <p class="text-sm font-medium text-slate-300">
                         {due.label} <span class="text-slate-500">· {month(due.month)}</span>

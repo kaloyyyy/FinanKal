@@ -15,7 +15,7 @@
     const icons = { ASSET: Landmark, CREDIT_CARD: CreditCard, LIABILITY: Receipt } as Record<string, typeof Landmark>;
 </script>
 
-<div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
+<div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
     <div class="flex items-center justify-between">
         <h2 class="text-lg font-semibold text-white">Accounts</h2>
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-blue-400">

@@ -13,10 +13,10 @@
     <title>Dashboard | FinanKal</title>
 </svelte:head>
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-4 sm:gap-6">
 
     <div>
-        <h1 class="text-[28px] font-bold tracking-tight text-white">
+        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-[28px]">
             Dashboard
         </h1>
 

@@ -72,7 +72,7 @@
 <div class="space-y-8">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">Transactions</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Transactions</h1>
             <p class="mt-1 text-slate-400">
                 {#if data.total}
                     {data.total} recorded. Each one shows where the money came from and where it went.
@@ -81,17 +81,18 @@
                 {/if}
             </p>
         </div>
-        <div class="flex flex-col-reverse gap-3 sm:flex-row">
+        <!-- Phones: the top bar already has New, so Clear all stays a small button rather than a full-width red slab. -->
+        <div class="flex gap-3">
             {#if data.total}
                 <button type="button"
                         onclick={() => clearDialog.showModal()}
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 font-semibold text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
                     <Trash2 class="h-4 w-4" />
                     Clear all
                 </button>
             {/if}
             <a href="/transactions/new"
-               class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+               class="hidden items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 sm:inline-flex font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
                 <Plus class="h-4 w-4" />
                 New transaction
             </a>

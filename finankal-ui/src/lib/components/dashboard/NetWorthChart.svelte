@@ -25,7 +25,7 @@
     const area = $derived(coords.length ? `M0,${H} L${line.replaceAll(" ", " L")} L${W},${H} Z` : "");
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-lg font-semibold text-white">Net worth over time</h2>
@@ -42,7 +42,7 @@
         </div>
     {:else}
         <div class="mt-6">
-            <svg viewBox="0 0 {W} {H}" class="h-56 w-full" preserveAspectRatio="none" role="img" aria-label="Net worth trend">
+            <svg viewBox="0 0 {W} {H}" class="h-40 w-full sm:h-56" preserveAspectRatio="none" role="img" aria-label="Net worth trend">
                 <defs>
                     <linearGradient id="netWorthFill" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />

@@ -12,7 +12,8 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 <Navbar />
 
-<main class="min-h-screen overflow-x-clip bg-slate-950">
+<!-- Bottom padding keeps the last of the page clear of the mobile tab bar -->
+<main class="min-h-screen overflow-x-clip bg-slate-950 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
 
     <div class={`mx-auto w-full px-4 py-5 sm:py-8 sm:px-6 lg:px-8 ${wide ? "max-w-[132rem]" : "max-w-7xl"}`}>
         {@render children()}

@@ -91,7 +91,7 @@
     <!-- Clicking the backdrop lands on the dialog itself, not on its content. -->
     <dialog bind:this={dialog} onclose={closed} onclick={(e) => e.target === dialog && close()}
             aria-label="Transaction details"
-            class="drawer m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/60">
+            class="drawer m-0 mt-auto h-[88dvh] max-h-dvh w-full max-w-none rounded-t-3xl border-t border-slate-800 bg-slate-900 p-0 pb-[env(safe-area-inset-bottom)] text-slate-100 shadow-2xl backdrop:bg-slate-950/60 sm:mt-0 sm:ml-auto sm:h-dvh sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l">
         {@render panel()}
     </dialog>
 {/if}
@@ -175,7 +175,10 @@
 {/snippet}
 
 <style>
-    .drawer[open] { animation: slide-in 180ms ease-out; }
+    /* A bottom sheet on phones, a side panel from 640px (Tailwind's sm). */
+    .drawer[open] { animation: slide-up 200ms ease-out; }
+    @keyframes slide-up { from { transform: translateY(100%); } }
+    @media (min-width: 640px) { .drawer[open] { animation-name: slide-in; } }
     @keyframes slide-in { from { transform: translateX(100%); } }
     @media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } }
 </style>
