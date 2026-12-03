@@ -10,7 +10,7 @@ export const SCENARIOS = [
 const SALARY = 36500;
 
 /**
- * Net worth at the end of each month from FORECAST_START if living costs (rent, food, cash, leisure; not debt payments)
+ * Net worth at the debt snapshot, then at the end of each month from FORECAST_START (FORECAST_MONTHS + 1 values), if living costs (rent, food, cash, leisure; not debt payments)
  * stay at `living` a month and salary stays at SALARY. Surplus pays Maya first (≈48%/yr), then card debt (3%/mo);
  * a shortfall is borrowed at 3%/mo.
  * shortcut: the debt snapshot (balances and instalment tables of 19 Nov 2026) is hard-coded, not read from the ledger;
@@ -20,7 +20,8 @@ export function forecastNetWorth(living: number): number[] {
     let cash = 10304;
     let uno = 190114.32, mari1 = 37235, mari2 = 2830, ubConvert = 3704, ubBill = 10372;
     let maya = 98194, cards = 34425 + 6900, atome = 22111, borrowed = 0;
-    const out: number[] = [];
+    const net = () => Math.round(cash - (uno + mari1 + mari2 + ubConvert + ubBill + maya + cards + atome + borrowed));
+    const out = [net()];
     const take = (owed: number, instalment: number) => Math.min(owed, instalment);
 
     for (let i = 0; i < FORECAST_MONTHS; i++) {
@@ -54,7 +55,7 @@ export function forecastNetWorth(living: number): number[] {
             const repaid = Math.min(cash, borrowed); borrowed -= repaid; cash -= repaid;
             const cardsPaid = Math.min(cash, cards); cards -= cardsPaid; cash -= cardsPaid;
         }
-        out.push(Math.round(cash - (uno + mari1 + mari2 + ubConvert + ubBill + maya + cards + atome + borrowed)));
+        out.push(net());
     }
     return out;
 }
