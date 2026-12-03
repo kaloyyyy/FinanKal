@@ -18,8 +18,9 @@ CREATE OR REPLACE FUNCTION app_user_id() RETURNS uuid
     LANGUAGE sql STABLE
 AS $$ SELECT NULLIF(current_setting('app.user_id', true), '')::uuid $$;
 
--- The engine finds or creates the signed-in user before it knows who they are, so this runs as the table owner
--- (it bypasses row-level security) and is the only way the engine role can insert into users.
+-- The engine finds or creates the signed-in user before it knows who they are, so this runs as its owner and is
+-- the only way the engine role can insert into users. FORCE row-level security applies to table owners too, so the
+-- function only works if its owner is a superuser or has BYPASSRLS; the check below enforces that.
 CREATE OR REPLACE FUNCTION resolve_user(p_subject text, p_email text, p_name text)
 RETURNS TABLE (user_id uuid, disabled boolean) LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   INSERT INTO users (name, username, auth_subject, email)
@@ -29,6 +30,18 @@ RETURNS TABLE (user_id uuid, disabled boolean) LANGUAGE sql SECURITY DEFINER SET
 $$;
 REVOKE ALL ON FUNCTION resolve_user(text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION resolve_user(text, text, text) TO finankal_app;
+
+DO $$
+DECLARE
+    fn_owner text;
+BEGIN
+    SELECT r.rolname INTO fn_owner
+    FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
+    WHERE p.oid = 'resolve_user(text, text, text)'::regprocedure AND NOT (r.rolsuper OR r.rolbypassrls);
+    IF fn_owner IS NOT NULL THEN
+        RAISE EXCEPTION 'resolve_user is owned by %, which is neither a superuser nor BYPASSRLS, so row-level security would block it; run ALTER FUNCTION resolve_user(text, text, text) OWNER TO <a superuser or BYPASSRLS role>', fn_owner;
+    END IF;
+END $$;
 
 -- One policy per table. Rows without their own user_id follow the parent rows the user can already see.
 DO $$
