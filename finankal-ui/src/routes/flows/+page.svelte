@@ -7,7 +7,14 @@
 
     let { data } = $props();
 
-    const graph = $derived(moneyFlowGraph(data.accounts, data.flows));
+    let boxWidth = $state(0);
+    let boxHeight = $state(0);
+    // The layout takes the box's shape: a narrower viewBox gets centred, pulling the columns away from their titles.
+    const graph = $derived.by(() => {
+        const fitted = moneyFlowGraph(data.accounts, data.flows);
+        const width = boxHeight ? (fitted.height * boxWidth) / boxHeight : 0;
+        return width > fitted.width ? moneyFlowGraph(data.accounts, data.flows, width) : fitted;
+    });
     let focus = $state<string | null>(null); // hovered / focused account: dims everything it doesn't touch
 
     // Account type → colour; arrows take the colour of where the money came from.
@@ -68,7 +75,7 @@
             </div>
 
             <p class="mb-3 text-xs text-slate-500 sm:hidden">Swipe sideways to see the whole graph.</p>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
                 <svg
                         viewBox={`0 0 ${graph.width} ${graph.height}`}
                         class="block w-full min-w-[900px] sm:h-[calc(100dvh-11rem)] sm:min-h-[420px]"
