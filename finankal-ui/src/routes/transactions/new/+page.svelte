@@ -13,7 +13,7 @@
 
     let loading = $state(false);
 
-    let entries = $state([
+    let entries = $state<{ accountId: string; amount: number; type: "DEBIT" | "CREDIT" }[]>([
         {
             accountId: "",
             amount: 0,

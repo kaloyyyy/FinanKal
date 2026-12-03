@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Account } from "$lib/server/api/accounts";
     import AccountTypeBadge from "$lib/components/accounts/AccountTypeBadge.svelte";
-    import { currency } from "$lib/utils/currency.ts";
+    import { currency } from "$lib/utils/currency";
     import { shownBalance } from "$lib/utils/accounts";
     import { Landmark, CreditCard, Receipt, Folder, ChevronRight } from "lucide-svelte";
 

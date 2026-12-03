@@ -1,7 +1,7 @@
 <script lang="ts">
     import { formatDate, formatMonth, statementDate } from "$lib/utils/date";
     import type {LedgerEntryDto} from "$lib/types/ledger";
-    import {currency} from "$lib/utils/currency.ts";
+    import {currency} from "$lib/utils/currency";
 
     const roundMoney = (amount: number) => Math.round(amount * 100) / 100;
     const oldestFirst = (a: LedgerEntryDto, b: LedgerEntryDto) =>

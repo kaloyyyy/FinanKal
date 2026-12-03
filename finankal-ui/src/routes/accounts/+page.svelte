@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { currency } from '$lib/utils/currency.ts';
+    import { currency } from '$lib/utils/currency';
     import { Landmark, ChevronRight } from 'lucide-svelte';
     import AccountBadge from '$lib/components/accounts/AccountBadge.svelte';
     import NetPositionCarousel from '$lib/components/accounts/NetPositionCarousel.svelte';
     import { formatMonth } from '$lib/utils/date';
     import { groupAccounts } from '$lib/utils/accounts';
     import PageHeader from '$lib/components/layout/PageHeader.svelte';
-    import { positionTiles, slicesByAccount } from '$lib/utils/payables';
+    import { positionTiles, slicesByAccount, type Slice } from '$lib/utils/payables';
 
     let { data } = $props();
 
@@ -42,11 +42,14 @@
             : undefined;
         // This month starts from your bank and wallet balances, later ones from what's left over;
         // what's owed or due is split by the account it pays down.
-        const slices = [
+        const slices: Record<number, Slice[]>[] = [
             { 0: byAccount, 1: owed },
             ...months.map((m, i) => {
                 const pay = salary(positions.months[i].salary);
-                return { ...(i === 0 ? { 0: byAccount } : {}), ...(pay ? { 1: pay } : {}), 2: slicesByAccount(m.items) };
+                const parts: Record<number, Slice[]> = { 2: slicesByAccount(m.items) };
+                if (i === 0) parts[0] = byAccount;
+                if (pay) parts[1] = pay;
+                return parts;
             })
         ];
         return tiles.map((tile, i) => ({ tile, slices: slices[i] }));

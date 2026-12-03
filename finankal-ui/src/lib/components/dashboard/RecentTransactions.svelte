@@ -1,7 +1,7 @@
 <script lang="ts">
     import { formatDate } from "$lib/utils/date";
     import type { RecentTransaction } from "$lib/server/api/transactions";
-    import {currency} from "$lib/utils/currency.ts";
+    import {currency} from "$lib/utils/currency";
     import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Receipt, Plus } from "lucide-svelte";
     let {
         transactions = []

@@ -2,7 +2,7 @@
     import { formatDate } from "$lib/utils/date";
     import type { Transaction } from "$lib/server/api/transactions";
     import type { Account } from "$lib/server/api/accounts";
-    import { currency } from "$lib/utils/currency.ts";
+    import { currency } from "$lib/utils/currency";
     import { enhance } from "$app/forms";
     import PageHeader from "$lib/components/layout/PageHeader.svelte";
     import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Receipt, Plus, MoveRight, Trash2, CircleCheck, CircleAlert, LoaderCircle } from "lucide-svelte";

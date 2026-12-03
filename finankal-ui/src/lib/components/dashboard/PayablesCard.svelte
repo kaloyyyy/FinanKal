@@ -106,7 +106,7 @@
                                 <span class="min-w-0">
                                     <span class="block truncate text-slate-200">{item.name}</span>
                                     <span class="text-xs text-slate-500 tabular-nums">
-                                        Due {formatDate(item.dueDate)}{item.installmentNumber && item.installments ? ` · ${item.installmentNumber}/${item.installments}` : ""}{"principal" in item ? ` · principal ${currency.format(item.principal)}, interest ${currency.format(item.interest)}` : ""}
+                                        Due {formatDate(item.dueDate)}{item.installmentNumber && item.installments ? ` · ${item.installmentNumber}/${item.installments}` : ""}{"interest" in item ? ` · principal ${currency.format(item.principal)}, interest ${currency.format(item.interest)}` : ""}
                                     </span>
                                 </span>
                                 <span class="shrink-0 text-slate-300 tabular-nums">{currency.format(item.amount)}</span>

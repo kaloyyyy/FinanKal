@@ -15,6 +15,7 @@
         entry: Entry;
         accounts: Account[];
         onDelete: () => void;
+        onUpdate: (updated: Entry) => void;
     }
     function update(values: Partial<Entry>) {
         onUpdate({

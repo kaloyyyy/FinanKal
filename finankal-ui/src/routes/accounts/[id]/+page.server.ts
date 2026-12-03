@@ -75,7 +75,7 @@ export const load: PageServerLoad = async ({ params }) => {
         const equivalentAccountId = equivalentName ? assets.find((asset) => asset.name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(equivalentName))?.id : undefined;
         const defaultPayFromId = equivalentAccountId ?? scheduledRepaymentAccount ?? assetCounterpart(repaymentTransaction) ?? commonRepaymentAccount ?? soleAssetAccount;
         const defaultDisbursedAccountId = equivalentAccountId ?? assetCounterpart(disbursementTransaction) ?? assetCounterpart(repaymentTransaction) ?? defaultPayFromId;
-        const installmentKind = account.type === "CREDIT_CARD" && accountKey.includes("unionbank") ? "UNIONBANK"
+        const installmentKind: "MAYA" | "UNIONBANK" | "FIXED" = account.type === "CREDIT_CARD" && accountKey.includes("unionbank") ? "UNIONBANK"
             : account.type === "LIABILITY" && accountKey.includes("maya") ? "MAYA"
             : "FIXED";
         const card = accounts.find((account) => account.id === params.id && account.type === "CREDIT_CARD");
