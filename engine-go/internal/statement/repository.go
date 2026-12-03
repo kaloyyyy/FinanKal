@@ -316,14 +316,14 @@ type transferCandidate struct {
 	gap              int             // days between the two banks' dates
 	day              time.Time       // the other bank's date
 	fee              decimal.Decimal // what the sender paid on top of what arrived (GCash, InstaPay: ₱10–15)
-	named            bool            // one side's description names the other side's bank
+	named            bool            // one side's description names the other side's bank, or the user
 }
 
 // counterpart finds the row on another of the user's bank accounts that is the other end of row:
 // imported from a statement, going the other way, within transferDays, and still on Incoming / Outgoing
 // Transfers (not matched yet, and not categorised as salary or the like). The amount must be the same, or
 // the sender's ₱10–15 more (a transfer fee) when one description names the other bank ("Received GCash
-// from MariBank…", "Transfer to GCash"). bank is this statement's bank.
+// from MariBank…", "Transfer to GCash") or the user (users.statement_name). bank is this statement's bank.
 // Returns nil when there is none, or when the two best are equally good.
 // only, when set, is the one account the other end may be on.
 func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, bank string, row Row, only uuid.UUID) (*transferCandidate, error) {
@@ -337,7 +337,8 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		       abs((t.created_at AT TIME ZONE 'Asia/Manila')::date - $4::date),
 		       oe.amount, t.description, bs.bank, COALESCE(oa.account_number, ''),
 		       (SELECT COALESCE(account_number, '') FROM accounts WHERE id = $2),
-		       (t.created_at AT TIME ZONE 'Asia/Manila')::date
+		       (t.created_at AT TIME ZONE 'Asia/Manila')::date,
+		       (SELECT COALESCE(statement_name, '') FROM users WHERE id = $1)
 		FROM transactions t
 		JOIN bank_statements bs ON bs.id = t.statement_id
 		JOIN entries oe ON oe.transaction_id = t.id
@@ -365,11 +366,12 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 		otherBank   string
 		otherNumber string
 		thisNumber  string
+		owner       string
 	}
 	found, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (scanned, error) {
 		var c scanned
 		err := r.Scan(&c.transactionID, &c.counterEntryID, &c.counterAccountID, &c.otherAccountID, &c.otherName,
-			&c.gap, &c.amount, &c.description, &c.otherBank, &c.otherNumber, &c.thisNumber, &c.day)
+			&c.gap, &c.amount, &c.description, &c.otherBank, &c.otherNumber, &c.thisNumber, &c.day, &c.owner)
 		return c, err
 	})
 	if err != nil {
@@ -378,7 +380,8 @@ func counterpart(ctx context.Context, tx pgx.Tx, userID, accountID uuid.UUID, ba
 	var best []transferCandidate
 	for _, c := range found {
 		c.named = names(row.Description, c.otherBank) || names(c.description, bank) ||
-			mentions(row.Description, c.otherNumber) || mentions(c.description, c.thisNumber)
+			mentions(row.Description, c.otherNumber) || mentions(c.description, c.thisNumber) ||
+			names(row.Description, c.owner) || names(c.description, c.owner)
 		fee, ok := transferFee(row, c.amount, c.named)
 		if !ok || (only != uuid.Nil && c.otherAccountID != only) {
 			continue

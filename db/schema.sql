@@ -5,7 +5,9 @@ create table users
     name       varchar(255)                                       not null,
     username   varchar(255)                                       not null
         unique,
-    created_at timestamp with time zone default now()
+    created_at timestamp with time zone default now(),
+    -- the user's name as bank statements print it, to recognise transfers between their own accounts
+    statement_name varchar(255)
 );
 
 alter table users

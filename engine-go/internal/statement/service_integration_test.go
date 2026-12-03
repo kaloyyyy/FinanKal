@@ -535,6 +535,26 @@ func TestNamedTransferWithFeeJoinsAndBooksTheFee(t *testing.T) {
 	}
 }
 
+func TestTransferNamingTheUserJoinsWithAFee(t *testing.T) {
+	f := setup(t)
+	if _, err := f.pool.Exec(f.ctx, `UPDATE users SET statement_name = 'Juan Dela' WHERE id = $1`, f.userID); err != nil {
+		t.Fatal(err)
+	}
+	st := f.october()
+	st.Rows[1].Description = "Juan Dela Cruz (Transfer)" // the receiving side names the user; the sender names nobody
+	f.importOK(st)
+	sent := payrollOut
+	sent.Description, sent.Amount = "Instapay Sending", decimal.RequireFromString("126512.50")
+
+	if result := f.importOK(f.payroll(sent)); len(result.Transfers) != 1 || result.Imported != 0 {
+		t.Fatalf("transfers %v, imported %d; want 1 transfer with a fee", result.Transfers, result.Imported)
+	}
+	if got := f.entriesOn("Transfer Fees"); got != 1 {
+		t.Fatalf("Transfer Fees has %d entries, want 1", got)
+	}
+	f.wantBalance("1496.63")
+}
+
 func TestEquallyCloseCandidatesAreNotGuessed(t *testing.T) {
 	f := setup(t)
 	st := f.october()
