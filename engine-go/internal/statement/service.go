@@ -35,7 +35,7 @@ const (
 	// How many days apart two banks may date the same transfer (sent late at night, received next day).
 	transferDays = 2
 	// Where the fee goes when the sender paid more than arrived (GCash and InstaPay charge ₱10–15).
-	transferFeeAccount = ledger.TransferFeeAccount
+	transferFeeAccount = "Transfer Fees"
 )
 
 var (
@@ -576,7 +576,11 @@ func reconcile(ctx context.Context, tx pgx.Tx, accountID uuid.UUID) ([]string, e
 // ensureAccount returns the user's account of the type with that name, creating it if there is none.
 // Imports keep to their own accounts, so a "Salary" income account isn't filled with every transfer.
 func (s *Service) ensureAccount(ctx context.Context, tx pgx.Tx, userID uuid.UUID, accountType ledger.AccountType, name string) (uuid.UUID, error) {
-	return s.ledgerRepo.EnsureAccountTx(ctx, tx, userID, accountType, name)
+	id, err := accountNamed(ctx, tx, userID, string(accountType), name)
+	if err != nil || id != uuid.Nil {
+		return id, err
+	}
+	return s.ledgerRepo.CreateAccountTx(ctx, tx, userID, name, accountType)
 }
 
 func (s *Service) insertPair(ctx context.Context, tx pgx.Tx, txID, debit, credit uuid.UUID, amount decimal.Decimal) error {

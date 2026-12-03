@@ -2,10 +2,10 @@
     import { enhance } from "$app/forms";
     import type { ActionResult } from "@sveltejs/kit";
 
-    // Editing: description, day, each entry's account and amount, and adding a fee (entries can't be removed).
+    // Editing: description, day, and each entry's account and amount (entries can't be added or removed).
     interface Props {
         transaction: any;
-        accounts: { id: string; name: string; type: string }[];
+        accounts: { id: string; name: string }[];
         action: string;
         oncancel: () => void;
         onresult: (result: ActionResult, update: () => Promise<void>) => Promise<void>;
@@ -35,26 +35,6 @@
         Math.abs(draft.entries.reduce((sum, e) => sum + (e.type === "DEBIT" ? 1 : -1) * (Number(e.amount) || 0), 0)) < 0.005
     );
 
-    // A fee is paid on top: the paying (credit) entry grows by it and a new debit books it as an expense.
-    const FEE_ACCOUNT = "Transfer Fees"; // sent as "": the engine finds or creates it
-    const credits = $derived(draft.entries.filter((e) => e.type === "CREDIT"));
-    let fee = $state<number | null>(null);
-    let feeAccountId = $state("");
-    // svelte-ignore state_referenced_locally
-    let payerId = $state(draft.entries.find((e) => e.type === "CREDIT")?.id ?? "");
-    const payload = $derived.by(() => {
-        if (!fee || fee <= 0) return draft;
-        const plus = (amount: number) => Math.round((Number(amount) + Number(fee)) * 10000) / 10000;
-        return {
-            ...draft,
-            entries: [
-                ...draft.entries.map((e) => (e.id === payerId ? { ...e, amount: plus(e.amount) } : e)),
-                { id: "", accountId: feeAccountId, amount: fee, type: "DEBIT" }
-            ]
-        };
-    });
-    const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? "";
-
     const sorted = $derived([...accounts].sort((a, b) => a.name.localeCompare(b.name)));
     const field = "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none";
 </script>
@@ -68,7 +48,7 @@
           };
       }}>
 
-    <input type="hidden" name="transaction" value={JSON.stringify(payload)} />
+    <input type="hidden" name="transaction" value={JSON.stringify(draft)} />
 
     <div class="grid gap-4 @xl:grid-cols-[1fr_12rem]">
         <label class="space-y-1.5">
@@ -111,35 +91,6 @@
                 {/if}
             </div>
         {/each}
-    </div>
-
-    <div class="grid gap-3 @xl:grid-cols-[10rem_1fr]">
-        <label class="space-y-1.5">
-            <span class="text-sm text-slate-400">Add fee (optional)</span>
-            <input type="number" min="0.01" step="0.01" bind:value={fee} class={`${field} text-right tabular-nums`} />
-        </label>
-        {#if fee}
-            <label class="space-y-1.5">
-                <span class="text-sm text-slate-400">Record fee as</span>
-                <select bind:value={feeAccountId} class={field}>
-                    <option value="">{FEE_ACCOUNT}</option>
-                    {#each sorted.filter((a) => a.type === "EXPENSE" && a.name !== FEE_ACCOUNT) as account (account.id)}
-                        <option value={account.id}>{account.name}</option>
-                    {/each}
-                </select>
-            </label>
-            {#if credits.length > 1}
-                <label class="space-y-1.5 @xl:col-start-2">
-                    <span class="text-sm text-slate-400">Paid from</span>
-                    <select bind:value={payerId} class={field}>
-                        {#each credits as entry (entry.id)}
-                            <option value={entry.id}>{accountName(entry.accountId)}</option>
-                        {/each}
-                    </select>
-                </label>
-            {/if}
-            <p class="text-xs text-slate-400 @xl:col-span-2">The fee is added on top of what the paying account is credited.</p>
-        {/if}
     </div>
 
     {#if !balanced}

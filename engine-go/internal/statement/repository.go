@@ -227,7 +227,17 @@ func deleteStatement(ctx context.Context, tx pgx.Tx, s Statement) ([]uuid.UUID, 
 
 // accountNamed returns the user's oldest account of the type with that name, or uuid.Nil if there is none.
 func accountNamed(ctx context.Context, tx pgx.Tx, userID uuid.UUID, accountType, name string) (uuid.UUID, error) {
-	return ledger.AccountNamedTx(ctx, tx, userID, accountType, name)
+	var id uuid.UUID
+	err := tx.QueryRow(ctx, `
+		SELECT id FROM accounts
+		WHERE user_id = $1 AND type = $2 AND name = $3
+		ORDER BY created_at, id
+		LIMIT 1
+	`, userID, accountType, name).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, nil
+	}
+	return id, err
 }
 
 func insertTransaction(

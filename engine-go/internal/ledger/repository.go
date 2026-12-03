@@ -2,7 +2,6 @@ package ledger
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -80,33 +79,6 @@ func (r *LedgerRepository) CreateAccountTx(
 	).Scan(&accountID)
 
 	return accountID, err
-}
-
-// TransferFeeAccount is the expense account bank transfer fees are booked on.
-const TransferFeeAccount = "Transfer Fees"
-
-// AccountNamedTx returns the user's oldest account of the type with that name, or uuid.Nil if there is none.
-func AccountNamedTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID, accountType, name string) (uuid.UUID, error) {
-	var id uuid.UUID
-	err := tx.QueryRow(ctx, `
-		SELECT id FROM accounts
-		WHERE user_id = $1 AND type = $2 AND name = $3
-		ORDER BY created_at, id
-		LIMIT 1
-	`, userID, accountType, name).Scan(&id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return uuid.Nil, nil
-	}
-	return id, err
-}
-
-// EnsureAccountTx returns the user's account of the type with that name, creating it if there is none.
-func (r *LedgerRepository) EnsureAccountTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID, accountType AccountType, name string) (uuid.UUID, error) {
-	id, err := AccountNamedTx(ctx, tx, userID, string(accountType), name)
-	if err != nil || id != uuid.Nil {
-		return id, err
-	}
-	return r.CreateAccountTx(ctx, tx, userID, name, accountType)
 }
 
 func (r *LedgerRepository) CreateClearingAccountTx(
@@ -372,7 +344,7 @@ func (r *LedgerRepository) DeleteUserTransactionsTx(
 }
 
 // UpdateTransactionTx rewrites a transaction's description and date (nil keeps it) and each entry in place,
-// so an entry keeps its id (and a card charge its statement link). Entries without an id are inserted.
+// so an entry keeps its id (and a card charge its statement link).
 func (r *LedgerRepository) UpdateTransactionTx(
 	ctx context.Context,
 	tx pgx.Tx,
@@ -389,12 +361,6 @@ func (r *LedgerRepository) UpdateTransactionTx(
 		return err
 	}
 	for _, e := range entries {
-		if e.ID == uuid.Nil {
-			if _, err := r.InsertEntryTx(ctx, tx, transactionID, e.AccountID, e.Amount, e.Type); err != nil {
-				return err
-			}
-			continue
-		}
 		if _, err := tx.Exec(ctx, `
 			UPDATE entries
 			SET account_id = $3, amount = $4, type = $5

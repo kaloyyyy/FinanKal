@@ -366,7 +366,6 @@ message UpdateTransactionRequest {
   // Unset = keep the current date.
   google.protobuf.Timestamp occurred_at = 4;
   // Every current entry, by id, with its new account, amount and type.
-  // An entry without an id adds a fee (a debit); without an account_id it goes to Transfer Fees.
   repeated TransactionEntry entries = 5;
 }
 
