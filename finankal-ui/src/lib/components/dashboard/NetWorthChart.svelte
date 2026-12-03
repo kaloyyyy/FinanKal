@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { currency } from "$lib/utils/currency";
+
     type Point = { label: string; value: number };
 
     let { points = [] }: { points: Point[] } = $props();
@@ -7,20 +9,21 @@
     const H = 220;
     const PAD = 20;
 
-    // Map values into the SVG box; flat series sits mid-height.
-    const coords = $derived.by(() => {
-        if (points.length < 2) return [];
+    const compact = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", notation: "compact", maximumFractionDigits: 1 });
+
+    // The scale always includes zero, so debt hangs below the zero line and savings rise above it.
+    const scale = $derived.by(() => {
         const values = points.map((p) => p.value);
-        const min = Math.min(...values);
-        const range = Math.max(...values) - min || 1;
-        return points.map((p, i) => [
-            (i / (points.length - 1)) * W,
-            H - PAD - ((p.value - min) / range) * (H - PAD * 2)
-        ]);
+        const min = Math.min(0, ...values);
+        const range = Math.max(0, ...values) - min || 1;
+        return (value: number) => H - PAD - ((value - min) / range) * (H - PAD * 2);
     });
+    const zero = $derived(scale(0));
+    // Each point sits mid-column, above its month and amount.
+    const coords = $derived(points.length < 2 ? [] : points.map((p, i) => [((i + 0.5) / points.length) * W, scale(p.value)]));
 
     const line = $derived(coords.map(([x, y]) => `${x},${y}`).join(" "));
-    const area = $derived(coords.length ? `M0,${H} L${line.replaceAll(" ", " L")} L${W},${H} Z` : "");
+    const area = $derived(coords.length ? `M${coords[0][0]},${zero} L${line.replaceAll(" ", " L")} L${coords.at(-1)![0]},${zero} Z` : "");
 </script>
 
 <div class="h-full rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
@@ -35,21 +38,21 @@
         </div>
     {:else}
         <div class="mt-6">
+            <div class="relative">
+            <span class="absolute left-0 -translate-y-full text-xs text-slate-500" style="top: {(zero / H) * 100}%">₱0</span>
             <svg viewBox="0 0 {W} {H}" class="h-40 w-full sm:h-56" preserveAspectRatio="none" role="img" aria-label="Net worth trend">
-                <defs>
-                    <linearGradient id="netWorthFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22" />
-                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
-                    </linearGradient>
-                </defs>
-                {#each [20, 70, 120, 170] as y}
-                    <line x1="0" y1={y} x2={W} y2={y} stroke="#1e293b" stroke-width="1" />
-                {/each}
-                <path d={area} fill="url(#netWorthFill)" />
+                <line x1="0" y1={zero} x2={W} y2={zero} stroke="#64748b" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
+                <path d={area} fill="#3b82f6" fill-opacity="0.15" />
                 <polyline points={line} fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
             </svg>
-            <div class="mt-2 flex justify-between text-xs text-slate-500 tabular-nums">
-                {#each points as p}<span>{p.label}</span>{/each}
+            </div>
+            <div class="mt-2 grid auto-cols-fr grid-flow-col text-center text-xs text-slate-500 tabular-nums">
+                {#each points as p}
+                    <div title={currency.format(p.value)}>
+                        <div>{p.label}</div>
+                        <div class="font-medium text-slate-200">{compact.format(p.value)}</div>
+                    </div>
+                {/each}
             </div>
         </div>
     {/if}
