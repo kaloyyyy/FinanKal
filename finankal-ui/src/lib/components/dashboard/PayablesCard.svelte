@@ -81,14 +81,11 @@
         <p class="mt-1 text-sm text-slate-400">What you have against what you owe, now, this month and over the next two.</p>
     </div>
 
-    <!-- Phones: the tiles are a timeline you swipe through, the next one peeking in at the edge. -->
-    <ul class="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto p-4 pt-3 [scrollbar-width:none] md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:p-6 md:pt-4 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-3 p-4 pt-3 sm:gap-4 sm:p-6 sm:pt-4 md:grid-cols-2 xl:grid-cols-4">
         {#each tiles as tile}
-            <li class="w-[85%] max-w-sm shrink-0 snap-start md:w-auto md:max-w-none">
-                <NetPositionTile {tile} />
-            </li>
+            <NetPositionTile {tile} />
         {/each}
-    </ul>
+    </div>
 
     <div class="grid grid-cols-1 border-t border-slate-800 sm:grid-cols-3 sm:divide-x sm:divide-slate-800">
         {#each dues as due}

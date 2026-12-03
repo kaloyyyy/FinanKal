@@ -36,7 +36,7 @@
                 {title}
             </p>
 
-            <h2 class={`font-bold tracking-tight tabular-nums sm:mt-3 sm:text-3xl ${featured ? "mt-2 text-4xl" : "mt-1 text-lg"} ${valueColor}`}>
+            <h2 class={`font-bold tracking-tight tabular-nums sm:mt-3 sm:text-3xl ${featured ? "mt-2 text-3xl" : "mt-1 text-lg"} ${valueColor}`}>
                 {value}
             </h2>
 
