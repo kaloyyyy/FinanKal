@@ -25,7 +25,7 @@
     </div>
 
     <div class="max-lg:order-3 lg:col-span-7">
-        <NetWorthChart points={data.netWorthHistory.slice(-6)} />
+        <NetWorthChart daily={data.netWorthDaily} weekly={data.netWorthWeekly} monthly={data.netWorthHistory.slice(-6)} />
     </div>
 
     {#if data.netPosition}

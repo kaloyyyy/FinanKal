@@ -3,7 +3,12 @@
 
     type Point = { label: string; value: number };
 
-    let { points = [] }: { points: Point[] } = $props();
+    let { daily = [], weekly = [], monthly = [] }: { daily: Point[]; weekly: Point[]; monthly: Point[] } = $props();
+
+    const PERIODS = [["daily", "Daily", "days"], ["weekly", "Weekly", "weeks"], ["monthly", "Monthly", "months"]] as const;
+    let period = $state<(typeof PERIODS)[number][0]>("monthly");
+    const points = $derived({ daily, weekly, monthly }[period]);
+    const unit = $derived(PERIODS.find(([id]) => id === period)![2]);
 
     const W = 600;
     const H = 220;
@@ -27,9 +32,21 @@
 </script>
 
 <div class="h-full rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
-    <div class="flex items-baseline justify-between gap-3">
-        <h2 class="text-lg font-semibold text-white">Net worth over time</h2>
-        <p class="text-sm text-slate-400">Last {points.length || 6} months</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-semibold text-white">Net worth over time</h2>
+            <p class="text-sm text-slate-400">Last {points.length || 6} {unit}</p>
+        </div>
+        <div class="flex gap-1 rounded-lg border border-slate-800 p-1" role="group" aria-label="Chart period">
+            {#each PERIODS as [id, name]}
+                <button
+                    type="button"
+                    aria-pressed={period === id}
+                    onclick={() => (period = id)}
+                    class={`rounded-md px-3 py-1 text-xs font-medium ${period === id ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
+                >{name}</button>
+            {/each}
+        </div>
     </div>
 
     {#if coords.length === 0}

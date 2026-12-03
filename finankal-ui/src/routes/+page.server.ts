@@ -20,10 +20,10 @@ export const load: PageServerLoad = async () => {
         getUserAccounts(USER_ID)
     ]);
 
-    const [netWorthHistory, flowHistory, netPosition] = await Promise.all([
+    const [netWorth, flowHistory, netPosition] = await Promise.all([
         loadNetWorthHistory(accounts).catch((error) => {
             console.error("Net worth history failed to load:", error);
-            return [];
+            return { netWorthHistory: [], netWorthWeekly: [], netWorthDaily: [] };
         }),
         loadFlowHistory(accounts).catch((error) => {
             console.error("Spending and gains history failed to load:", error);
@@ -31,13 +31,19 @@ export const load: PageServerLoad = async () => {
         }),
         loadNetPositions(USER_ID, accounts)
     ]);
-    return { summary, recentTransactions, accounts, netWorthHistory, ...flowHistory, userId: USER_ID, netPosition };
+    return { summary, recentTransactions, accounts, ...netWorth, ...flowHistory, userId: USER_ID, netPosition };
 };
 
 const MANILA = 8 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 const HISTORY_MONTHS = 12;
 const HISTORY_WEEKS = 26;
+const NET_WORTH_POINTS = 6; // days or weeks on the net worth chart
+const dayOf = (createdAt?: string) => {
+    const at = Date.parse(createdAt ?? "");
+    return Number.isNaN(at) ? null : new Date(at + MANILA).toISOString().slice(0, 10);
+};
+const lastDays = (n: number) => Array.from({ length: n }, (_, i) => dayOf(new Date(Date.now() - (n - 1 - i) * DAY).toISOString())!);
 const monthOf = (createdAt?: string) => {
     const at = Date.parse(createdAt ?? "");
     return Number.isNaN(at) ? null : new Date(at + MANILA).toISOString().slice(0, 7);
@@ -102,29 +108,36 @@ async function loadFlowHistory(accounts: { id: string; name: string; type: strin
 }
 
 /**
- * Net worth at the end of each of the last twelve months (this month: so far), like the engine's net worth:
- * debits − credits over what you have and what you owe. Months before the first entry are left out.
+ * Net worth at the end of each of the last twelve months, and of the last NET_WORTH_POINTS weeks and days (the
+ * current one: so far), like the engine's net worth: debits − credits over what you have and what you owe.
+ * Periods before the first entry are left out.
  * shortcut: reads every such account's whole ledger on each load; add an engine endpoint that sums by month if the dashboard gets slow.
  */
 async function loadNetWorthHistory(accounts: { id: string; type: string }[]) {
     const ledgers = await Promise.all(
         accounts.filter((a) => ["ASSET", "LIABILITY", "CREDIT_CARD"].includes(a.type)).map((a) => getLedgerEntries(a.id))
     );
-    // The change in each Philippine calendar month, in centavos.
-    const changes = new Map<string, number>();
-    for (const entry of ledgers.flat()) {
-        const month = monthOf(entry.createdAt);
-        if (!month) continue;
-        changes.set(month, (changes.get(month) ?? 0) + (entry.type === "DEBIT" ? 1 : -1) * Math.round(Number(entry.amount) * 100));
-    }
-    const first = [...changes.keys()].sort()[0];
-    return lastMonths(HISTORY_MONTHS)
-        .filter((month) => first && month >= first)
-        .map((month) => ({
-            month,
-            label: formatMonth(`${month}-01`),
-            value: [...changes].reduce((cents, [m, change]) => (m <= month ? cents + change : cents), 0) / 100
-        }));
+    const entries = ledgers.flat();
+    const series = (keyOf: (createdAt?: string) => string | null, keys: string[]) => {
+        // The change in each Philippine calendar period, in centavos.
+        const changes = new Map<string, number>();
+        for (const entry of entries) {
+            const key = keyOf(entry.createdAt);
+            if (!key) continue;
+            changes.set(key, (changes.get(key) ?? 0) + (entry.type === "DEBIT" ? 1 : -1) * Math.round(Number(entry.amount) * 100));
+        }
+        const first = [...changes.keys()].sort()[0];
+        return keys
+            .filter((key) => first && key >= first)
+            .map((key) => ({ key, value: [...changes].reduce((cents, [k, change]) => (k <= key ? cents + change : cents), 0) / 100 }));
+    };
+    const byDay = (p: { key: string; value: number }) => ({ label: formatDate(p.key).slice(0, 6), value: p.value });
+    return {
+        netWorthHistory: series(monthOf, lastMonths(HISTORY_MONTHS))
+            .map(({ key, value }) => ({ month: key, label: formatMonth(`${key}-01`), value })),
+        netWorthWeekly: series(weekOf, lastWeeks(NET_WORTH_POINTS)).map(byDay),
+        netWorthDaily: series(dayOf, lastDays(NET_WORTH_POINTS)).map(byDay)
+    };
 }
 
 export const actions: Actions = {
