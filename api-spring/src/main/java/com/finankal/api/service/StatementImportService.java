@@ -20,6 +20,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -229,8 +230,11 @@ public class StatementImportService {
             return;
         }
         List<String> texts = screenshots.stream().map(Screenshot::text).toList();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Manila"));
         BankStatementParser.Result result = bank == Bank.MAYA
-                ? MayaScreenshotParser.parse(texts) : MariScreenshotParser.parse(texts);
+                ? MayaScreenshotParser.parse(texts, screenshots.stream()
+                        .map(s -> MayaScreenshotParser.takenOn(s.upload().fileName(), today)).toList())
+                : MariScreenshotParser.parse(texts);
         if (result.lines().isEmpty()) {
             results.add(StatementImportResultDto.notImported(name, Status.FAILED, bank.label,
                     "No transactions were read. " + String.join(" ", result.skipped())));

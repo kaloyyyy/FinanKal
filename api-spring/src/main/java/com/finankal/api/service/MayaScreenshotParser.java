@@ -4,6 +4,7 @@ import com.finankal.api.service.BankStatementParser.Line;
 import com.finankal.api.service.BankStatementParser.Result;
 
 import java.math.BigDecimal;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -33,7 +34,12 @@ final class MayaScreenshotParser {
 
     private static final Pattern DAY_PILL = Pattern.compile(
             "(January|February|March|April|May|June|July|August|September|October|November|December) (\\d{1,2}), ?(\\d{4})");
-    private static final Pattern HEAD = Pattern.compile("^(.*?) ?(\\d{1,2}:\\d{2} [AP]M)$");
+    // Today's rows sit under a "Today" pill and say how long ago instead of the time.
+    private static final Pattern TODAY_PILL = Pattern.compile("(?i)^\\W{0,4}today\\W{0,4}$");
+    private static final String AGO = "(?i:(?:\\d+|an?) (?:second|sec|minute|min|hour|hr)s? ago|just now)";
+    private static final Pattern HEAD = Pattern.compile("^(.*?) ?(\\d{1,2}:\\d{2} [AP]M|" + AGO + ")$");
+    // A screenshot's file name usually carries the day it was taken: "Screenshot_20261203-181200.jpg".
+    private static final Pattern FILE_DATE = Pattern.compile("(?<!\\d)(20\\d{2})[-_]?(\\d{2})[-_]?(\\d{2})(?!\\d)");
     // The peso sign reads as "P", "F", "®" or nothing. Thousands must be grouped, so a sign read as a digit fails.
     private static final Pattern DETAIL = Pattern.compile(
             "^(.+?) (- ?)?(?:[^\\d\\s-] ?)?(\\d{1,3}(?:,\\d{3})*\\.\\d{2})$");
@@ -52,7 +58,26 @@ final class MayaScreenshotParser {
     private MayaScreenshotParser() {
     }
 
-    static Result parse(List<String> images) {
+    /**
+     * The day a screenshot's "Today" means: the date in its file name, else the day it's imported.
+     * shortcut: a screenshot with no date in its name, imported on a later day, is dated that day.
+     */
+    static LocalDate takenOn(String fileName, LocalDate importedOn) {
+        Matcher m = FILE_DATE.matcher(fileName == null ? "" : fileName);
+        if (m.find()) {
+            try {
+                LocalDate named = LocalDate.of(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)),
+                        Integer.parseInt(m.group(3)));
+                return named.isAfter(importedOn) ? importedOn : named;
+            } catch (DateTimeException e) {
+                return importedOn; // digits that aren't a date
+            }
+        }
+        return importedOn;
+    }
+
+    /** takenOn holds, per image, the day its "Today" pill means. */
+    static Result parse(List<String> images, List<LocalDate> takenOn) {
         Map<Key, List<Line>> rows = new HashMap<>();
         Set<String> skipped = new LinkedHashSet<>();
         List<Undated> undated = new ArrayList<>();
@@ -74,6 +99,11 @@ final class MayaScreenshotParser {
                         day = null;
                         skipped.add("Unreadable date: " + pill.group());
                     }
+                    head = null;
+                    continue;
+                }
+                if (TODAY_PILL.matcher(line).matches()) {
+                    day = takenOn.get(number - 1);
                     head = null;
                     continue;
                 }
@@ -109,11 +139,20 @@ final class MayaScreenshotParser {
                     continue;
                 }
                 LocalTime time;
-                try {
-                    time = LocalTime.parse(top.group(2), TIME);
-                } catch (DateTimeParseException e) {
-                    skipped.add("Unreadable time: " + shown);
-                    continue;
+                if (top.group(2).matches(AGO)) {
+                    // No clock time to merge overlaps by, and "ago" differs between screenshots: one stand-in, last in the day.
+                    // shortcut: the same row also captured on a later day, with its time, in one upload counts twice.
+                    time = LocalTime.MAX;
+                    if (day == null) {
+                        day = takenOn.get(number - 1); // scrolled above the "Today" pill
+                    }
+                } else {
+                    try {
+                        time = LocalTime.parse(top.group(2), TIME);
+                    } catch (DateTimeParseException e) {
+                        skipped.add("Unreadable time: " + shown);
+                        continue;
+                    }
                 }
                 BigDecimal value = new BigDecimal(detail.group(3).replace(",", ""));
                 BigDecimal signed = minus ? value.negate() : value;

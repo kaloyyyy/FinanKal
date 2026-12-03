@@ -41,7 +41,8 @@ class MayaScreenshotParserTest {
                 Some Shop - P327.25
                 """;
 
-        Result r = MayaScreenshotParser.parse(List.of(newer, older));
+        LocalDate taken = LocalDate.of(2026, 11, 24);
+        Result r = MayaScreenshotParser.parse(List.of(newer, older), List.of(taken, taken));
 
         assertEquals(List.of(
                 new Line(LocalDate.of(2026, 11, 19), "Purchased from Some Shop", new BigDecimal("327.25"), true),
@@ -53,5 +54,29 @@ class MayaScreenshotParserTest {
                 "Unsure whether money went in or out: Sent money to Maria Santos P300.00 at 11:00 PM on 2026-11-20",
                 "Unreadable amount: Received money from Maria Santos P3271 at 05:54 AM on 2026-11-20"),
                 r.skipped());
+    }
+
+    @Test
+    void datesTodaysRowsByWhenTheScreenshotWasTaken() {
+        String text = """
+                < Transactions
+                ( Today )
+                Sent money to 6 hours ago
+                Maya Savings - P2,661.48
+                ( December 02,2026 )
+                Received money from 12:01 PM
+                Maria Santos P240.00
+                """;
+        LocalDate imported = LocalDate.of(2026, 12, 5);
+        LocalDate taken = MayaScreenshotParser.takenOn("Screenshot_20261203-181200.jpg", imported);
+
+        Result r = MayaScreenshotParser.parse(List.of(text), List.of(taken));
+
+        assertEquals(List.of(
+                new Line(LocalDate.of(2026, 12, 2), "Received money from Maria Santos", new BigDecimal("240.00"), false),
+                new Line(LocalDate.of(2026, 12, 3), "Sent money to Maya Savings", new BigDecimal("2661.48"), true)),
+                r.lines());
+        assertEquals(List.of(), r.skipped());
+        assertEquals(imported, MayaScreenshotParser.takenOn("image.jpg", imported));
     }
 }
