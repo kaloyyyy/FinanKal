@@ -1,7 +1,5 @@
 {
-  "2": "gRPC Client Interfaces",
   "6": "Ledger Entries RPC",
-  "7": "Credit Statement RPC",
   "14": "Spring DTO Mappers",
   "17": "Create Credit Card RPC",
   "19": "Spring Transaction Requests",
