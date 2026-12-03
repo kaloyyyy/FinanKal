@@ -11,6 +11,8 @@
         history: Point[]; spending: Point[]; gains: (Flow & { month: string })[]; weeklyGains: Flow[];
     } = $props();
 
+    let weekly = $state(false);
+
     let netCanvas: HTMLCanvasElement;
     let spendCanvas: HTMLCanvasElement;
     let gainCanvas: HTMLCanvasElement;
@@ -163,16 +165,21 @@
     <h3 class="mt-8 text-sm font-medium text-slate-300">Monthly spending</h3>
     <div class="mt-2 h-60" role="img" aria-label="Actual monthly spending against each scenario's budget"><canvas bind:this={spendCanvas}></canvas></div>
 
-    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div>
-            <h3 class="text-sm font-medium text-slate-300">Gained or lost each month</h3>
-            <p class="mt-1 text-xs text-slate-500">Gained: income. Lost: every expense, loan interest and fees included. Net against each scenario's change in net worth.</p>
-            <div class="mt-2 h-60" role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
-        </div>
-        <div>
-            <h3 class="text-sm font-medium text-slate-300">Gained or lost each week</h3>
-            <p class="mt-1 text-xs text-slate-500">Monday to Sunday, last 26 weeks.</p>
-            <div class="mt-2 h-60" role="img" aria-label="Income, expenses and the net in each of the last 26 weeks"><canvas bind:this={weekCanvas}></canvas></div>
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-sm font-medium text-slate-300">Gained or lost each {weekly ? "week" : "month"}</h3>
+        <div class="flex gap-1 rounded-lg border border-slate-800 p-1" role="group" aria-label="Gained or lost period">
+            {#each [[false, "Monthly"], [true, "Weekly"]] as const as [id, name]}
+                <button
+                    type="button"
+                    aria-pressed={weekly === id}
+                    onclick={() => (weekly = id)}
+                    class={`rounded-md px-3 py-1 text-xs font-medium ${weekly === id ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
+                >{name}</button>
+            {/each}
         </div>
     </div>
+    <p class="mt-1 text-xs text-slate-500">{weekly ? "Monday to Sunday, last 26 weeks." : "Gained: income. Lost: every expense, loan interest and fees included. Net against each scenario's change in net worth."}</p>
+    <!-- Both stay mounted so each chart is built once; Chart.js resizes a canvas when it is shown. -->
+    <div class="mt-2 h-60" class:hidden={weekly} role="img" aria-label="Income and expenses each month, the net, and each scenario's monthly change in net worth for the next 12 months"><canvas bind:this={gainCanvas}></canvas></div>
+    <div class="mt-2 h-60" class:hidden={!weekly} role="img" aria-label="Income, expenses and the net in each of the last 26 weeks"><canvas bind:this={weekCanvas}></canvas></div>
 </div>
