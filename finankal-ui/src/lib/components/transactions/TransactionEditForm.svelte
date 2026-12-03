@@ -2,10 +2,10 @@
     import { enhance } from "$app/forms";
     import type { ActionResult } from "@sveltejs/kit";
 
-    // Editing: description, day, and each entry's account and amount (entries can't be added or removed).
+    // Editing: description, day, each entry's account and amount, and adding a fee (entries can't be removed).
     interface Props {
         transaction: any;
-        accounts: { id: string; name: string }[];
+        accounts: { id: string; name: string; type: string }[];
         action: string;
         oncancel: () => void;
         onresult: (result: ActionResult, update: () => Promise<void>) => Promise<void>;
@@ -35,6 +35,37 @@
         Math.abs(draft.entries.reduce((sum, e) => sum + (e.type === "DEBIT" ? 1 : -1) * (Number(e.amount) || 0), 0)) < 0.005
     );
 
+    // A transfer fee is a new debit on an expense account. Whether the recorded amount already includes it
+    // can't be told from the entries, so it's chosen each time: "out" shrinks what arrived, "top" grows what was paid.
+    const FEE_ACCOUNT = "Transfer Fees"; // sent as "": the engine finds or creates it
+    const credits = $derived(draft.entries.filter((e) => e.type === "CREDIT"));
+    const debits = $derived(draft.entries.filter((e) => e.type === "DEBIT"));
+    let adding = $state(false);
+    let fee = $state<number | null>(15);
+    let mode = $state<"" | "out" | "top">("");
+    let feeAccountId = $state("");
+    // svelte-ignore state_referenced_locally
+    let payerId = $state(draft.entries.find((e) => e.type === "CREDIT")?.id ?? "");
+    // svelte-ignore state_referenced_locally
+    let receiverId = $state(draft.entries.find((e) => e.type === "DEBIT")?.id ?? "");
+    const targetId = $derived(mode === "out" ? receiverId : payerId);
+    const adjusted = $derived(
+        Math.round((Number(draft.entries.find((e) => e.id === targetId)?.amount ?? 0) + (mode === "out" ? -1 : 1) * Number(fee ?? 0)) * 10000) / 10000
+    );
+    const feeReady = $derived(!!mode && Number(fee) > 0 && adjusted > 0);
+    const payload = $derived(
+        adding && feeReady
+            ? {
+                  ...draft,
+                  entries: [
+                      ...draft.entries.map((e) => (e.id === targetId ? { ...e, amount: adjusted } : e)),
+                      { id: "", accountId: feeAccountId, amount: fee, type: "DEBIT" }
+                  ]
+              }
+            : draft
+    );
+    const accountName = (id: string) => accounts.find((a) => a.id === id)?.name ?? "";
+
     const sorted = $derived([...accounts].sort((a, b) => a.name.localeCompare(b.name)));
     const field = "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none";
 </script>
@@ -48,7 +79,7 @@
           };
       }}>
 
-    <input type="hidden" name="transaction" value={JSON.stringify(draft)} />
+    <input type="hidden" name="transaction" value={JSON.stringify(payload)} />
 
     <div class="grid gap-4 @xl:grid-cols-[1fr_12rem]">
         <label class="space-y-1.5">
@@ -93,6 +124,67 @@
         {/each}
     </div>
 
+    {#if !adding}
+        <button type="button" onclick={() => (adding = true)}
+                class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800">
+            Add transfer fee
+        </button>
+    {:else}
+        <fieldset class="space-y-3 rounded-xl border border-slate-800 p-3">
+            <legend class="px-1 text-sm font-semibold text-white">Transfer fee</legend>
+            <div class="grid gap-3 @xl:grid-cols-[1fr_10rem]">
+                <label class="space-y-1.5">
+                    <span class="text-sm text-slate-400">Debit account</span>
+                    <select bind:value={feeAccountId} class={field}>
+                        <option value="">{FEE_ACCOUNT}</option>
+                        {#each sorted.filter((a) => a.type === "EXPENSE" && a.name !== FEE_ACCOUNT) as account (account.id)}
+                            <option value={account.id}>{account.name}</option>
+                        {/each}
+                    </select>
+                </label>
+                <label class="space-y-1.5">
+                    <span class="text-sm text-slate-400">Fee</span>
+                    <input type="number" min="0.01" step="0.01" required bind:value={fee} class={`${field} text-right tabular-nums`} />
+                </label>
+            </div>
+            {#each [["out", "Take it out of the amount", "What was paid stays; less arrives."], ["top", "Add it on top", "What arrived stays; more was paid."]] as [value, label, hint] (value)}
+                <label class="flex items-start gap-2 text-sm text-slate-200">
+                    <input type="radio" name="feeMode" {value} bind:group={mode} required class="mt-1" />
+                    <span>{label}<span class="block text-xs text-slate-400">{hint}</span></span>
+                </label>
+            {/each}
+            {#if mode === "out" && debits.length > 1}
+                <label class="block space-y-1.5">
+                    <span class="text-sm text-slate-400">Taken out of</span>
+                    <select bind:value={receiverId} class={field}>
+                        {#each debits as entry (entry.id)}
+                            <option value={entry.id}>{accountName(entry.accountId)}</option>
+                        {/each}
+                    </select>
+                </label>
+            {:else if mode === "top" && credits.length > 1}
+                <label class="block space-y-1.5">
+                    <span class="text-sm text-slate-400">Paid from</span>
+                    <select bind:value={payerId} class={field}>
+                        {#each credits as entry (entry.id)}
+                            <option value={entry.id}>{accountName(entry.accountId)}</option>
+                        {/each}
+                    </select>
+                </label>
+            {/if}
+            {#if feeReady}
+                <p class="text-xs text-slate-300" aria-live="polite">
+                    {accountName(draft.entries.find((e) => e.id === targetId)?.accountId ?? "")} will be {mode === "out" ? "debited" : "credited"} {adjusted.toFixed(2)}.
+                </p>
+            {:else if mode && Number(fee) > 0}
+                <p class="text-sm text-red-300">The fee must be smaller than the amount.</p>
+            {/if}
+            <button type="button" onclick={() => { adding = false; mode = ""; }} class="text-sm text-red-300 hover:underline">
+                Remove fee
+            </button>
+        </fieldset>
+    {/if}
+
     {#if !balanced}
         <p class="text-sm text-red-300">Debits and credits must add up to the same amount.</p>
     {/if}
@@ -102,7 +194,7 @@
                 class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800">
             Cancel
         </button>
-        <button type="submit" disabled={saving || !balanced}
+        <button type="submit" disabled={saving || !balanced || (adding && !feeReady)}
                 class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50">
             {saving ? "Saving…" : "Save"}
         </button>
