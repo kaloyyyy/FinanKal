@@ -1,0 +1,21 @@
+{
+  "2": "gRPC Client Interfaces",
+  "6": "Ledger Entries RPC",
+  "7": "Credit Statement RPC",
+  "14": "Spring DTO Mappers",
+  "17": "Create Credit Card RPC",
+  "19": "Spring Transaction Requests",
+  "21": "Pay Statement RPC",
+  "24": "Get Transaction RPC",
+  "27": "User Transactions RPC",
+  "29": "Create Credit Card DTOs",
+  "45": "Credit Entry Repository",
+  "61": "Spring Boot Entrypoint",
+  "62": "Dashboard Page Loader",
+  "65": "Recent Transactions Query",
+  "71": "SvelteKit App Types",
+  "72": "Kaloy SQL Script",
+  "76": "Statements API Stub",
+  "77": "API Spring Maven Module",
+  "79": "Go Module"
+}
