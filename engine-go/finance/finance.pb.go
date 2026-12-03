@@ -1663,8 +1663,11 @@ type Payable struct {
 	PaikotFee          string `protobuf:"bytes,17,opt,name=paikot_fee,json=paikotFee,proto3" json:"paikot_fee,omitempty"`
 	Principal          string `protobuf:"bytes,18,opt,name=principal,proto3" json:"principal,omitempty"`                                               // how much of the amount holds a card's limit until paid; empty = all of it
 	MonthlyRatePercent string `protobuf:"bytes,19,opt,name=monthly_rate_percent,json=monthlyRatePercent,proto3" json:"monthly_rate_percent,omitempty"` // the plan's monthly interest rate, e.g. "1.78805"; empty = none
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// A card installment billed on one of the card's bills listed here (same due date): it's in that bill's
+	// amount already, so it's listed for its plan, not as a due of its own.
+	OnBill        bool `protobuf:"varint,20,opt,name=on_bill,json=onBill,proto3" json:"on_bill,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Payable) Reset() {
@@ -1828,6 +1831,13 @@ func (x *Payable) GetMonthlyRatePercent() string {
 		return x.MonthlyRatePercent
 	}
 	return ""
+}
+
+func (x *Payable) GetOnBill() bool {
+	if x != nil {
+		return x.OnBill
+	}
+	return false
 }
 
 type SetPaikotLinkRequest struct {
@@ -4595,7 +4605,7 @@ const file_finance_proto_rawDesc = "" +
 	"\x15GetMoneyFlowsResponse\x12(\n" +
 	"\x05flows\x18\x01 \x03(\v2\x12.finance.MoneyFlowR\x05flows\"-\n" +
 	"\x12GetPayablesRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xb1\x05\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xca\x05\n" +
 	"\aPayable\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
@@ -4619,7 +4629,8 @@ const file_finance_proto_rawDesc = "" +
 	"\n" +
 	"paikot_fee\x18\x11 \x01(\tR\tpaikotFee\x12\x1c\n" +
 	"\tprincipal\x18\x12 \x01(\tR\tprincipal\x120\n" +
-	"\x14monthly_rate_percent\x18\x13 \x01(\tR\x12monthlyRatePercent\"\x88\x01\n" +
+	"\x14monthly_rate_percent\x18\x13 \x01(\tR\x12monthlyRatePercent\x12\x17\n" +
+	"\aon_bill\x18\x14 \x01(\bR\x06onBill\"\x88\x01\n" +
 	"\x14SetPaikotLinkRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
