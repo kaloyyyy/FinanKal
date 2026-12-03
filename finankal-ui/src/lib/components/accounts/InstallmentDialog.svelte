@@ -1,6 +1,7 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import { X } from "lucide-svelte";
+    import { untrack } from "svelte";
     import { currency } from "$lib/utils/currency";
     import { formatDate, statementDate } from "$lib/utils/date";
 
@@ -23,14 +24,14 @@
     let dialog: HTMLDialogElement;
     let saving = $state(false);
 
-    let sourceAccountId = $state(defaultPayFromId);
-    let disbursedAccountId = $state(defaultDisbursedAccountId);
-    let feeAccountId = $state(feeAccounts.find((a) => a.name === "Loan Fees")?.id ?? "");
-    let recordDisbursement = $state(!disbursementAlreadyRecorded);
+    let sourceAccountId = $state(untrack(() => defaultPayFromId));
+    let disbursedAccountId = $state(untrack(() => defaultDisbursedAccountId));
+    let feeAccountId = $state(untrack(() => feeAccounts.find((a) => a.name === "Loan Fees")?.id ?? ""));
+    let recordDisbursement = $state(untrack(() => !disbursementAlreadyRecorded));
     let disbursedOn = $state("");
     let loanAmount = $state<number | null>(null);
     let disbursedAmount = $state<number | null>(null);
-    let mode = $state<"fixed" | "lender">(installmentKind === "FIXED" ? "fixed" : "lender");
+    let mode = $state<"fixed" | "lender">(untrack(() => installmentKind === "FIXED" ? "fixed" : "lender"));
     let unionBankProduct = $state<"EasyConvert" | "EasyBill">("EasyBill");
     let monthlyAmount = $state<number | null>(null);
     let count = $state<number | null>(12);

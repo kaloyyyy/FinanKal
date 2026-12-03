@@ -24,7 +24,7 @@
     let fileError = $state("");
     let dragging = $state(false);
     let submitting = $state(false);
-    let fileInput: HTMLInputElement;
+    let fileInput = $state() as HTMLInputElement;
 
     const canImport = $derived(files.length > 0 && !submitting);
 

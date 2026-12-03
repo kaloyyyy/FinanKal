@@ -25,7 +25,7 @@
     const left = (amount: number) => (amount < 0 ? "text-amber-300" : "text-slate-200");
 
     const month = (key: string) => formatMonth(`${key}-01`);
-    const plansKey = `finankal-card-installments-v1-${userId}`;
+    const plansKey = $derived(`finankal-card-installments-v1-${userId}`);
     let cardPlans = $state<UnionBankInstallmentPlan[]>([]);
     let plansReady = $state(false);
     const planDues = (key: string) => cardPlans.flatMap((plan) => {

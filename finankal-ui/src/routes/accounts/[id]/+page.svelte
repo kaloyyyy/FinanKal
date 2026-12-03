@@ -14,7 +14,7 @@
 
     let { data, form } = $props();
 
-    let dialog: ReturnType<typeof InstallmentDialog>;
+    let dialog = $state() as ReturnType<typeof InstallmentDialog>;
     let drawer: ReturnType<typeof TransactionDrawer>;
     let selected = $state<string | null>(null);
     // The ledger's account filter belongs to the account it was picked on.
