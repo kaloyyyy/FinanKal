@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MayaScreenshotParserTest {
 
@@ -78,5 +80,7 @@ class MayaScreenshotParserTest {
                 r.lines());
         assertEquals(List.of(), r.skipped());
         assertEquals(imported, MayaScreenshotParser.takenOn("image.jpg", imported));
+        assertTrue(BankStatementParser.movesSavings(BankStatementParser.Bank.MAYA, r.lines().get(1)));
+        assertFalse(BankStatementParser.movesSavings(BankStatementParser.Bank.MAYA, r.lines().get(0)));
     }
 }

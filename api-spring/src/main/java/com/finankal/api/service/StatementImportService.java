@@ -286,11 +286,19 @@ public class StatementImportService {
         List<String> unionBankCards = accounts.stream()
                 .filter(a -> "CREDIT_CARD".equals(a.getType()) && a.getName().toLowerCase(Locale.ROOT).contains("unionbank"))
                 .map(AccountDto::getName).toList();
+        // And money moved to or from Maya Savings goes into that account, when there's exactly one.
+        List<String> mayaSavings = accounts.stream()
+                .filter(a -> "ASSET".equals(a.getType())
+                        && (a.getName().startsWith("Maya Savings") || a.getName().startsWith("Maya Bank")))
+                .map(AccountDto::getName).toList();
         for (Line line : p.result().lines()) {
             String loan = BankStatementParser.loanPaidBy(p.bank(), line);
             String debt = loan != null && loans.contains(loan) ? loan : null;
             if (unionBankCards.size() == 1 && BankStatementParser.paysUnionBankCard(p.bank(), line)) {
                 debt = unionBankCards.get(0);
+            }
+            if (mayaSavings.size() == 1 && BankStatementParser.movesSavings(p.bank(), line)) {
+                debt = mayaSavings.get(0);
             }
             request.addRows(FinanceProtos.StatementRow.newBuilder()
                     .setDate(line.date().toString())

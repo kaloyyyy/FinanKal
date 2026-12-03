@@ -248,6 +248,15 @@ public final class BankStatementParser {
         return bank == Bank.UNIONBANK && line.debit() && UNIONBANK_CARD_PAYMENT.matcher(line.description()).find();
     }
 
+    // "Sent money to Maya Savings", "Received money from Maya Bank" (Maya Wallet).
+    private static final Pattern MAYA_SAVINGS_MOVE =
+            Pattern.compile("(?i)^(sent money to|received money from) maya (savings|bank)\\b");
+
+    /** True for a Maya row that moves money between the wallet and the user's own Maya Savings. */
+    public static boolean movesSavings(Bank bank, Line line) {
+        return bank == Bank.MAYA && MAYA_SAVINGS_MOVE.matcher(line.description()).find();
+    }
+
     /** The loan account a payment goes into ("Maya Personal Loan"), or null when the row doesn't pay a known loan. */
     public static String loanPaidBy(Bank bank, Line line) {
         if (!line.debit()) {

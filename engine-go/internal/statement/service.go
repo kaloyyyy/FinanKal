@@ -211,9 +211,16 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 				return Result{}, err
 			}
 		}
+		// Likewise a row naming one of the user's banks or wallets ("Maya Savings") may already be on that one.
+		named := paying
+		if row.Category != "" && named == uuid.Nil {
+			if named, err = accountNamed(ctx, tx, userID, string(ledger.ASSET), row.Category); err != nil {
+				return Result{}, err
+			}
+		}
 		var match *transferCandidate
-		if row.Category == "" || paying != uuid.Nil {
-			if match, err = counterpart(ctx, tx, userID, st.AccountID, st.Bank, row, paying); err != nil {
+		if row.Category == "" || named != uuid.Nil {
+			if match, err = counterpart(ctx, tx, userID, st.AccountID, st.Bank, row, named); err != nil {
 				return Result{}, err
 			}
 		}
