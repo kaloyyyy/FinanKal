@@ -7,14 +7,13 @@
     type Point = { month: string; label: string; value: number };
     type Flow = { label: string; gained: number; lost: number };
 
-    let { history = [], spending = [], gains = [], weeklyGains = [] }: {
-        history: Point[]; spending: Point[]; gains: (Flow & { month: string })[]; weeklyGains: Flow[];
+    let { history = [], gains = [], weeklyGains = [] }: {
+        history: Point[]; gains: (Flow & { month: string })[]; weeklyGains: Flow[];
     } = $props();
 
     let weekly = $state(false);
 
     let netCanvas: HTMLCanvasElement;
-    let spendCanvas: HTMLCanvasElement;
     let gainCanvas: HTMLCanvasElement;
     let weekCanvas: HTMLCanvasElement;
 
@@ -77,30 +76,6 @@
             }));
         }
 
-        if (spending.length) {
-            const budget = (spend: number) => spending.map(() => spend);
-            charts.push(new Chart(spendCanvas, {
-                data: {
-                    labels: spending.map((p) => p.label),
-                    datasets: [
-                        { type: "bar", order: 1, label: "Actual", data: spending.map((p) => p.value), backgroundColor: ACTUAL, borderRadius: 4, maxBarThickness: 24 },
-                        ...SCENARIOS.map((s) => ({
-                            type: "line" as const, label: s.label, data: budget(s.spend), borderColor: s.color,
-                            borderDash: [...s.dash], borderWidth: 2, pointRadius: 0
-                        }))
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-                    plugins: { legend: { labels: { color: TICK, boxWidth: 12 } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${peso(c.parsed.y ?? 0)}` } } },
-                    scales: {
-                        x: { ticks: { color: TICK }, grid: { display: false } },
-                        y: { beginAtZero: true, ticks: { color: TICK, callback: (v) => peso(Number(v)) }, grid: { color: GRID } }
-                    }
-                }
-            }));
-        }
-
         // Gained above the line, lost below, net as a line; the zero line is drawn brighter than the grid.
         // Chart.js draws a higher order first, so order 1 on the bars keeps every line in front of them.
         const flowBars = (flows: (Flow | undefined)[]) => [
@@ -158,13 +133,10 @@
 <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
     <h2 class="text-lg font-semibold text-white">Forecast vs reality</h2>
     <p class="mt-1 max-w-[65ch] text-sm text-slate-400">
-        Net worth and monthly spending (excluding transfers and loan costs) against three spending scenarios.
+        Net worth and what you gain or lose against three spending scenarios.
     </p>
 
     <div class="mt-6 h-64 sm:h-80" role="img" aria-label="Actual net worth against forecast scenarios A, B and C to 2030"><canvas bind:this={netCanvas}></canvas></div>
-    <h3 class="mt-8 text-sm font-medium text-slate-300">Monthly spending</h3>
-    <div class="mt-2 h-60" role="img" aria-label="Actual monthly spending against each scenario's budget"><canvas bind:this={spendCanvas}></canvas></div>
-
     <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h3 class="text-sm font-medium text-slate-300">Gained or lost each {weekly ? "week" : "month"}</h3>
         <div class="flex gap-1 rounded-lg border border-slate-800 p-1" role="group" aria-label="Gained or lost period">
