@@ -45,7 +45,8 @@ export async function loadNetPositions(
     // [this month, ...history]; empty when the salary history failed to load.
     const [thisMonthPay, ...payHistory] = Array.from({ length: paydays.length / 2 }, (_, i) => ({
         mid: paydays[i * 2],
-        end: paydays[i * 2 + 1]
+        // A past November's end pay carries the 13th-month bonus, a one-off: leave it out of the averages.
+        end: i > 0 && (today.getUTCMonth() - i + 12) % 12 === 10 ? 0 : paydays[i * 2 + 1]
     }));
 
     // The account the salary is paid into: the one that received the most of it.
