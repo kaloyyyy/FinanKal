@@ -81,7 +81,7 @@
                 data: {
                     labels: spending.map((p) => p.label),
                     datasets: [
-                        { type: "bar", label: "Actual", data: spending.map((p) => p.value), backgroundColor: ACTUAL, borderRadius: 4, maxBarThickness: 24 },
+                        { type: "bar", order: 1, label: "Actual", data: spending.map((p) => p.value), backgroundColor: ACTUAL, borderRadius: 4, maxBarThickness: 24 },
                         ...SCENARIOS.map((s) => ({
                             type: "line" as const, label: s.label, data: budget(s.spend), borderColor: s.color,
                             borderDash: [...s.dash], borderWidth: 2, pointRadius: 0
@@ -100,9 +100,10 @@
         }
 
         // Gained above the line, lost below, net as a line; the zero line is drawn brighter than the grid.
+        // Chart.js draws a higher order first, so order 1 on the bars keeps every line in front of them.
         const flowBars = (flows: (Flow | undefined)[]) => [
-            { type: "bar" as const, label: "Gained", data: flows.map((f) => f?.gained ?? null), backgroundColor: GAINED, borderRadius: 4, maxBarThickness: 24 },
-            { type: "bar" as const, label: "Lost", data: flows.map((f) => (f ? -f.lost : null)), backgroundColor: LOST, borderRadius: 4, maxBarThickness: 24 },
+            { type: "bar" as const, order: 1, label: "Gained", data: flows.map((f) => f?.gained ?? null), backgroundColor: GAINED, borderRadius: 4, maxBarThickness: 24 },
+            { type: "bar" as const, order: 1, label: "Lost", data: flows.map((f) => (f ? -f.lost : null)), backgroundColor: LOST, borderRadius: 4, maxBarThickness: 24 },
             {
                 type: "line" as const, label: "Net", data: flows.map((f) => (f ? f.gained - f.lost : null)), borderColor: ACTUAL,
                 backgroundColor: ACTUAL, borderWidth: 2, pointRadius: 3, pointHoverRadius: 5
