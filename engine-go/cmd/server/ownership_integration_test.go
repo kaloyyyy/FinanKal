@@ -4,11 +4,13 @@ import (
 	"context"
 	"os"
 	"reflect"
+	"strconv"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kaloy/finankal/engine-go/finance"
+	"github.com/kaloy/finankal/engine-go/internal/cache"
 	"github.com/kaloy/finankal/engine-go/internal/credit"
 	"github.com/kaloy/finankal/engine-go/internal/ledger"
 	"github.com/kaloy/finankal/engine-go/internal/loan"
@@ -23,6 +25,23 @@ import (
 // These tests write rows, so point TEST_DATABASE_URL at a throwaway database loaded from db/schema.sql
 // (plus db/migrations/007_paikot_links.sql, which schema.sql lacks), never at real data.
 // TEST_REDIS_ADDR is optional and turns caching on.
+
+// testRedis returns a client for TEST_REDIS_ADDR (nil when unset, so no cache). Use a database that holds
+// no live cache (TEST_REDIS_DB); an unreachable Redis fails the test instead of silently skipping the cache.
+func testRedis(t *testing.T) *redis.Client {
+	t.Helper()
+	addr := os.Getenv("TEST_REDIS_ADDR")
+	if addr == "" {
+		return nil
+	}
+	db, _ := strconv.Atoi(os.Getenv("TEST_REDIS_DB"))
+	rdb := redis.NewClient(&redis.Options{Addr: addr, Password: os.Getenv("TEST_REDIS_PASSWORD"), DB: db})
+	t.Cleanup(func() { rdb.Close() })
+	if err := rdb.Ping(context.Background()).Err(); err != nil {
+		t.Fatalf("TEST_REDIS_ADDR is set but Redis is unreachable: %v", err)
+	}
+	return rdb
+}
 
 // newTestServer wires a Server like main.go does.
 func newTestServer(t *testing.T) (*Server, *pgxpool.Pool) {
@@ -39,11 +58,7 @@ func newTestServer(t *testing.T) (*Server, *pgxpool.Pool) {
 	}
 	t.Cleanup(pool.Close)
 
-	var rdb *redis.Client
-	if addr := os.Getenv("TEST_REDIS_ADDR"); addr != "" {
-		rdb = redis.NewClient(&redis.Options{Addr: addr})
-		t.Cleanup(func() { rdb.Close() })
-	}
+	rdb := testRedis(t)
 
 	ledgerRepo := ledger.NewLedgerRepository(pool)
 	return NewServer(
@@ -173,6 +188,7 @@ func TestOtherUsersIDsLookMissing(t *testing.T) {
 	seedRPCs(t, s, pool, b)
 
 	ctx := context.Background()
+	rdb := testRedis(t)                       // the server's own cache, to check A's reads really fill it
 	id := func(own bool, aID string) string { // A's id when own, else one that doesn't exist
 		if own {
 			return aID
@@ -279,6 +295,15 @@ func TestOtherUsersIDsLookMissing(t *testing.T) {
 	for _, c := range cases {
 		if c.read {
 			_ = c.call(a, true) // fills the cache
+		}
+		if rdb != nil && (c.name == "GetBalance" || c.name == "GetAccountSummary") {
+			key := cache.AccountBalanceKey(uuid.MustParse(a.bank))
+			if c.name == "GetAccountSummary" {
+				key = cache.AccountSummaryKey(uuid.MustParse(a.bank))
+			}
+			if n, err := rdb.Exists(ctx, key).Result(); err != nil || n != 1 {
+				t.Errorf("%s: A's call did not fill the cache key %s (%d, %v)", c.name, key, n, err)
+			}
 		}
 		before := snapshot(t, pool, a.id)
 		errOther := c.call(b, true)
