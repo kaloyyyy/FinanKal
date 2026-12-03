@@ -4,6 +4,7 @@
     import type { Account } from "$lib/server/api/accounts";
     import { currency } from "$lib/utils/currency.ts";
     import { enhance } from "$app/forms";
+    import PageHeader from "$lib/components/layout/PageHeader.svelte";
     import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, Receipt, Plus, MoveRight, Trash2, CircleCheck, CircleAlert, LoaderCircle } from "lucide-svelte";
 
     let { data, form } = $props();
@@ -70,34 +71,18 @@
 </svelte:head>
 
 <div class="space-y-8">
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Transactions</h1>
-            <p class="mt-1 text-slate-400">
-                {#if data.total}
-                    {data.total} recorded. Each one shows where the money came from and where it went.
-                {:else}
-                    Where your money came from and where it went.
-                {/if}
-            </p>
-        </div>
-        <!-- Phones: the top bar already has New, so Clear all stays a small button rather than a full-width red slab. -->
-        <div class="flex gap-3">
-            {#if data.total}
-                <button type="button"
-                        onclick={() => clearDialog.showModal()}
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
-                    <Trash2 class="h-4 w-4" />
-                    Clear all
-                </button>
-            {/if}
-            <a href="/transactions/new"
-               class="hidden items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 sm:inline-flex font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
-                <Plus class="h-4 w-4" />
-                New transaction
-            </a>
-        </div>
-    </header>
+    <!-- New lives in the rail and the top bar, so the page keeps only Clear all. -->
+    <PageHeader title="Transactions"
+                description={data.total ? `${data.total} recorded. Each one shows where the money came from and where it went.` : "Where your money came from and where it went."}>
+        {#if data.total}
+            <button type="button"
+                    onclick={() => clearDialog.showModal()}
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">
+                <Trash2 class="h-4 w-4" />
+                Clear all
+            </button>
+        {/if}
+    </PageHeader>
 
     {#if form?.cleared !== undefined}
         <div role="status" class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-300">
@@ -140,7 +125,7 @@
             <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button type="button"
                         onclick={() => clearDialog.close()}
-                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">
                     Keep transactions
                 </button>
                 <button type="submit"
@@ -165,7 +150,7 @@
                 Record a payment, a purchase or a transfer between accounts, or import a bank statement.
             </p>
             <a href="/transactions/new"
-               class="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition-colors hover:bg-blue-500">
+               class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brass-600 px-5 py-3 font-medium text-slate-950 transition-colors hover:bg-brass-500">
                 <Plus class="h-4 w-4" />
                 New transaction
             </a>
@@ -184,7 +169,7 @@
                         {@const s = style[d.direction]}
                         <li>
                             <a href={`/transactions/${t.id}`}
-                               class="-mx-3 grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 rounded-xl px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500">
+                               class="-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-xl md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-brass-500">
                                 <span class={`flex h-10 w-10 items-center justify-center rounded-full ${s.tone}`}>
                                     <s.icon class="h-4 w-4" />
                                 </span>
@@ -193,16 +178,11 @@
                                     <span class="block truncate font-medium text-white">
                                         {t.description || "Untitled transaction"}
                                     </span>
-                                    {#if d.from.length || d.to.length}
-                                        <span class="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-slate-400">
-                                            <span class="truncate">{d.from.join(", ") || "—"}</span>
-                                            <MoveRight class="h-3.5 w-3.5 shrink-0 text-slate-600" aria-label="to" />
-                                            <span class="truncate text-slate-300">{d.to.join(", ") || "—"}</span>
-                                        </span>
-                                    {:else}
-                                        <span class="mt-1 block text-sm text-slate-500">No entries</span>
-                                    {/if}
+                                    <span class="mt-1 block md:hidden">{@render route(d)}</span>
                                 </span>
+
+                                <!-- Desktop: where it moved gets a column of its own -->
+                                <span class="hidden min-w-0 md:block">{@render route(d)}</span>
 
                                 <span class="text-right">
                                     <span class={`block font-semibold tabular-nums ${amountTone[d.direction]}`}>
@@ -224,3 +204,15 @@
         {/if}
     {/if}
 </div>
+
+{#snippet route(d: { from: string[]; to: string[] })}
+    {#if d.from.length || d.to.length}
+        <span class="flex min-w-0 items-center gap-1.5 text-sm text-slate-400">
+            <span class="truncate">{d.from.join(", ") || "—"}</span>
+            <MoveRight class="h-3.5 w-3.5 shrink-0 text-slate-600" aria-label="to" />
+            <span class="truncate text-slate-300">{d.to.join(", ") || "—"}</span>
+        </span>
+    {:else}
+        <span class="block text-sm text-slate-500">No entries</span>
+    {/if}
+{/snippet}

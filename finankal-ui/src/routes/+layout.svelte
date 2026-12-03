@@ -12,10 +12,10 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 <Navbar />
 
-<!-- Bottom padding keeps the last of the page clear of the mobile tab bar -->
-<main class="min-h-screen overflow-x-clip bg-slate-950 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+<!-- Phones keep the last of the page clear of the tab bar; desktops clear the rail on the left. -->
+<main class="min-h-screen overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-(--rail-w)">
 
-    <div class={`mx-auto w-full px-4 py-5 sm:py-8 sm:px-6 lg:px-8 ${wide ? "max-w-[132rem]" : "max-w-7xl"}`}>
+    <div class={`mx-auto w-full px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10 ${wide ? "max-w-[132rem]" : "max-w-7xl"}`}>
         {@render children()}
     </div>
 

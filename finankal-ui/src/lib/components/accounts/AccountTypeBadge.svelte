@@ -4,7 +4,7 @@
     const colors: Record<string, string> = {
         ASSET: 'bg-emerald-500/10 text-emerald-400',
         LIABILITY: 'bg-red-500/10 text-red-400',
-        CREDIT_CARD: 'bg-blue-500/10 text-blue-400',
+        CREDIT_CARD: 'bg-brass-500/10 text-brass-400',
         INCOME: 'bg-emerald-500/10 text-emerald-400',
         EXPENSE: 'bg-orange-500/10 text-orange-400',
         RECEIVABLE: 'bg-purple-500/10 text-purple-400',

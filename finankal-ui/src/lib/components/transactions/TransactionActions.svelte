@@ -12,7 +12,7 @@
     }: Props = $props();
 </script>
 
-<div class="flex items-center justify-end gap-3 border-t border-slate-800 pt-6">
+<div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end lg:flex-col-reverse">
 
     <button
             type="button"
@@ -25,12 +25,12 @@
     <button
             type="submit"
             disabled={!canSubmit || loading}
-            class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+            class="rounded-xl bg-brass-600 px-6 py-3 font-semibold text-slate-950 transition hover:bg-brass-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
     >
         {#if loading}
-            Creating Transaction...
+            Creating…
         {:else}
-            Create Transaction
+            Create transaction
         {/if}
     </button>
 

@@ -45,7 +45,7 @@
         m.paikot!.payFrom === m.paikot!.payBy ? `on ${formatDate(m.paikot!.payBy)}` : `${formatDate(m.paikot!.payFrom)} – ${formatDate(m.paikot!.payBy)}`;
 </script>
 
-<div class="p-6">
+<div class="p-4 sm:p-6">
     <p class="text-sm font-medium text-slate-300">Paikot</p>
     <p class="mt-1 text-xs text-slate-500">The cash you need once each linked card pays its debts.</p>
     {#each months as m}
@@ -54,7 +54,7 @@
                 {formatMonth(`${m.month}-01`)}
                 {#if m.less}<span class="text-xs text-slate-500">· {currency.format(Math.abs(m.less))} {m.less > 0 ? "less" : "more"}</span>{/if}
             </p>
-            <p class={`text-base font-semibold tabular-nums ${m.total > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+            <p class={`text-xl font-bold tracking-tight tabular-nums font-stretch-condensed ${m.total > 0 ? "text-amber-400" : "text-emerald-400"}`}>
                 {currency.format(m.total)}
             </p>
         </div>
@@ -104,7 +104,7 @@
             <label class="block text-xs text-slate-400">Fee (% of the amount)
                 <input name="feePercent" type="number" inputmode="decimal" min="0" max="100" step="0.001" value="0" class={field} />
             </label>
-            <button class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white">Save link</button>
+            <button class="rounded-lg bg-brass-600 px-3 py-2 text-xs font-semibold text-slate-950">Save link</button>
         </form>
     </details>
 </div>

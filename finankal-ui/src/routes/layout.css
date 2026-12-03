@@ -1,70 +1,132 @@
 @import "tailwindcss";
 
+/*
+ * A banker's lamp over a columnar pad: green felt, cream paper ink, brass fittings.
+ * The default names are re-pointed so every existing class picks the palette up:
+ *   slate   → felt, the neutrals (950 ground, 900 panels, 800 rules, 400 secondary text)
+ *   white   → paper, the ink for primary text
+ *   brass   → the accent: buttons, links, focus, selection
+ *   emerald → money you have / money in
+ *   red/rose → money you owe / money out, in ledger red
+ *   amber   → copper, for what's due (kept apart from brass)
+ * Chart and SVG code can't read these, so they repeat the hex values (ForecastCharts, NetWorthChart, flows, forecast.ts).
+ */
+@theme {
+    --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
-:root {
-    --background: #0b0f19;
-    --surface: #111827;
-    --surface-hover: #1f2937;
+    --color-white: oklch(0.958 0.017 95);
 
-    --border: #273244;
+    --color-slate-50: oklch(0.975 0.01 95);
+    --color-slate-100: oklch(0.95 0.014 95);
+    --color-slate-200: oklch(0.91 0.016 100);
+    --color-slate-300: oklch(0.84 0.016 120);
+    --color-slate-400: oklch(0.75 0.016 150);
+    --color-slate-500: oklch(0.655 0.016 160);
+    --color-slate-600: oklch(0.5 0.018 165);
+    --color-slate-700: oklch(0.37 0.02 165);
+    --color-slate-800: oklch(0.3 0.022 165);
+    --color-slate-900: oklch(0.25 0.024 165);
+    --color-slate-950: oklch(0.21 0.024 165);
 
-    --text-primary: #f9fafb;
-    --text-secondary: #9ca3af;
+    --color-brass-50: oklch(0.97 0.03 90);
+    --color-brass-100: oklch(0.94 0.05 90);
+    --color-brass-200: oklch(0.91 0.065 89);
+    --color-brass-300: oklch(0.88 0.075 88);
+    --color-brass-400: oklch(0.82 0.095 84);
+    --color-brass-500: oklch(0.76 0.105 80);
+    --color-brass-600: oklch(0.73 0.11 78);
+    --color-brass-700: oklch(0.6 0.1 76);
+    --color-brass-800: oklch(0.48 0.08 75);
+    --color-brass-900: oklch(0.38 0.06 75);
+    --color-brass-950: oklch(0.28 0.04 75);
 
-    --accent: #3b82f6;
-    --success: #22c55e;
-    --danger: #ef4444;
+    --color-emerald-300: oklch(0.88 0.11 148);
+    --color-emerald-400: oklch(0.81 0.13 148);
+    --color-emerald-500: oklch(0.72 0.14 148);
+    --color-emerald-600: oklch(0.62 0.13 148);
+    --color-emerald-700: oklch(0.5 0.11 148);
+    --color-emerald-950: oklch(0.26 0.05 148);
+
+    --color-red-200: oklch(0.9 0.05 28);
+    --color-red-300: oklch(0.83 0.08 28);
+    --color-red-400: oklch(0.73 0.13 28);
+    --color-red-500: oklch(0.64 0.16 28);
+    --color-red-600: oklch(0.53 0.16 28);
+    --color-red-700: oklch(0.45 0.14 28);
+    --color-red-950: oklch(0.25 0.06 28);
+    --color-rose-300: oklch(0.83 0.08 28);
+    --color-rose-400: oklch(0.73 0.13 28);
+    --color-rose-500: oklch(0.64 0.16 28);
+
+    --color-amber-300: oklch(0.86 0.08 58);
+    --color-amber-400: oklch(0.79 0.12 56);
+    --color-amber-500: oklch(0.72 0.14 54);
+
+    /* Crisper corners than the defaults: ledger books, not pebbles. */
+    --radius-xl: 0.625rem;
+    --radius-2xl: 0.875rem;
+    --radius-3xl: 1.125rem;
 }
 
+@layer base {
+    /* The desktop rail's width; pages that break out of the column subtract it. */
+    :root {
+        --rail-w: 0px;
+    }
 
-html {
-    background: var(--background);
-    color: var(--text-primary);
+    @media (min-width: 64rem) {
+        :root {
+            --rail-w: 5.5rem;
+        }
+    }
+
+    html {
+        background: var(--color-slate-950);
+        color: var(--color-white);
+        color-scheme: dark;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+        /* viewport-fit=cover draws under a landscape notch */
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--color-brass-500) 35%, transparent);
+    }
+
+    /* A visible ring for anything that doesn't set its own. */
+    :focus-visible {
+        outline: 2px solid var(--color-brass-400);
+        outline-offset: 2px;
+    }
 }
-
-
-body {
-    margin:0;
-    /* viewport-fit=cover draws under a landscape notch */
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-    min-height: 100vh;
-    background:
-            radial-gradient(
-                    circle at top,
-                    #172554 0%,
-                    var(--background) 35%
-            );
-
-    color: var(--text-primary);
-    font-family:
-            Inter,
-            system-ui,
-            sans-serif;
-}
-
 
 /* scrollbar */
 
 ::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
 }
-
 
 ::-webkit-scrollbar-track {
-    background: var(--background);
+    background: var(--color-slate-950);
 }
 
-
 ::-webkit-scrollbar-thumb {
-    background: #374151;
+    background: var(--color-slate-700);
     border-radius: 999px;
 }
 
-
 ::-webkit-scrollbar-thumb:hover {
-    background: #4b5563;
+    background: var(--color-slate-600);
 }
-
 
 /* iOS zooms the page when a focused field's text is under 16px. Unlayered, so it beats text-sm. */
 @media (pointer: coarse) {

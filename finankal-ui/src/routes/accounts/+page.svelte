@@ -5,6 +5,7 @@
     import NetPositionCarousel from '$lib/components/accounts/NetPositionCarousel.svelte';
     import { formatMonth } from '$lib/utils/date';
     import { groupAccounts } from '$lib/utils/accounts';
+    import PageHeader from '$lib/components/layout/PageHeader.svelte';
     import { positionTiles, slicesByAccount } from '$lib/utils/payables';
 
     let { data } = $props();
@@ -57,10 +58,7 @@
 </svelte:head>
 
 <div class="space-y-8 sm:space-y-10">
-    <header>
-        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Accounts</h1>
-        <p class="mt-1 text-slate-400">Every account you track, and where you stand once debts are paid off.</p>
-    </header>
+    <PageHeader title="Accounts" description="Every account you track, and where you stand once debts are paid off." />
 
     {#if accounts.length === 0}
         <div class="rounded-2xl border border-dashed border-slate-700 px-6 py-16 text-center">
@@ -91,7 +89,7 @@
                 <span aria-hidden="true" class="hidden pb-2 text-3xl font-light text-slate-600 sm:block">=</span>
                 <div class="col-span-3 border-t border-slate-800 pt-5 sm:col-span-1 sm:border-0 sm:pt-0">
                     <dt class="text-sm text-slate-400">Net position</dt>
-                    <dd class={`mt-1 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl ${net < 0 ? 'text-rose-300' : 'text-white'}`}>
+                    <dd class={`mt-1 text-4xl font-extrabold tracking-tight tabular-nums font-stretch-condensed sm:text-5xl ${net < 0 ? 'text-rose-300' : 'text-white'}`}>
                         {currency.format(net)}
                     </dd>
                 </div>
@@ -120,8 +118,10 @@
         </section>
         {/if}
 
+        <!-- Desktop: what you have beside what you owe; the categories run full width below. -->
+        <div class="grid items-start gap-8 sm:gap-10 xl:grid-cols-2 xl:gap-x-12">
         {#each groups as group, i (group.title)}
-            <section aria-labelledby={`group-${i}`}>
+            <section aria-labelledby={`group-${i}`} class={group.total === null ? "xl:col-span-2" : ""}>
                 <div class="flex items-baseline justify-between border-b border-slate-800 pb-3">
                     <h2 id={`group-${i}`} class="text-lg font-semibold text-white">
                         {group.title}
@@ -136,7 +136,7 @@
                     {#each group.items as account (account.id)}
                         <li>
                             <a href={`/accounts/${account.id}`}
-                               class="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500">
+                               class="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-brass-500">
                                 <AccountBadge name={account.name} type={account.type} />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-medium text-white">{account.name}</span>
@@ -154,5 +154,6 @@
                 </ul>
             </section>
         {/each}
+        </div>
     {/if}
 </div>

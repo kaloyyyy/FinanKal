@@ -13,7 +13,7 @@
     // Wide screens keep the panel beside the ledger, waiting for a pick; narrower ones slide it over.
     let { onchange }: { onchange?: (selected: string | null) => void } = $props();
 
-    const docked = new MediaQuery("(min-width: 1100px)");
+    const docked = new MediaQuery("(min-width: 1280px)");
     let dialog = $state<HTMLDialogElement>();
     let id = $state<string | null>(null);
     let detail = $state<any>(null); // the transaction page's load data
@@ -101,7 +101,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
             <h2 class="font-semibold text-white">{editing ? "Edit transaction" : "Transaction"}</h2>
             <button type="button" onclick={close} aria-label="Close"
-                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
+                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-brass-500">
                 <X class="h-5 w-5" />
             </button>
         </div>
@@ -119,7 +119,7 @@
                                      oncancel={() => { editing = false; error = ""; }}
                                      onresult={saved} />
             {:else}
-                <p class="text-4xl font-bold tracking-tight text-white tabular-nums">{currency.format(amount)}</p>
+                <p class="text-5xl font-extrabold tracking-tight text-white tabular-nums font-stretch-condensed">{currency.format(amount)}</p>
                 <p class="mt-2 text-lg break-words text-slate-200">{detail.transaction.description || "No description"}</p>
                 <p class="mt-1 text-sm text-slate-400">{formatDate(detail.transaction.createdAt)}, {time(detail.transaction.createdAt)}</p>
 
@@ -130,7 +130,7 @@
                             <AccountBadge name={entry.accountName ?? ""} type={accountType(entry.accountId)} />
                             <span class="min-w-0 flex-1">
                                 <a href={`/accounts/${entry.accountId}`}
-                                   class="block truncate font-medium text-white hover:text-blue-400 focus-visible:outline-2 focus-visible:outline-blue-500">
+                                   class="block truncate font-medium text-white hover:text-brass-400 focus-visible:outline-2 focus-visible:outline-brass-500">
                                     {entry.accountName ?? entry.accountId}
                                 </a>
                                 <span class="text-xs text-slate-400">{entry.type === "DEBIT" ? "Debit" : "Credit"}</span>
@@ -166,7 +166,7 @@
                     </button>
                 </form>
                 <button type="button" onclick={() => { editing = true; error = ""; }}
-                        class="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                        class="rounded-xl bg-brass-600 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">
                     Edit
                 </button>
             </div>

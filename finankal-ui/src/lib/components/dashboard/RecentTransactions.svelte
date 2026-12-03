@@ -36,7 +36,8 @@
     }
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900">
+<!-- Sized by its own column: the account and date get columns once there's room. -->
+<div class="@container h-full rounded-2xl border border-slate-800 bg-slate-900">
 
     <div
             class="flex items-center justify-between border-b border-slate-800 px-4 py-4 sm:px-5"
@@ -44,7 +45,7 @@
 
         <div>
             <h2 class="text-lg font-semibold text-white">
-                Recent Transactions
+                Recent transactions
             </h2>
 
             <p class="mt-1 text-sm text-slate-400">
@@ -54,9 +55,9 @@
 
         <a
                 href="/transactions"
-                class="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+                class="text-sm font-medium text-brass-400 transition hover:text-brass-300"
         >
-            View All →
+            View all
         </a>
 
     </div>
@@ -79,17 +80,17 @@
 
             <a
                     href="/transactions/new"
-                    class="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500"
+                    class="mt-5 inline-flex items-center gap-2 rounded-xl bg-brass-600 px-4 py-2.5 text-sm font-medium text-slate-950 transition hover:bg-brass-500"
             >
                 <Plus class="h-4 w-4" />
-                New Transaction
+                New transaction
             </a>
 
         </div>
 
     {:else}
 
-        <div class="hidden grid-cols-[2.5rem_1fr_160px_100px_140px] gap-4 border-b border-slate-800 px-5 py-2 text-xs font-medium uppercase tracking-wide text-slate-500 md:grid">
+        <div class="hidden grid-cols-[2.5rem_minmax(0,1fr)_10rem_6rem_9rem] gap-4 border-b border-slate-800 px-5 py-2 text-xs font-medium text-slate-500 @2xl:grid">
             <span></span>
             <span>Description</span>
             <span>Account</span>
@@ -103,7 +104,7 @@
 
                 <a
                         href={`/transactions/${transaction.id}`}
-                        class="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 transition hover:bg-slate-800/50 md:grid-cols-[2.5rem_1fr_160px_100px_140px] md:gap-4"
+                        class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition hover:bg-slate-800/50 sm:px-5 sm:py-4 @2xl:grid-cols-[2.5rem_minmax(0,1fr)_10rem_6rem_9rem] @2xl:gap-4"
                 >
 
                     <div
@@ -130,16 +131,16 @@
                         </p>
 
                         <!-- account/date inline on mobile; own columns on md+ -->
-                        <p class="mt-1 truncate text-xs text-slate-500 md:hidden">
+                        <p class="mt-1 truncate text-xs text-slate-500 @2xl:hidden">
                             {transaction.accountName} • {formatDate(transaction.createdAt)}
                         </p>
                     </div>
 
-                    <span class="hidden truncate text-sm text-slate-400 md:block">
+                    <span class="hidden truncate text-sm text-slate-400 @2xl:block">
                         {transaction.accountName}
                     </span>
 
-                    <span class="hidden text-sm text-slate-500 md:block">
+                    <span class="hidden text-sm text-slate-500 tabular-nums @2xl:block">
                         {formatDate(transaction.createdAt)}
                     </span>
 

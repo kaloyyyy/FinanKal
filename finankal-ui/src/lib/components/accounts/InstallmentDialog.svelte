@@ -267,7 +267,7 @@
     }
 
     const field =
-        "w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-white tabular-nums [color-scheme:dark] placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30";
+        "w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-white tabular-nums [color-scheme:dark] placeholder:text-slate-600 focus:border-brass-500 focus:outline-none focus:ring-2 focus:ring-brass-500/30";
 </script>
 
 <dialog
@@ -301,7 +301,7 @@
             <button
                     type="button"
                     onclick={() => dialog.close()}
-                    class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
+                    class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-brass-500"
                     aria-label="Close"
             >
                 <X class="h-5 w-5" />
@@ -325,7 +325,7 @@
                     {#if disbursementAlreadyRecorded}
                         <p class="rounded-lg bg-emerald-950/40 px-3 py-2 text-xs text-emerald-300">A previous disbursement is recorded. Leave this unchecked to add a schedule only, or check it to record a new loan disbursement.</p>
                     {/if}
-                    <label class="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" bind:checked={recordDisbursement} onchange={disbursementToggled} class="accent-blue-500" />Record a new loan disbursement transaction</label>
+                    <label class="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" bind:checked={recordDisbursement} onchange={disbursementToggled} class="accent-brass-500" />Record a new loan disbursement transaction</label>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label class="block"><span class="mb-1 block text-xs text-slate-400">Loan amount / starting principal (₱)</span><input type="number" min="0.01" step="0.01" bind:value={loanAmount} oninput={loanAmountChanged} class={field} /></label>
                         <label class="block"><span class="mb-1 block text-xs text-slate-400">Amount disbursed to you (₱)</span><input type="number" min="0.01" step="0.01" bind:value={disbursedAmount} disabled={!recordDisbursement} class={field} /></label>
@@ -344,11 +344,11 @@
             {#if installmentKind !== "FIXED"}
                 <div class="grid grid-cols-2 gap-2" role="group" aria-label="Installment entry method">
                     <button type="button" aria-pressed={mode === "fixed"} onclick={() => setMode("fixed")}
-                            class={`rounded-xl border px-3 py-2 text-sm font-medium ${mode === "fixed" ? "border-blue-500 bg-blue-500/10 text-blue-300" : "border-slate-700 text-slate-400"}`}>
+                            class={`rounded-xl border px-3 py-2 text-sm font-medium ${mode === "fixed" ? "border-brass-500 bg-brass-500/10 text-brass-300" : "border-slate-700 text-slate-400"}`}>
                         Fixed monthly
                     </button>
                     <button type="button" aria-pressed={mode === "lender"} onclick={() => setMode("lender")}
-                            class={`rounded-xl border px-3 py-2 text-sm font-medium ${mode === "lender" ? "border-blue-500 bg-blue-500/10 text-blue-300" : "border-slate-700 text-slate-400"}`}>
+                            class={`rounded-xl border px-3 py-2 text-sm font-medium ${mode === "lender" ? "border-brass-500 bg-brass-500/10 text-brass-300" : "border-slate-700 text-slate-400"}`}>
                         Lender schedule
                     </button>
                 </div>
@@ -381,7 +381,7 @@
                             <label class="block"><span class="mb-1 block text-xs text-slate-400">Number of payments</span><input type="number" min="1" max="360" step="1" bind:value={count} oninput={invalidateCalculation} class={field} /></label>
                             <label class="block"><span class="mb-1 block text-xs text-slate-400">First due date</span><input type="date" bind:value={firstDue} oninput={invalidateCalculation} class={field} /></label>
                         </div>
-                        <button type="button" onclick={calculateMaya} class="mt-3 rounded-lg bg-slate-800 px-3 py-2 text-sm text-blue-300 hover:bg-slate-700">Calculate Maya schedule</button>
+                        <button type="button" onclick={calculateMaya} class="mt-3 rounded-lg bg-slate-800 px-3 py-2 text-sm text-brass-300 hover:bg-slate-700">Calculate Maya schedule</button>
                         {#if estimatedInterest !== null}<p class="mt-2 text-xs text-slate-300">Estimated monthly payment: {currency.format(rows[0]?.amount ?? 0)} · Total interest: {currency.format(estimatedInterest)}</p>{/if}
                     {:else}
                         <p class="mt-2 text-xs text-slate-400">The monthly installment uses principal × [1 ÷ term + CMFR]. Month 0 interest uses principal × monthly EIR × days to the first statement ÷ 30. Regular installments start on the following statement.</p>
@@ -394,7 +394,7 @@
                             <label class="block"><span class="mb-1 block text-xs text-slate-400">Processing fee (₱, enter 0 if waived)</span><input type="number" min="0" step="0.01" bind:value={processingFee} oninput={invalidateCalculation} class={field} /></label>
                             <label class="block"><span class="mb-1 block text-xs text-slate-400">Approval date</span><input type="date" bind:value={unionBankApprovalDate} oninput={invalidateCalculation} class={field} /></label>
                         </div>
-                        <button type="button" onclick={calculateUnionBank} class="mt-3 rounded-lg bg-slate-800 px-3 py-2 text-sm text-blue-300 hover:bg-slate-700">Calculate UnionBank schedule</button>
+                        <button type="button" onclick={calculateUnionBank} class="mt-3 rounded-lg bg-slate-800 px-3 py-2 text-sm text-brass-300 hover:bg-slate-700">Calculate UnionBank schedule</button>
                         {#if unionBankMonthlyPayment !== null}<p class="mt-2 text-xs text-slate-300">First statement: {formatDate(unionBankFirstStatement)} ({unionBankMonthZeroDays} days after approval) · Month 0 interest: {currency.format(unionBankMonthZeroInterest ?? 0)} · First statement charge: {currency.format((Number(processingFee) || 0) + (unionBankMonthZeroInterest ?? 0))} · Monthly installment: {currency.format(unionBankMonthlyPayment)} · Total interest: {currency.format(estimatedInterest ?? 0)}</p>{/if}
                         {#if !(Number(statementDay) >= 1 && Number(statementDay) <= 31)}<p class="mt-2 text-xs text-amber-300">Set this card's statement day to calculate the first statement date.</p>{/if}
                     {/if}
@@ -416,7 +416,7 @@
                                 <input type="number" inputmode="decimal" min="0" step="0.01" bind:value={row.amount}
                                        class={`${field} text-right`} aria-label={`Installment ${i + 1} amount`} />
                                 <button type="button" onclick={() => rows.splice(i, 1)}
-                                        class="justify-self-center rounded-lg p-1 text-slate-500 transition hover:bg-slate-800 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-blue-500"
+                                        class="justify-self-center rounded-lg p-1 text-slate-500 transition hover:bg-slate-800 hover:text-red-400 focus-visible:outline-2 focus-visible:outline-brass-500"
                                         aria-label={`Remove installment ${i + 1}`}>
                                     <X class="h-4 w-4" />
                                 </button>
@@ -451,11 +451,11 @@
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick={() => dialog.close()}
-                            class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500">
+                            class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-brass-500">
                         Cancel
                     </button>
                     <button type="submit" disabled={!!problem || saving}
-                            class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
+                            class="rounded-xl bg-brass-600 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500 disabled:cursor-not-allowed disabled:opacity-40">
                         {saving ? "Adding…" : `Add ${rows.length || ""} ${rows.length === 1 ? "installment" : "installments"}`}
                     </button>
                 </div>

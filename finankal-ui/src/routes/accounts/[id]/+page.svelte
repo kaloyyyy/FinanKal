@@ -70,10 +70,10 @@
 
 <!-- The account, with the picked transaction waiting on the right on wide screens.
      The side column matches the account list's width so the middle stays centred. -->
-<div class="grid items-start gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_17.5rem] 2xl:grid-cols-[minmax(0,1fr)_clamp(18rem,calc(50vw-42.5rem),24rem)]">
+<div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_17.5rem] 2xl:grid-cols-[minmax(0,1fr)_clamp(18rem,calc(50vw-45.25rem),24rem)]">
 <div class="@container min-w-0 space-y-8">
     <a href="/accounts"
-       class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
+       class="inline-flex lg:hidden items-center gap-1 rounded-lg text-sm text-slate-400 transition hover:text-white focus-visible:outline-2 focus-visible:outline-brass-500">
         <ChevronLeft class="h-4 w-4" /> Accounts
     </a>
 
@@ -89,7 +89,7 @@
                 <div class="flex min-w-0 items-center gap-4">
                     <AccountBadge name={data.account.name} type={data.account.type} />
                     <div class="min-w-0">
-                        <h1 class="text-xl font-semibold tracking-tight break-words text-white">{data.account.name}</h1>
+                        <h1 class="text-2xl font-semibold tracking-tight break-words text-white font-stretch-semi-expanded">{data.account.name}</h1>
                         <p class="text-sm text-slate-300">
                             {KIND[data.account.type] ?? data.account.type.toLowerCase()}, opened {formatDate(data.account.createdAt)}
                         </p>
@@ -106,7 +106,7 @@
 
             <div>
                 <p class="text-sm text-slate-300">{nextBill ? `You owe by ${formatDate(nextBill.dueDate)}` : owed && balance <= 0 ? "You owe" : "Balance"}</p>
-                <p class={`text-3xl font-bold tracking-tight break-words tabular-nums @2xl:text-4xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
+                <p class={`text-4xl font-extrabold tracking-tight break-words tabular-nums font-stretch-condensed @2xl:text-5xl ${!owed && balance < 0 ? "text-red-400" : "text-white"}`}>
                     {currency.format(nextBill ? nextBill.amount : owed && balance <= 0 ? -balance : balance)}
                 </p>
             </div>
@@ -186,7 +186,7 @@
                     <input name="paymentDueDays" type="number" min="1" max="28" required value={data.account.paymentDueDays ?? ""} class={field} />
                 </label>
                 <div class="flex items-end">
-                    <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">Save</button>
+                    <button type="submit" class="rounded-xl bg-brass-600 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500">Save</button>
                 </div>
                 {#if form?.cardError}<p role="alert" class="text-sm text-rose-400 sm:col-span-2 lg:col-span-3">{form.cardError}</p>{/if}
             </form>
@@ -215,7 +215,7 @@
                             Add the loan's payment schedule to see what's due and when it's paid off.
                         </p>
                         <button type="button" onclick={() => dialog.open()}
-                                class="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500">
+                                class="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-brass-500">
                             <Plus class="h-4 w-4" /> Add installments
                         </button>
                     </div>

@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { TrendingUp } from "lucide-svelte";
-
     type Point = { label: string; value: number };
 
     let { points = [] }: { points: Point[] } = $props();
@@ -25,15 +23,10 @@
     const area = $derived(coords.length ? `M0,${H} L${line.replaceAll(" ", " L")} L${W},${H} Z` : "");
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-lg font-semibold text-white">Net worth over time</h2>
-            <p class="mt-1 text-sm text-slate-400">Last {points.length || 6} months</p>
-        </div>
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-blue-400">
-            <TrendingUp class="h-5 w-5" />
-        </div>
+<div class="h-full rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+    <div class="flex items-baseline justify-between gap-3">
+        <h2 class="text-lg font-semibold text-white">Net worth over time</h2>
+        <p class="text-sm text-slate-400">Last {points.length || 6} months</p>
     </div>
 
     {#if coords.length === 0}
@@ -45,17 +38,17 @@
             <svg viewBox="0 0 {W} {H}" class="h-40 w-full sm:h-56" preserveAspectRatio="none" role="img" aria-label="Net worth trend">
                 <defs>
                     <linearGradient id="netWorthFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
-                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+                        <stop offset="0%" stop-color="#d4aa60" stop-opacity="0.22" />
+                        <stop offset="100%" stop-color="#d4aa60" stop-opacity="0" />
                     </linearGradient>
                 </defs>
                 {#each [20, 70, 120, 170] as y}
-                    <line x1="0" y1={y} x2={W} y2={y} stroke="#1e293b" stroke-width="1" />
+                    <line x1="0" y1={y} x2={W} y2={y} stroke="#24312b" stroke-width="1" />
                 {/each}
                 <path d={area} fill="url(#netWorthFill)" />
-                <polyline points={line} fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                <polyline points={line} fill="none" stroke="#d4aa60" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
             </svg>
-            <div class="mt-2 flex justify-between text-xs text-slate-500">
+            <div class="mt-2 flex justify-between text-xs text-slate-500 tabular-nums">
                 {#each points as p}<span>{p.label}</span>{/each}
             </div>
         </div>

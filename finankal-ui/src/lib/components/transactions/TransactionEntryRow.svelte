@@ -37,9 +37,9 @@
     );
 </script>
 
-<tr class="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-800 p-4 last:border-none sm:table-row sm:p-0">
+<tr class="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-800 p-4 last:border-none @2xl:table-row @2xl:p-0">
 
-    <td class="col-span-3 sm:table-cell sm:px-5 sm:py-4">
+    <td class="col-span-3 @2xl:table-cell @2xl:px-5 @2xl:py-4">
 
         <select
                 aria-label="Account"
@@ -49,7 +49,7 @@
                 accountId: (e.currentTarget as HTMLSelectElement).value
             })
         }
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-brass-500"
         >
 
             <option value="">
@@ -116,7 +116,7 @@
 
     </td>
 
-    <td class="sm:table-cell sm:px-5 sm:py-4">
+    <td class="@2xl:table-cell @2xl:px-5 @2xl:py-4">
 
         <select
                 aria-label="Type"
@@ -127,7 +127,7 @@
                     .value as "DEBIT" | "CREDIT"
             })
         }
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-brass-500"
         >
 
             <option value="DEBIT">
@@ -142,7 +142,7 @@
 
     </td>
 
-    <td class="sm:table-cell sm:px-5 sm:py-4">
+    <td class="@2xl:table-cell @2xl:px-5 @2xl:py-4">
 
         <input
                 type="number"
@@ -158,12 +158,12 @@
                 )
             })
         }
-                class={`w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right font-medium outline-none transition focus:border-blue-500 ${amountColor}`}
+                class={`w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right font-medium outline-none transition focus:border-brass-500 ${amountColor}`}
         />
 
     </td>
 
-    <td class="sm:table-cell sm:px-5 sm:py-4 text-center">
+    <td class="@2xl:table-cell @2xl:px-5 @2xl:py-4 text-center">
 
         <button
                 type="button"

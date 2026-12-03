@@ -2,9 +2,9 @@ export const FORECAST_START = "2026-12";
 export const FORECAST_MONTHS = 49; // Dec 2026 → Dec 2030
 
 export const SCENARIOS = [
-    { key: "A", label: "A: current habits", spend: 66000, color: "#ef4444", dash: [6, 4] },
-    { key: "B", label: "B: realistic cuts", spend: 22000, color: "#f59e0b", dash: [2, 3] },
-    { key: "C", label: "C: strict", spend: 16500, color: "#10b981", dash: [8, 3, 2, 3] }
+    { key: "A", label: "A: current habits", spend: 66000, color: "#ee8679", dash: [6, 4] },
+    { key: "B", label: "B: realistic cuts", spend: 22000, color: "#f5a66c", dash: [2, 3] },
+    { key: "C", label: "C: strict", spend: 16500, color: "#83d890", dash: [8, 3, 2, 3] }
 ] as const;
 
 const SALARY = 36500;

@@ -3,6 +3,7 @@
     import { currency } from "$lib/utils/currency";
     import { formatMonth } from "$lib/utils/date";
     import { COLUMNS, moneyFlowGraph, type GraphNode } from "$lib/utils/moneyFlowGraph";
+    import PageHeader from "$lib/components/layout/PageHeader.svelte";
 
     let { data } = $props();
 
@@ -11,13 +12,14 @@
 
     // Account type → colour; arrows take the colour of where the money came from.
     const COLORS: Record<string, string> = {
-        INCOME: "#34d399",
-        EQUITY: "#a3a3a3",
-        ASSET: "#60a5fa",
-        CREDIT_CARD: "#f472b6",
-        EXPENSE: "#fb7185"
+        // The page palette (layout.css) as hex; cards take a violet of their own so they stand apart from banks.
+        INCOME: "#83d890",
+        EQUITY: "#a7b1a9",
+        ASSET: "#e1bf7b",
+        CREDIT_CARD: "#b0a8e7",
+        EXPENSE: "#ee8679"
     };
-    const color = (type: string) => COLORS[type] ?? "#94a3b8";
+    const color = (type: string) => COLORS[type] ?? "#89948d";
 
     const touches = (from: string, to: string) => !focus || focus === from || focus === to;
     const through = (n: GraphNode) => Math.max(n.inflow, n.outflow);
@@ -35,23 +37,17 @@
 </script>
 
 <svelte:head>
-    <title>Money flow</title>
+    <title>Money flow | FinanKal</title>
 </svelte:head>
 
 <div class="space-y-8">
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <h1 class="text-3xl font-bold tracking-tight text-white">Money flow</h1>
-            <p class="mt-1 text-slate-400">
-                Where your money comes from and where it goes. Bigger circles move more money; thicker arrows carry more.
-            </p>
-        </div>
+    <PageHeader title="Money flow" description="Where your money comes from and where it goes. Bigger circles move more money; thicker arrows carry more.">
         <label class="flex items-center gap-3 text-sm text-slate-400">
             Period
             <select
                     value={data.month}
                     onchange={pickMonth}
-                    class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-blue-500"
+                    class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-brass-500"
             >
                 <option value="">All time</option>
                 {#each data.months as month}
@@ -59,11 +55,11 @@
                 {/each}
             </select>
         </label>
-    </header>
+    </PageHeader>
 
     {#if graph.edges.length}
         <!-- Breaks out of the page's padded column: the graph needs the full window width, the lists below don't. -->
-        <section class="relative left-1/2 w-screen -translate-x-1/2 border-y border-slate-800 bg-slate-900/50 py-6 sm:py-10">
+        <section class="relative left-1/2 w-[calc(100vw-var(--rail-w))] -translate-x-1/2 border-y border-slate-800 bg-slate-900/50 py-6 sm:py-10">
             <div class="mx-auto max-w-[1800px] px-4 sm:px-8">
             <div class="relative mb-4 hidden h-5 text-sm text-slate-500 sm:block" aria-hidden="true">
                 {#each COLUMNS as c}
@@ -112,12 +108,12 @@
                                 opacity={!focus || focus === n.id || graph.edges.some((e) => (e.from.id === focus && e.to.id === n.id) || (e.to.id === focus && e.from.id === n.id)) ? 1 : 0.3}
                         >
                             <title>{n.name}: {currency.format(n.inflow)} in, {currency.format(n.outflow)} out</title>
-                            <circle cx={n.x} cy={n.y} r={n.r} fill="#0f172a" stroke={color(n.type)} stroke-width="3" />
+                            <circle cx={n.x} cy={n.y} r={n.r} fill="#16251f" stroke={color(n.type)} stroke-width="3" />
                             <circle cx={n.x} cy={n.y} r={n.r - 3} fill={color(n.type)} opacity="0.18" />
-                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold" stroke="#0b1020" stroke-width="4" paint-order="stroke">
+                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold" stroke="#0d1c16" stroke-width="4" paint-order="stroke">
                                 {n.name}
                             </text>
-                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums" stroke="#0b1020" stroke-width="4" paint-order="stroke">
+                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums" stroke="#0d1c16" stroke-width="4" paint-order="stroke">
                                 {currency.format(through(n))}
                             </text>
                         </g>
@@ -129,10 +125,10 @@
 
         <!-- The same numbers as text, biggest first -->
         <section class="rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="flows-heading">
-            <h2 id="flows-heading" class="px-6 pt-6 text-lg font-semibold text-white">Biggest movements</h2>
+            <h2 id="flows-heading" class="px-4 pt-5 text-lg font-semibold text-white sm:px-6 sm:pt-6">Biggest movements</h2>
             <ul class="mt-3 divide-y divide-slate-800 border-t border-slate-800">
                 {#each [...graph.edges].sort((a, b) => b.amount - a.amount).slice(0, 12) as edge (edge.id)}
-                    <li class="flex items-center justify-between gap-4 px-6 py-3 text-sm">
+                    <li class="flex items-center justify-between gap-4 px-4 py-3 text-sm sm:px-6">
                         <span class="min-w-0 truncate text-slate-300">
                             <span style:color={color(edge.from.type)}>{edge.from.name}</span>
                             <span class="text-slate-600">→</span>

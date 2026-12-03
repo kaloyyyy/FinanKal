@@ -87,14 +87,14 @@
         {/each}
     </div>
 
-    <div class="grid grid-cols-1 border-t border-slate-800 sm:grid-cols-3 sm:divide-x sm:divide-slate-800">
+    <div class="grid grid-cols-1 border-t border-slate-800 md:grid-cols-3 md:divide-x md:divide-slate-800">
         {#each dues as due}
-            <div class="border-b border-slate-800 p-4 last:border-b-0 sm:border-b-0 sm:p-6">
+            <div class="border-b border-slate-800 p-4 sm:p-6 md:border-b-0">
                 <div class="flex items-baseline justify-between gap-3">
                     <p class="text-sm font-medium text-slate-300">
                         {due.label} <span class="text-slate-500">· {month(due.month)}</span>
                     </p>
-                    <p class={`text-base font-semibold tabular-nums ${due.total > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+                    <p class={`text-xl font-bold tracking-tight tabular-nums font-stretch-condensed ${due.total > 0 ? "text-amber-400" : "text-emerald-400"}`}>
                         {currency.format(due.total)}
                     </p>
                 </div>
@@ -134,7 +134,7 @@
     </div>
 
     {#if cardLimits.length}
-        <div class="border-t border-slate-800 p-6">
+        <div class="border-t border-slate-800 p-4 sm:p-6">
             <p class="text-sm font-medium text-slate-300">Card spending limits</p>
             <p class="mt-1 text-xs text-slate-500">
                 What each card has left to spend as its dues get paid. Unpaid installments hold the limit until they're paid.

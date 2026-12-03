@@ -176,7 +176,7 @@
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h3 class="font-semibold text-white">{month.label}</h3>
                     {#if byStatement}
-                        <span class={`text-sm font-semibold tabular-nums ${Math.abs(month.end) < 0.005 ? "text-emerald-300" : month.end < 0 ? "text-amber-300" : "text-blue-300"}`}>
+                        <span class={`text-sm font-semibold tabular-nums ${Math.abs(month.end) < 0.005 ? "text-emerald-300" : month.end < 0 ? "text-amber-300" : "text-brass-300"}`}>
                             {Math.abs(month.end) < 0.005 ? "Paid" : month.end < 0 ? `Still owed ${currency.format(-month.end)}` : `Credit balance ${currency.format(month.end)}`}
                         </span>
                     {:else}
@@ -200,7 +200,7 @@
                             <a href={`/transactions/${entry.transactionId}?from=${encodeURIComponent(`/accounts/${entry.accountId}`)}`}
                                onclick={(e) => open(e, entry.transactionId!)}
                                aria-haspopup="dialog"
-                               class={`-mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition focus-visible:outline-2 focus-visible:outline-blue-500 ${selected === entry.transactionId ? "bg-blue-500/15" : "hover:bg-slate-900"}`}>
+                               class={`-mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition focus-visible:outline-2 focus-visible:outline-brass-500 ${selected === entry.transactionId ? "bg-brass-500/15" : "hover:bg-slate-900"}`}>
                                 {@render row(entry)}
                             </a>
                         {:else}

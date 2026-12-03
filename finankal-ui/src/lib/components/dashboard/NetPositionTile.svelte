@@ -6,8 +6,8 @@
 </script>
 
 <div class="flex h-full flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4 sm:p-5">
-    <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">{tile.label}</p>
-    <p class={`mt-2 font-bold tabular-nums ${large ? "text-4xl tracking-tight" : "text-2xl"} ${tile.value < 0 ? "text-rose-400" : "text-emerald-400"}`}>
+    <p class="text-sm font-medium text-slate-300">{tile.label}</p>
+    <p class={`mt-2 font-extrabold tracking-tight tabular-nums font-stretch-condensed ${large ? "text-5xl" : "text-3xl"} ${tile.value < 0 ? "text-rose-400" : "text-emerald-400"}`}>
         {currency.format(tile.value)}
     </p>
     <p class="mt-1 text-xs text-slate-500">{tile.hint}</p>

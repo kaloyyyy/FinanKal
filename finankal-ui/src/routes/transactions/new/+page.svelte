@@ -3,6 +3,7 @@
     import TransactionEntriesTable from "$lib/components/transactions/TransactionEntriesTable.svelte";
     import TransactionSummary from "$lib/components/transactions/TransactionSummary.svelte";
     import TransactionActions from "$lib/components/transactions/TransactionActions.svelte";
+    import PageHeader from "$lib/components/layout/PageHeader.svelte";
 
     let {data, form} = $props();
     let description = $state("");
@@ -60,39 +61,29 @@
     }
 </script>
 
-<div class="mx-auto max-w-6xl space-y-6">
+<svelte:head>
+    <title>New transaction | FinanKal</title>
+</svelte:head>
 
-    <form method="POST" action="?/create">
+<div class="space-y-6 sm:space-y-8">
 
-        <TransactionForm
-                bind:description
-                bind:transactionDate
-        />
+    <PageHeader title="New transaction" description="Record money moving between accounts. Debits and credits have to add up to the same amount." />
 
-        <TransactionEntriesTable
-                bind:entries
-                accounts={data.accounts}
-        />
+    <!-- Desktop: the entries on the left, the running totals and Create beside them. -->
+    <form method="POST" action="?/create" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 
-        <TransactionSummary
-                {entries}
-        />
+        <div class="min-w-0 space-y-6">
+            <TransactionForm bind:description bind:transactionDate />
+            <TransactionEntriesTable bind:entries accounts={data.accounts} />
+        </div>
 
-        <input
-                type="hidden"
-                name="transaction"
-                value={JSON.stringify({
-            description,
-            date: transactionDate,
-            entries
-        })}
-        />
+        <div class="space-y-4 lg:sticky lg:top-10">
+            <TransactionSummary {entries} />
 
-        <TransactionActions
-                {canSubmit}
-                loading={false}
-                onCancel={() => history.back()}
-        />
+            <input type="hidden" name="transaction" value={JSON.stringify({ description, date: transactionDate, entries })} />
+
+            <TransactionActions {canSubmit} loading={false} onCancel={() => history.back()} />
+        </div>
 
     </form>
     {#if form?.success}
@@ -105,20 +96,20 @@
 
                     <div>
                         <h2 class="text-xl font-semibold text-white">
-                            Transaction Created
+                            Transaction recorded
                         </h2>
 
                         <p class="mt-1 text-sm text-slate-400">
-                            Your transaction has been successfully recorded.
+                            Your balances include it now.
                         </p>
                     </div>
 
                 </div>
 
-                <div class="mt-6 flex justify-end gap-3">
+                <div class="mt-6 flex items-center justify-between gap-3">
 
                     {#if form?.success}
-                        <p class="mt-4 text-xs text-slate-500">
+                        <p class="min-w-0 text-xs break-all text-slate-500">
                             Transaction ID:
                             <span class="font-mono text-slate-400">
                                 {form.transaction?.id}
@@ -126,8 +117,8 @@
                         </p>
                     {/if}
 
-                    <a href="/transactions/new" class="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white transition hover:bg-blue-500">
-                        New Transaction
+                    <a href="/transactions/new" class="rounded-xl bg-brass-600 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-brass-500">
+                        Record another
                     </a>
 
                 </div>

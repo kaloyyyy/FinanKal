@@ -1,6 +1,7 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import AccountBadge from "$lib/components/accounts/AccountBadge.svelte";
+    import PageHeader from "$lib/components/layout/PageHeader.svelte";
     import {
         FileText,
         Upload,
@@ -83,22 +84,18 @@
     <title>Import statements</title>
 </svelte:head>
 
-<div class="mx-auto max-w-3xl">
+<div class="space-y-8">
 
-    <header class="mb-8">
-        <h1 class="text-3xl font-bold tracking-tight text-white">
-            Import statements
-        </h1>
-        <p class="mt-2 max-w-xl text-sm leading-6 text-slate-400">
-            Upload the PDF statements from your banks and e-wallets, as many months as you like.
-            FinanKal reads the bank and account number from each one and skips anything it already has.
-        </p>
-    </header>
+    <PageHeader title="Import statements"
+                description="Upload the PDF statements from your banks and e-wallets, as many months as you like. FinanKal reads the bank and account number from each one and skips anything it already has." />
+
+    <!-- The form keeps a readable width; the checklist below is a wide table and takes the full page. -->
+    <div class="max-w-3xl">
 
     {#if form?.success}
         <section class="rounded-2xl border border-slate-800 bg-slate-900" aria-live="polite">
 
-            <div class="flex items-start gap-4 p-6">
+            <div class="flex items-start gap-4 p-4 sm:p-6">
                 <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
                     <CircleCheck class="h-5 w-5" />
                 </div>
@@ -115,7 +112,7 @@
 
             <ul class="border-t border-slate-800">
                 {#each form.results as result}
-                    <li class="border-b border-slate-800 p-6 last:border-b-0">
+                    <li class="border-b border-slate-800 p-4 sm:p-6 last:border-b-0">
 
                         <div class="flex items-start gap-4">
                             <div class={`flex h-12 w-10 shrink-0 items-center justify-center rounded-lg ${
@@ -148,12 +145,12 @@
                         </div>
 
                         {#if result.transfers.length}
-                            <details class="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/5">
+                            <details class="mt-4 rounded-xl border border-brass-500/20 bg-brass-500/5">
                                 <summary class="cursor-pointer px-4 py-2.5 text-sm font-medium text-slate-200">
                                     {plural(result.transfers.length, "transfer", "transfers")} between your accounts
                                     <span class="font-normal text-slate-500">· joined with the other bank's statement, not counted as spending or income</span>
                                 </summary>
-                                <ul class="divide-y divide-slate-800 border-t border-blue-500/20">
+                                <ul class="divide-y divide-slate-800 border-t border-brass-500/20">
                                     {#each result.transfers as row}
                                         <li class="px-4 py-2.5 text-sm break-words text-slate-300 tabular-nums">{row}</li>
                                     {/each}
@@ -212,11 +209,11 @@
                 {/each}
             </ul>
 
-            <div class="flex flex-col-reverse gap-3 border-t border-slate-800 p-6 sm:flex-row sm:justify-end">
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-800 p-4 sm:p-6 sm:flex-row sm:justify-end">
                 {#if form.results.some((r) => r.skipped.length)}
                     <a
                             href="/transactions/new"
-                            class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500"
                     >
                         Add a transaction
                     </a>
@@ -224,13 +221,13 @@
                 <a
                         href="/transactions/import"
                         data-sveltekit-reload
-                        class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                        class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500"
                 >
                     Import more statements
                 </a>
                 <a
                         href="/transactions"
-                        class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                        class="inline-flex items-center justify-center rounded-xl bg-brass-600 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500"
                 >
                     View transactions
                 </a>
@@ -253,7 +250,7 @@
         >
 
             <!-- Statement files -->
-            <div class="p-6">
+            <div class="p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-white" id="file-heading">Statement PDFs</h2>
 
                 <input
@@ -271,11 +268,11 @@
 
                 <label
                         for="files"
-                        class={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 text-center transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500 ${
+                        class={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 text-center transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass-500 ${
                             files.length ? "py-6" : "py-12"
                         } ${
                             dragging
-                                ? "border-blue-500 bg-blue-600/10"
+                                ? "border-brass-500 bg-brass-600/10"
                                 : "border-slate-700 bg-slate-950 hover:border-slate-600"
                         }`}
                         ondragenter={(e) => { e.preventDefault(); dragging = true; }}
@@ -287,7 +284,7 @@
                         <Upload class="h-5 w-5" />
                     </div>
                     <p class="mt-4 text-sm font-semibold text-white">
-                        {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span>
+                        {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-brass-400">browse files</span>
                     </p>
                     <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank or Maya Wallet screenshots) up to 10 MB each, any months, any banks</p>
                 </label>
@@ -306,7 +303,7 @@
                                 <button
                                         type="button"
                                         onclick={() => remove(i)}
-                                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
+                                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-brass-500"
                                         aria-label={`Remove ${f.name}`}
                                 >
                                     <X class="h-4 w-4" />
@@ -330,7 +327,7 @@
                             type="password"
                             autocomplete="off"
                             aria-describedby="password-hint"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500 sm:max-w-xs"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-brass-500 sm:max-w-xs"
                     />
                     <p id="password-hint" class="mt-2 text-xs text-slate-500">
                         Some banks, like GCash and BDO, lock their statement files. It's tried on every file and only used to open them.
@@ -338,7 +335,7 @@
                 </div>
 
                 <label class="mt-5 flex cursor-pointer items-start gap-3 text-sm text-slate-300">
-                    <input type="checkbox" name="replace" class="mt-0.5 h-4 w-4 accent-blue-500" />
+                    <input type="checkbox" name="replace" class="mt-0.5 h-4 w-4 accent-brass-500" />
                     <span>
                         Replace statements already imported
                         <span class="block text-xs text-slate-500">
@@ -349,16 +346,16 @@
             </div>
 
             <!-- Bank -->
-            <fieldset class="border-t border-slate-800 p-6">
+            <fieldset class="border-t border-slate-800 p-4 sm:p-6">
                 <legend class="text-lg font-semibold text-white">Bank</legend>
                 <p class="mt-1 text-sm text-slate-400">Read from each statement. Choose one only if it's read wrong.</p>
 
                 <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {#each [{ value: "", label: "Detect" }, ...data.banks] as option}
                         <label
-                                class={`flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-500 ${
+                                class={`flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brass-500 ${
                                 bank === option.value
-                                    ? "border-blue-500 bg-blue-600/15 text-white"
+                                    ? "border-brass-500 bg-brass-600/15 text-white"
                                     : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600 hover:text-white"
                             }`}
                         >
@@ -377,7 +374,7 @@
             </fieldset>
 
             <!-- Account -->
-            <div class="border-t border-slate-800 p-6">
+            <div class="border-t border-slate-800 p-4 sm:p-6">
                 <label for="sourceAccountId" class="block text-lg font-semibold text-white">
                     Account
                 </label>
@@ -390,7 +387,7 @@
                         name="sourceAccountId"
                         bind:value={sourceAccountId}
                         aria-describedby="account-hint account-routing"
-                        class="mt-4 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500 md:max-w-md"
+                        class="mt-4 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-brass-500 md:max-w-md"
                 >
                     <option value="">Match by account number</option>
                     {#each data.sourceAccounts as account}
@@ -406,14 +403,14 @@
             </div>
 
             {#if form?.error}
-                <div role="alert" class="mx-6 mb-2 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+                <div role="alert" class="mx-4 mb-2 sm:mx-6 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
                     <CircleAlert class="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
                     {form.error}
                 </div>
             {/if}
 
             <!-- Submit -->
-            <div class="flex flex-col gap-4 border-t border-slate-800 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-4 border-t border-slate-800 p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs leading-5 text-slate-500 sm:max-w-sm">
                     Months can be in any order. Statements already imported, and transactions already recorded, are skipped.
                     A Maya Personal Loan disclosure statement adds the loan and its deadlines.
@@ -421,7 +418,7 @@
                 <button
                         type="submit"
                         disabled={!canImport}
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-brass-600 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-brass-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
                 >
                     {#if submitting}
                         <LoaderCircle class="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -434,11 +431,12 @@
 
         </form>
     {/if}
+    </div>
 
     <!-- Which months each account has a statement for -->
     {#if data.checklist.rows.length}
-        <section class="mt-8 rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="checklist-heading">
-            <div class="p-6 pb-4">
+        <section class="rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="checklist-heading">
+            <div class="p-4 sm:p-6 pb-4">
                 <h2 id="checklist-heading" class="text-lg font-semibold text-white">Statements on file</h2>
                 <p class="mt-1 text-sm text-slate-400">
                     Months each account has a statement for. Fill the gaps so every transfer and balance can be checked.
@@ -459,7 +457,7 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-xs text-slate-500">
-                            <th scope="col" class="sticky left-0 bg-slate-900 px-6 py-3 text-left font-medium">Account</th>
+                            <th scope="col" class="sticky left-0 bg-slate-900 px-4 py-3 sm:px-6 text-left font-medium">Account</th>
                             {#each data.checklist.months as month, i}
                                 <th scope="col" class="px-2 py-3 text-center font-medium tabular-nums">
                                     {monthLabel(month)}
@@ -473,7 +471,7 @@
                     <tbody class="divide-y divide-slate-800">
                         {#each data.checklist.rows as row}
                             <tr>
-                                <th scope="row" class="sticky left-0 bg-slate-900 px-6 py-3 text-left font-medium whitespace-nowrap text-slate-200">
+                                <th scope="row" class="sticky left-0 bg-slate-900 px-4 py-3 sm:px-6 text-left font-medium whitespace-nowrap text-slate-200">
                                     <span class="flex items-center gap-3">
                                         <AccountBadge name={row.accountName} type={row.accountType} />
                                         <span>

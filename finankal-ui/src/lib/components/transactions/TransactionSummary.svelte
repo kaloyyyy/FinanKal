@@ -38,15 +38,15 @@
     });
 </script>
 
-<div class="grid gap-4 lg:grid-cols-3">
+<div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
 
     <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
 
         <p class="text-sm text-slate-400">
-            Total Debit
+            Total debit
         </p>
 
-        <p class="mt-2 text-3xl font-bold text-emerald-400">
+        <p class="mt-2 text-3xl font-extrabold tracking-tight text-emerald-400 tabular-nums font-stretch-condensed">
             {currency.format(totalDebit)}
         </p>
 
@@ -59,10 +59,10 @@
     <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
 
         <p class="text-sm text-slate-400">
-            Total Credit
+            Total credit
         </p>
 
-        <p class="mt-2 text-3xl font-bold text-blue-400">
+        <p class="mt-2 text-3xl font-extrabold tracking-tight text-brass-400 tabular-nums font-stretch-condensed">
             {currency.format(totalCredit)}
         </p>
 
@@ -81,13 +81,13 @@
     >
 
         <p class="text-sm text-slate-400">
-            Transaction Status
+            Status
         </p>
 
         {#if balanced}
 
             <p class="mt-2 text-2xl font-bold text-emerald-400">
-                ✓ Balanced
+                Balanced
             </p>
 
             <p class="mt-2 text-sm text-slate-400">
@@ -97,7 +97,7 @@
         {:else}
 
             <p class="mt-2 text-2xl font-bold text-red-400">
-                ✕ Not Balanced
+                Not balanced
             </p>
 
             <p class="mt-2 text-sm text-slate-400">

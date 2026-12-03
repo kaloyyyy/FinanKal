@@ -5,7 +5,7 @@
     } = $props();
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
 
     <div class="mb-6">
         <h2 class="text-lg font-semibold text-white">
@@ -33,7 +33,7 @@
                     type="text"
                     bind:value={description}
                     placeholder="e.g. Grocery shopping"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-brass-500"
                     required
             />
         </div>
@@ -51,7 +51,7 @@
                     name="transactionDate"
                     type="date"
                     bind:value={transactionDate}
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-brass-500"
             />
         </div>
 

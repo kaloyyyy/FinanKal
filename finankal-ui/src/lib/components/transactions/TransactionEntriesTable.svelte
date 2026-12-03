@@ -50,14 +50,15 @@
     );
 </script>
 
-<div class="rounded-2xl border border-slate-800 bg-slate-900">
+<!-- A table once its own column is wide enough, stacked rows before that (the sidebar narrows it on laptops). -->
+<div class="@container rounded-2xl border border-slate-800 bg-slate-900">
 
     <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-5 sm:px-6">
 
         <div>
 
             <h2 class="text-lg font-semibold text-white">
-                Ledger Entries
+                Ledger entries
             </h2>
 
             <p class="mt-1 text-sm text-slate-400">
@@ -69,20 +70,20 @@
         <button
                 type="button"
                 onclick={addEntry}
-                class="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500"
+                class="shrink-0 rounded-xl bg-brass-600 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-brass-500"
         >
-            + Add Entry
+            + Add entry
         </button>
 
     </div>
 
     <div class="overflow-x-auto">
 
-        <table class="block min-w-full sm:table">
+        <table class="block min-w-full @2xl:table">
 
-            <thead class="hidden sm:table-header-group border-b border-slate-800 bg-slate-950/40">
+            <thead class="hidden @2xl:table-header-group border-b border-slate-800 bg-slate-950/40">
 
-            <tr class="text-left text-sm uppercase tracking-wide text-slate-400">
+            <tr class="text-left text-sm text-slate-400">
 
                 <th class="px-5 py-3">
                     Account
@@ -102,7 +103,7 @@
 
             </thead>
 
-            <tbody class="block sm:table-row-group">
+            <tbody class="block @2xl:table-row-group">
 
             {#each entries as entry, index}
 
@@ -128,15 +129,15 @@
         <div class="flex gap-6 text-sm">
 
             <div class="text-slate-400">
-                Debit Entries
+                Debits
                 <span class="ml-2 font-semibold text-emerald-400">
 					{debitCount}
 				</span>
             </div>
 
             <div class="text-slate-400">
-                Credit Entries
-                <span class="ml-2 font-semibold text-blue-400">
+                Credits
+                <span class="ml-2 font-semibold text-brass-400">
 					{creditCount}
 				</span>
             </div>

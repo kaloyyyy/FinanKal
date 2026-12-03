@@ -1,6 +1,8 @@
 <script lang="ts">
     import TransactionEditForm from "$lib/components/transactions/TransactionEditForm.svelte";
     import { formatDate as formatDay } from "$lib/utils/date";
+    import { ChevronLeft } from "lucide-svelte";
+    import PageHeader from "$lib/components/layout/PageHeader.svelte";
     let { data, form } = $props();
 
     const currency = new Intl.NumberFormat("en-PH", {
@@ -22,7 +24,7 @@
     function typeClass(type: string) {
         return type === "DEBIT"
             ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-            : "bg-blue-500/10 text-blue-400 border-blue-500/20";
+            : "bg-brass-500/10 text-brass-400 border-brass-500/20";
     }
 
     let totalDebit = $derived(
@@ -58,28 +60,13 @@
 
     <!-- Header -->
 
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div class="space-y-3">
+        <a href={data.back}
+           class="inline-flex items-center gap-1 text-sm text-slate-400 transition hover:text-white">
+            <ChevronLeft class="h-4 w-4" /> {data.back === "/transactions" ? "Transactions" : "Account"}
+        </a>
 
-        <div>
-
-            <a
-                    href={data.back}
-                    class="text-sm text-slate-500 transition hover:text-slate-300"
-            >
-                ← {data.back === "/transactions" ? "Transactions" : "Account"}
-            </a>
-
-            <h1 class="mt-2 text-3xl font-bold tracking-tight break-words text-white">
-                {data.transaction.description}
-            </h1>
-
-            <p class="mt-1 text-sm text-slate-400">
-                Transaction #{data.transaction.id}
-            </p>
-
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
+        <PageHeader title={data.transaction.description} description={`Transaction #${data.transaction.id}`}>
             <span
                     class={`inline-flex rounded-full border px-3 py-1.5 text-sm font-medium ${
                     balanced
@@ -87,12 +74,12 @@
                         : "border-red-500/20 bg-red-500/10 text-red-400"
                 }`}
             >
-                {balanced ? "✓ Balanced" : "✕ Not Balanced"}
+                {balanced ? "Balanced" : "Not balanced"}
             </span>
 
             {#if !editing}
                 <button type="button" onclick={() => (editing = true)}
-                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500">
+                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-brass-500">
                     Edit
                 </button>
             {/if}
@@ -103,8 +90,7 @@
                     Delete
                 </button>
             </form>
-        </div>
-
+        </PageHeader>
     </div>
 
     {#if form?.error}
@@ -148,7 +134,7 @@
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
 
             <p class="text-sm text-slate-400">
-                Total Debit
+                Total debit
             </p>
 
             <p class="mt-2 text-2xl font-bold text-emerald-400">
@@ -160,10 +146,10 @@
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
 
             <p class="text-sm text-slate-400">
-                Total Credit
+                Total credit
             </p>
 
-            <p class="mt-2 text-2xl font-bold text-blue-400">
+            <p class="mt-2 text-2xl font-bold text-brass-400">
                 {currency.format(totalCredit)}
             </p>
 
@@ -172,14 +158,14 @@
     </div>
 
 
-    <!-- Ledger Entries -->
+    <!-- Ledger entries -->
 
     <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
 
         <div class="border-b border-slate-800 px-5 py-4">
 
             <h2 class="font-semibold text-white">
-                Ledger Entries
+                Ledger entries
             </h2>
 
             <p class="mt-1 text-sm text-slate-400">
@@ -197,15 +183,15 @@
 
                 <tr>
 
-                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold text-slate-500">
                         Account
                     </th>
 
-                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-xs font-semibold text-slate-500">
                         Type
                     </th>
 
-                    <th class="px-3 py-4 sm:px-5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-4 sm:px-5 text-right text-xs font-semibold text-slate-500">
                         Amount
                     </th>
 
@@ -223,7 +209,7 @@
 
                             <a
                                     href={`/accounts/${entry.accountId}`}
-                                    class="font-medium text-white transition hover:text-blue-400"
+                                    class="font-medium text-white transition hover:text-brass-400"
                             >
                                 {entry.accountName ?? entry.accountId}
                             </a>
@@ -265,9 +251,9 @@
 
         <a
                 href={data.back}
-                class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
         >
-            ← Back to {data.back === "/transactions" ? "Transactions" : "Account"}
+            <ChevronLeft class="h-4 w-4" /> Back to {data.back === "/transactions" ? "Transactions" : "Account"}
         </a>
 
     </div>
