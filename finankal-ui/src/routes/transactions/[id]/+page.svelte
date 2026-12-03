@@ -24,7 +24,7 @@
     function typeClass(type: string) {
         return type === "DEBIT"
             ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-            : "bg-accent-500/10 text-accent-400 border-accent-500/20";
+            : "bg-blue-500/10 text-blue-400 border-blue-500/20";
     }
 
     let totalDebit = $derived(
@@ -79,7 +79,7 @@
 
             {#if !editing}
                 <button type="button" onclick={() => (editing = true)}
-                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-accent-500">
+                        class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500">
                     Edit
                 </button>
             {/if}
@@ -149,7 +149,7 @@
                 Total credit
             </p>
 
-            <p class="mt-2 text-2xl font-bold text-accent-400">
+            <p class="mt-2 text-2xl font-bold text-blue-400">
                 {currency.format(totalCredit)}
             </p>
 
@@ -209,7 +209,7 @@
 
                             <a
                                     href={`/accounts/${entry.accountId}`}
-                                    class="font-medium text-white transition hover:text-accent-400"
+                                    class="font-medium text-white transition hover:text-blue-400"
                             >
                                 {entry.accountName ?? entry.accountId}
                             </a>

@@ -22,7 +22,7 @@
         {#if group.total === null}
             <!-- Income and expense categories are many; they stay folded unless one is open. -->
             <details open={group.items.some((a) => a.id === current)}>
-                <summary class="cursor-pointer rounded-lg px-2 py-1 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-accent-500">
+                <summary class="cursor-pointer rounded-lg px-2 py-1 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
                     {group.title} <span class="font-normal text-slate-500">{group.items.length}</span>
                 </summary>
                 {@render list(group.items)}
@@ -44,7 +44,7 @@
         {#each items as account (account.id)}
             <li>
                 <a href={`/accounts/${account.id}`} aria-current={account.id === current ? "page" : undefined}
-                   class={`flex items-center gap-3 rounded-xl px-2 py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 ${account.id === current ? "bg-slate-800" : "hover:bg-slate-900"}`}>
+                   class={`flex items-center gap-3 rounded-xl px-2 py-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 ${account.id === current ? "bg-slate-800" : "hover:bg-slate-900"}`}>
                     <AccountBadge name={account.name} type={account.type} />
                     <span class="min-w-0">
                         <span class="block truncate text-sm font-medium text-white">{account.name}</span>

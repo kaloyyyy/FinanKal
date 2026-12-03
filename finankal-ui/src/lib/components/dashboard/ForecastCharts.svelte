@@ -16,12 +16,12 @@
     let gainCanvas: HTMLCanvasElement;
     let weekCanvas: HTMLCanvasElement;
 
-    // The page palette (layout.css) as hex: canvas can't read CSS variables.
-    const TICK = "#a8a8a8";
-    const GRID = "#292929";
-    const ACTUAL = "#dedede";
-    const GAINED = "#479b57"; // emerald-600: money in
-    const LOST = "#b63b32"; // red-600: money out
+    // The page palette as hex: canvas can't read CSS variables.
+    const TICK = "#94a3b8";
+    const GRID = "#1e293b";
+    const ACTUAL = "#3b82f6";
+    const GAINED = "#059669"; // emerald-600: money in
+    const LOST = "#dc2626"; // red-600: money out
     const peso = (v: number) => (v < 0 ? "-" : "") + "₱" + Math.round(Math.abs(v) / 1000).toLocaleString("en-PH") + "k";
     const signed = (v: number) => (v > 0 ? "+" : "") + currency.format(v);
 

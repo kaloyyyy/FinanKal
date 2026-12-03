@@ -1,66 +1,12 @@
 @import "tailwindcss";
 
 /*
- * Neutral dark: greys with no tint, so the only colour on screen is what money is doing.
- * The default names are re-pointed so every existing class picks the palette up:
- *   slate   → the greys (950 ground, 900 panels, 800 rules, 400 secondary text)
- *   white   → off-white, the ink for primary text
- *   accent  → near-white: buttons, links, focus, selection
- *   emerald → money you have / money in
- *   red/rose → money you owe / money out
- *   amber   → copper, for what's due
- * Chart and SVG code can't read these, so they repeat the hex values (ForecastCharts, NetWorthChart, flows).
+ * The thousand-peso-bill palette: Tailwind's own slate and blue, with emerald for money you have,
+ * red/rose for money you owe and amber for what's due.
+ * Chart and SVG code repeat these as hex values (ForecastCharts, NetWorthChart, flows, forecast.ts).
  */
 @theme {
     --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
-
-    --color-white: oklch(0.96 0 0);
-
-    --color-slate-50: oklch(0.975 0 0);
-    --color-slate-100: oklch(0.95 0 0);
-    --color-slate-200: oklch(0.91 0 0);
-    --color-slate-300: oklch(0.84 0 0);
-    --color-slate-400: oklch(0.73 0 0);
-    --color-slate-500: oklch(0.63 0 0);
-    --color-slate-600: oklch(0.48 0 0);
-    --color-slate-700: oklch(0.36 0 0);
-    --color-slate-800: oklch(0.28 0 0);
-    --color-slate-900: oklch(0.21 0 0);
-    --color-slate-950: oklch(0.165 0 0);
-
-    --color-accent-50: oklch(0.985 0 0);
-    --color-accent-100: oklch(0.97 0 0);
-    --color-accent-200: oklch(0.95 0 0);
-    --color-accent-300: oklch(0.93 0 0);
-    --color-accent-400: oklch(0.9 0 0);
-    --color-accent-500: oklch(0.82 0 0);
-    --color-accent-600: oklch(0.9 0 0);
-    --color-accent-700: oklch(0.65 0 0);
-    --color-accent-800: oklch(0.5 0 0);
-    --color-accent-900: oklch(0.38 0 0);
-    --color-accent-950: oklch(0.27 0 0);
-
-    --color-emerald-300: oklch(0.88 0.11 148);
-    --color-emerald-400: oklch(0.81 0.13 148);
-    --color-emerald-500: oklch(0.72 0.14 148);
-    --color-emerald-600: oklch(0.62 0.13 148);
-    --color-emerald-700: oklch(0.5 0.11 148);
-    --color-emerald-950: oklch(0.26 0.05 148);
-
-    --color-red-200: oklch(0.9 0.05 28);
-    --color-red-300: oklch(0.83 0.08 28);
-    --color-red-400: oklch(0.73 0.13 28);
-    --color-red-500: oklch(0.64 0.16 28);
-    --color-red-600: oklch(0.53 0.16 28);
-    --color-red-700: oklch(0.45 0.14 28);
-    --color-red-950: oklch(0.25 0.06 28);
-    --color-rose-300: oklch(0.83 0.08 28);
-    --color-rose-400: oklch(0.73 0.13 28);
-    --color-rose-500: oklch(0.64 0.16 28);
-
-    --color-amber-300: oklch(0.86 0.08 58);
-    --color-amber-400: oklch(0.79 0.12 56);
-    --color-amber-500: oklch(0.72 0.14 54);
 
     /* Crisper corners than the defaults. */
     --radius-xl: 0.625rem;
@@ -98,12 +44,12 @@
     }
 
     ::selection {
-        background: color-mix(in oklab, var(--color-accent-500) 35%, transparent);
+        background: color-mix(in oklab, var(--color-blue-500) 35%, transparent);
     }
 
     /* A visible ring for anything that doesn't set its own. */
     :focus-visible {
-        outline: 2px solid var(--color-accent-400);
+        outline: 2px solid var(--color-blue-400);
         outline-offset: 2px;
     }
 }

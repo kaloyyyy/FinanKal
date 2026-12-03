@@ -19,14 +19,13 @@
 
     // Account type → colour; arrows take the colour of where the money came from.
     const COLORS: Record<string, string> = {
-        // The page palette (layout.css) as hex; cards take a violet of their own so they stand apart from banks.
-        INCOME: "#83d890",
-        EQUITY: "#a8a8a8",
-        ASSET: "#dedede",
-        CREDIT_CARD: "#b0a8e7",
-        EXPENSE: "#ee8679"
+        INCOME: "#34d399",
+        EQUITY: "#a3a3a3",
+        ASSET: "#60a5fa",
+        CREDIT_CARD: "#f472b6",
+        EXPENSE: "#fb7185"
     };
-    const color = (type: string) => COLORS[type] ?? "#898989";
+    const color = (type: string) => COLORS[type] ?? "#94a3b8";
 
     const touches = (from: string, to: string) => !focus || focus === from || focus === to;
     const through = (n: GraphNode) => Math.max(n.inflow, n.outflow);
@@ -54,7 +53,7 @@
             <select
                     value={data.month}
                     onchange={pickMonth}
-                    class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-accent-500"
+                    class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-blue-500"
             >
                 <option value="">All time</option>
                 {#each data.months as month}
@@ -115,12 +114,12 @@
                                 opacity={!focus || focus === n.id || graph.edges.some((e) => (e.from.id === focus && e.to.id === n.id) || (e.to.id === focus && e.from.id === n.id)) ? 1 : 0.3}
                         >
                             <title>{n.name}: {currency.format(n.inflow)} in, {currency.format(n.outflow)} out</title>
-                            <circle cx={n.x} cy={n.y} r={n.r} fill="#181818" stroke={color(n.type)} stroke-width="3" />
+                            <circle cx={n.x} cy={n.y} r={n.r} fill="#0f172a" stroke={color(n.type)} stroke-width="3" />
                             <circle cx={n.x} cy={n.y} r={n.r - 3} fill={color(n.type)} opacity="0.18" />
-                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold" stroke="#0e0e0e" stroke-width="4" paint-order="stroke">
+                            <text x={label.x} y={label.y} text-anchor={label.anchor} dominant-baseline="middle" class="fill-white text-[13px] font-semibold" stroke="#0b1020" stroke-width="4" paint-order="stroke">
                                 {n.name}
                             </text>
-                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums" stroke="#0e0e0e" stroke-width="4" paint-order="stroke">
+                            <text x={label.x} y={label.y + 16} text-anchor={label.anchor} dominant-baseline="middle" class="fill-slate-400 text-[12px] tabular-nums" stroke="#0b1020" stroke-width="4" paint-order="stroke">
                                 {currency.format(through(n))}
                             </text>
                         </g>

@@ -139,7 +139,7 @@
                     {#each group.items as account (account.id)}
                         <li>
                             <a href={`/accounts/${account.id}`}
-                               class="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-accent-500">
+                               class="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-slate-900 focus-visible:bg-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500">
                                 <AccountBadge name={account.name} type={account.type} />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-medium text-white">{account.name}</span>

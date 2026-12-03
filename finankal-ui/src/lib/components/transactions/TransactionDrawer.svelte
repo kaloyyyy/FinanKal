@@ -101,7 +101,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
             <h2 class="font-semibold text-white">{editing ? "Edit transaction" : "Transaction"}</h2>
             <button type="button" onclick={close} aria-label="Close"
-                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-accent-500">
+                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500">
                 <X class="h-5 w-5" />
             </button>
         </div>
@@ -130,7 +130,7 @@
                             <AccountBadge name={entry.accountName ?? ""} type={accountType(entry.accountId)} />
                             <span class="min-w-0 flex-1">
                                 <a href={`/accounts/${entry.accountId}`}
-                                   class="block truncate font-medium text-white hover:text-accent-400 focus-visible:outline-2 focus-visible:outline-accent-500">
+                                   class="block truncate font-medium text-white hover:text-blue-400 focus-visible:outline-2 focus-visible:outline-blue-500">
                                     {entry.accountName ?? entry.accountId}
                                 </a>
                                 <span class="text-xs text-slate-400">{entry.type === "DEBIT" ? "Debit" : "Credit"}</span>
@@ -166,7 +166,7 @@
                     </button>
                 </form>
                 <button type="button" onclick={() => { editing = true; error = ""; }}
-                        class="rounded-xl bg-accent-600 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-accent-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+                        class="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
                     Edit
                 </button>
             </div>

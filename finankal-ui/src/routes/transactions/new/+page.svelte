@@ -117,7 +117,7 @@
                         </p>
                     {/if}
 
-                    <a href="/transactions/new" class="rounded-xl bg-accent-600 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-accent-500">
+                    <a href="/transactions/new" class="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white transition hover:bg-blue-500">
                         Record another
                     </a>
 

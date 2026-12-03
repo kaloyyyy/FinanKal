@@ -78,7 +78,7 @@
                             <label class="block text-xs text-slate-400">Monthly interest rate (%) · with a rate, only the principal holds the card's limit<input name="monthlyRatePercent" type="number" inputmode="decimal" min="0" max="99" step="0.00001" value={plan.items[0].monthlyRatePercent ?? 0} class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" /></label>
                         {/if}
                         <label class="block text-xs text-slate-400">Pending installments · one date and amount per line<textarea name="rows" rows={Math.min(5,Math.max(3,plan.items.length))} required class="mt-1 w-full max-h-36 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white">{plan.items.map((item) => `${item.scheduledDate ?? item.dueDate}, ${item.amount}`).join("\n")}</textarea></label>
-                        <button class="rounded-lg bg-accent-600 px-3 py-2 text-xs font-semibold text-slate-950">Save pending schedule</button>
+                        <button class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white">Save pending schedule</button>
                     </form>
                     {#if isLoan}
                         {#if plan.key === plans[0]?.key}
@@ -101,8 +101,8 @@
                      aria-label={`${plan.settled} of ${plan.term} installments paid`}>
                     {#each { length: plan.term } as _, i}
                         <span class={`h-2 flex-1 rounded-[2px] ${
-                            i < plan.settled ? "bg-accent-500"
-                            : i === plan.settled ? "bg-accent-500/35 ring-1 ring-accent-400 ring-inset"
+                            i < plan.settled ? "bg-blue-500"
+                            : i === plan.settled ? "bg-blue-500/35 ring-1 ring-blue-400 ring-inset"
                             : "bg-slate-800"}`}></span>
                     {/each}
                 </div>
@@ -118,7 +118,7 @@
             </ul>
             {#if plan.items.length > SHOWN}
                 <details class="group">
-                    <summary class="mt-1 cursor-pointer list-none rounded-lg py-1.5 text-sm font-medium text-accent-400 hover:text-accent-300 focus-visible:outline-2 focus-visible:outline-accent-500">
+                    <summary class="mt-1 cursor-pointer list-none rounded-lg py-1.5 text-sm font-medium text-blue-400 hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-blue-500">
                         <span class="group-open:hidden">Show {plan.items.length - SHOWN} more</span>
                         <span class="hidden group-open:inline">Show fewer</span>
                     </summary>
@@ -201,7 +201,7 @@
                                 <option value={payment.transactionId}>{payment.label}</option>
                             {/each}
                         </select>
-                        <button type="submit" disabled={paying} class="text-xs font-medium text-accent-400 hover:text-accent-300 disabled:opacity-50">Link payment (records nothing new)</button>
+                        <button type="submit" disabled={paying} class="text-xs font-medium text-blue-400 hover:text-blue-300 disabled:opacity-50">Link payment (records nothing new)</button>
                     </form>
                 {/if}
             {/if}

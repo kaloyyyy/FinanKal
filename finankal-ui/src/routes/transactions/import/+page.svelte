@@ -145,12 +145,12 @@
                         </div>
 
                         {#if result.transfers.length}
-                            <details class="mt-4 rounded-xl border border-accent-500/20 bg-accent-500/5">
+                            <details class="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/5">
                                 <summary class="cursor-pointer px-4 py-2.5 text-sm font-medium text-slate-200">
                                     {plural(result.transfers.length, "transfer", "transfers")} between your accounts
                                     <span class="font-normal text-slate-500">· joined with the other bank's statement, not counted as spending or income</span>
                                 </summary>
-                                <ul class="divide-y divide-slate-800 border-t border-accent-500/20">
+                                <ul class="divide-y divide-slate-800 border-t border-blue-500/20">
                                     {#each result.transfers as row}
                                         <li class="px-4 py-2.5 text-sm break-words text-slate-300 tabular-nums">{row}</li>
                                     {/each}
@@ -213,7 +213,7 @@
                 {#if form.results.some((r) => r.skipped.length)}
                     <a
                             href="/transactions/new"
-                            class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                     >
                         Add a transaction
                     </a>
@@ -221,13 +221,13 @@
                 <a
                         href="/transactions/import"
                         data-sveltekit-reload
-                        class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+                        class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                 >
                     Import more statements
                 </a>
                 <a
                         href="/transactions"
-                        class="inline-flex items-center justify-center rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-accent-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+                        class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                 >
                     View transactions
                 </a>
@@ -268,11 +268,11 @@
 
                 <label
                         for="files"
-                        class={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 text-center transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500 ${
+                        class={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 text-center transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500 ${
                             files.length ? "py-6" : "py-12"
                         } ${
                             dragging
-                                ? "border-accent-500 bg-accent-600/10"
+                                ? "border-blue-500 bg-blue-600/10"
                                 : "border-slate-700 bg-slate-950 hover:border-slate-600"
                         }`}
                         ondragenter={(e) => { e.preventDefault(); dragging = true; }}
@@ -284,7 +284,7 @@
                         <Upload class="h-5 w-5" />
                     </div>
                     <p class="mt-4 text-sm font-semibold text-white">
-                        {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-accent-400">browse files</span>
+                        {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span>
                     </p>
                     <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank or Maya Wallet screenshots) up to 10 MB each, any months, any banks</p>
                 </label>
@@ -303,7 +303,7 @@
                                 <button
                                         type="button"
                                         onclick={() => remove(i)}
-                                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-accent-500"
+                                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
                                         aria-label={`Remove ${f.name}`}
                                 >
                                     <X class="h-4 w-4" />
@@ -327,7 +327,7 @@
                             type="password"
                             autocomplete="off"
                             aria-describedby="password-hint"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-accent-500 sm:max-w-xs"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500 sm:max-w-xs"
                     />
                     <p id="password-hint" class="mt-2 text-xs text-slate-500">
                         Some banks, like GCash and BDO, lock their statement files. It's tried on every file and only used to open them.
@@ -335,7 +335,7 @@
                 </div>
 
                 <label class="mt-5 flex cursor-pointer items-start gap-3 text-sm text-slate-300">
-                    <input type="checkbox" name="replace" class="mt-0.5 h-4 w-4 accent-accent-500" />
+                    <input type="checkbox" name="replace" class="mt-0.5 h-4 w-4 accent-blue-500" />
                     <span>
                         Replace statements already imported
                         <span class="block text-xs text-slate-500">
@@ -353,9 +353,9 @@
                 <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {#each [{ value: "", label: "Detect" }, ...data.banks] as option}
                         <label
-                                class={`flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-500 ${
+                                class={`flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-500 ${
                                 bank === option.value
-                                    ? "border-accent-500 bg-accent-600/15 text-white"
+                                    ? "border-blue-500 bg-blue-600/15 text-white"
                                     : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600 hover:text-white"
                             }`}
                         >
@@ -387,7 +387,7 @@
                         name="sourceAccountId"
                         bind:value={sourceAccountId}
                         aria-describedby="account-hint account-routing"
-                        class="mt-4 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-accent-500 md:max-w-md"
+                        class="mt-4 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500 md:max-w-md"
                 >
                     <option value="">Match by account number</option>
                     {#each data.sourceAccounts as account}
@@ -418,7 +418,7 @@
                 <button
                         type="submit"
                         disabled={!canImport}
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-600 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-accent-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
                 >
                     {#if submitting}
                         <LoaderCircle class="h-4 w-4 animate-spin motion-reduce:animate-none" />
