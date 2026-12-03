@@ -8,7 +8,7 @@ import (
 
 func TestCheckEdit(t *testing.T) {
 	a, b := Entry{ID: uuid.New(), Type: DEBIT}, Entry{ID: uuid.New(), Type: CREDIT}
-	current := []Entry{a, b}
+	current := []TransactionEntry{{ID: a.ID}, {ID: b.ID}}
 	for name, c := range map[string]struct {
 		edited []Entry
 		ok     bool

@@ -13,7 +13,7 @@ var ErrInvalidTransaction = errors.New("invalid transaction")
 
 // checkEdit requires an edit to keep every current entry, each once by id. Entries without an id are
 // added, and only as debits: fees.
-func checkEdit(current, edited []Entry) error {
+func checkEdit(current []TransactionEntry, edited []Entry) error {
 	remaining := map[uuid.UUID]bool{}
 	for _, e := range current {
 		remaining[e.ID] = true
