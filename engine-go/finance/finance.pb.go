@@ -2807,6 +2807,7 @@ type UpdateTransactionRequest struct {
 	// Unset = keep the current date.
 	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
 	// Every current entry, by id, with its new account, amount and type.
+	// An entry without an id adds a fee (a debit); without an account_id it goes to Transfer Fees.
 	Entries       []*TransactionEntry `protobuf:"bytes,5,rep,name=entries,proto3" json:"entries,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

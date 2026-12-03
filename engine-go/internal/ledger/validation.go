@@ -4,11 +4,37 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
 // ErrInvalidTransaction is wrapped by every error caused by a bad transaction request.
 var ErrInvalidTransaction = errors.New("invalid transaction")
+
+// checkEdit requires an edit to keep every current entry, each once by id. Entries without an id are
+// added, and only as debits: fees.
+func checkEdit(current, edited []Entry) error {
+	remaining := map[uuid.UUID]bool{}
+	for _, e := range current {
+		remaining[e.ID] = true
+	}
+	for _, e := range edited {
+		if e.ID == uuid.Nil {
+			if e.Type != DEBIT {
+				return fmt.Errorf("%w: an added fee must be a debit", ErrInvalidTransaction)
+			}
+			continue
+		}
+		if !remaining[e.ID] {
+			return fmt.Errorf("%w: entry %s isn't part of this transaction", ErrInvalidTransaction, e.ID)
+		}
+		delete(remaining, e.ID)
+	}
+	if len(remaining) > 0 {
+		return fmt.Errorf("%w: entries can't be removed", ErrInvalidTransaction)
+	}
+	return nil
+}
 
 func validateEntries(entries []Entry) error {
 	if len(entries) == 0 {

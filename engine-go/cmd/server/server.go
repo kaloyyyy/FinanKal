@@ -1033,13 +1033,17 @@ func (s *Server) UpdateTransaction(ctx context.Context, req *finance.UpdateTrans
 
 	entries := make([]ledger.Entry, len(req.Entries))
 	for i, e := range req.Entries {
-		entryID, err := parseID(e.Id, "entry id")
-		if err != nil {
-			return nil, err
+		// An entry without an id is an added fee; without an account too, it goes to Transfer Fees.
+		var entryID, accountID uuid.UUID
+		if e.Id != "" {
+			if entryID, err = parseID(e.Id, "entry id"); err != nil {
+				return nil, err
+			}
 		}
-		accountID, err := parseID(e.AccountId, "account id")
-		if err != nil {
-			return nil, err
+		if e.Id != "" || e.AccountId != "" {
+			if accountID, err = parseID(e.AccountId, "account id"); err != nil {
+				return nil, err
+			}
 		}
 		amount, err := parseAmount(e.Amount, "amount")
 		if err != nil {
