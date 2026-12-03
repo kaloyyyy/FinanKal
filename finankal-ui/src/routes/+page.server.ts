@@ -39,7 +39,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const HISTORY_MONTHS = 12;
 const HISTORY_WEEKS = 52;
 const NET_WORTH_POINTS = 6; // days or weeks on the net worth chart
-const HISTORY_DAYS = 365;
+const HISTORY_DAYS = 30;
 const dayOf = (createdAt?: string) => {
     const at = Date.parse(createdAt ?? "");
     return Number.isNaN(at) ? null : new Date(at + MANILA).toISOString().slice(0, 10);
