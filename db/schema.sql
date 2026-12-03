@@ -7,7 +7,11 @@ create table users
         unique,
     created_at timestamp with time zone default now(),
     -- the user's name as bank statements print it, to recognise transfers between their own accounts
-    statement_name varchar(255)
+    statement_name varchar(255),
+    -- 012_user_login.sql
+    auth_subject varchar(255) unique,
+    email        varchar(255),
+    disabled_at  timestamptz
 );
 
 alter table users
@@ -40,7 +44,7 @@ create table transactions
         primary key,
     description text,
     created_at  timestamp with time zone default now(),
-    user_id     uuid
+    user_id     uuid                                               not null
         references users
             on delete cascade
 );
@@ -223,7 +227,7 @@ create table loans
     daily_rate   numeric(10, 8) not null check (daily_rate >= 0),
     principal_on date           not null,
     principal    numeric(19, 4) not null,
-    file_sha256  char(64)       not null unique,
+    file_sha256  char(64)       not null,
     paid_through date
 );
 
@@ -251,7 +255,8 @@ create table scheduled_transactions
     id                     uuid                     default gen_random_uuid() not null
         primary key,
     user_id                uuid                                               not null
-        references users,
+        references users
+            on delete cascade,
     name                   varchar(255)                                       not null,
     schedule_type          varchar(30)                                        not null,
     transaction_type       varchar(30)                                        not null
@@ -312,3 +317,15 @@ create table scheduled_transaction_occurrences
 
 alter table scheduled_transaction_occurrences
     owner to postgres;
+
+create index idx_scheduled_transactions_user_id
+    on scheduled_transactions (user_id);
+
+-- 007_paikot_links.sql
+create table paikot_links
+(
+    account_id  uuid primary key references accounts (id) on delete cascade,
+    card_id     uuid          not null references credit_cards (id) on delete cascade,
+    fee_percent numeric(6, 3) not null default 0 check (fee_percent between 0 and 100),
+    check (account_id <> card_id)
+);

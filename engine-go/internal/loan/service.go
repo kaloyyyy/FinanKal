@@ -76,7 +76,7 @@ func (s *Service) Import(ctx context.Context, in Import) (Imported, error) {
 	var seen bool
 	if err := tx.QueryRow(ctx, `
 		SELECT EXISTS (SELECT 1 FROM loans l JOIN accounts a ON a.id = l.account_id
-		               WHERE l.file_sha256 = $2 OR (a.user_id = $1 AND a.account_number = $3))
+		               WHERE a.user_id = $1 AND (l.file_sha256 = $2 OR a.account_number = $3))
 	`, in.UserID, in.FileSHA256, in.AccountNumber).Scan(&seen); err != nil {
 		return Imported{}, fmt.Errorf("check loan: %w", err)
 	}

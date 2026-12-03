@@ -22,8 +22,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// These tests write rows, so point TEST_DATABASE_URL at a throwaway database loaded from db/schema.sql
-// (plus db/migrations/007_paikot_links.sql, which schema.sql lacks), never at real data.
+// These tests write rows, so point TEST_DATABASE_URL at a throwaway database loaded from db/schema.sql, never at real data.
 // TEST_REDIS_ADDR is optional and turns caching on.
 
 // testRedis returns a client for TEST_REDIS_ADDR (nil when unset, so no cache). Use a database that holds
@@ -336,5 +335,28 @@ func TestNewCardAccountBelongsToCaller(t *testing.T) {
 	}
 	if got != b.id {
 		t.Errorf("new card account belongs to %s, want %s", got, b.id)
+	}
+}
+
+func TestTwoUsersImportSameLoanFile(t *testing.T) {
+	s, pool := newTestServer(t)
+	a, b := seedUser(t, pool), seedUser(t, pool)
+	file, number := sha(), uuid.NewString()[:20]
+	importAs := func(u *actor) error {
+		_, err := s.ImportLoan(context.Background(), &finance.ImportLoanRequest{
+			UserId: u.id, AccountNumber: number, AccountName: "Loan", BookedOn: "2026-01-01", Amount: "1000", Deducted: "10",
+			DailyRate: "0.001", ScheduleName: "Loan plan", FileSha256: file, SourceAccountId: u.bank,
+			Installments: []*finance.Installment{{DueDate: "2026-02-01", Amount: "500"}},
+		})
+		return err
+	}
+	if err := importAs(a); err != nil {
+		t.Fatalf("A: %v", err)
+	}
+	if err := importAs(b); err != nil {
+		t.Fatalf("B imports the same file: %v", err)
+	}
+	if err := importAs(a); status.Code(err) != codes.AlreadyExists {
+		t.Errorf("A again: %v, want AlreadyExists", err)
 	}
 }
