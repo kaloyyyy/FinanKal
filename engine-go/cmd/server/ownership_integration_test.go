@@ -16,6 +16,7 @@ import (
 	"github.com/kaloy/finankal/engine-go/internal/loan"
 	"github.com/kaloy/finankal/engine-go/internal/schedule"
 	"github.com/kaloy/finankal/engine-go/internal/statement"
+	"github.com/kaloy/finankal/engine-go/internal/users"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -57,8 +58,11 @@ func newTestServer(t *testing.T) (*Server, *pgxpool.Pool) {
 	}
 	t.Cleanup(pool.Close)
 
-	rdb := testRedis(t)
+	return serverOn(pool, testRedis(t)), pool
+}
 
+// serverOn wires a Server on pool like main.go does.
+func serverOn(pool *pgxpool.Pool, rdb *redis.Client) *Server {
 	ledgerRepo := ledger.NewLedgerRepository(pool)
 	return NewServer(
 		ledger.NewService(ledgerRepo, rdb),
@@ -66,7 +70,8 @@ func newTestServer(t *testing.T) (*Server, *pgxpool.Pool) {
 		schedule.NewService(schedule.NewScheduleRepository(pool), ledgerRepo, rdb),
 		statement.NewService(ledgerRepo, rdb),
 		loan.NewService(pool, rdb),
-	), pool
+		users.NewService(pool, rdb),
+	)
 }
 
 // actor is a test user and the rows seeded for them.

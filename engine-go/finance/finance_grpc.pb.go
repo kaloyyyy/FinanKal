@@ -52,6 +52,11 @@ const (
 	FinanceEngine_RecordCreditCardTransaction_FullMethodName = "/finance.FinanceEngine/RecordCreditCardTransaction"
 	FinanceEngine_PayCreditCardStatement_FullMethodName      = "/finance.FinanceEngine/PayCreditCardStatement"
 	FinanceEngine_GetCreditCardStatement_FullMethodName      = "/finance.FinanceEngine/GetCreditCardStatement"
+	FinanceEngine_ResolveUser_FullMethodName                 = "/finance.FinanceEngine/ResolveUser"
+	FinanceEngine_GetProfile_FullMethodName                  = "/finance.FinanceEngine/GetProfile"
+	FinanceEngine_SetStatementName_FullMethodName            = "/finance.FinanceEngine/SetStatementName"
+	FinanceEngine_ExportUserData_FullMethodName              = "/finance.FinanceEngine/ExportUserData"
+	FinanceEngine_DeleteUser_FullMethodName                  = "/finance.FinanceEngine/DeleteUser"
 )
 
 // FinanceEngineClient is the client API for FinanceEngine service.
@@ -103,6 +108,12 @@ type FinanceEngineClient interface {
 	RecordCreditCardTransaction(ctx context.Context, in *RecordCreditCardTransactionRequest, opts ...grpc.CallOption) (*RecordCreditCardTransactionResponse, error)
 	PayCreditCardStatement(ctx context.Context, in *PayCreditCardStatementRequest, opts ...grpc.CallOption) (*PayCreditCardStatementResponse, error)
 	GetCreditCardStatement(ctx context.Context, in *GetCreditCardStatementRequest, opts ...grpc.CallOption) (*GetCreditCardStatementResponse, error)
+	// Users
+	ResolveUser(ctx context.Context, in *ResolveUserRequest, opts ...grpc.CallOption) (*ResolveUserResponse, error)
+	GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*Profile, error)
+	SetStatementName(ctx context.Context, in *SetStatementNameRequest, opts ...grpc.CallOption) (*SetStatementNameResponse, error)
+	ExportUserData(ctx context.Context, in *ExportUserDataRequest, opts ...grpc.CallOption) (*ExportUserDataResponse, error)
+	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*DeleteUserResponse, error)
 }
 
 type financeEngineClient struct {
@@ -443,6 +454,56 @@ func (c *financeEngineClient) GetCreditCardStatement(ctx context.Context, in *Ge
 	return out, nil
 }
 
+func (c *financeEngineClient) ResolveUser(ctx context.Context, in *ResolveUserRequest, opts ...grpc.CallOption) (*ResolveUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResolveUserResponse)
+	err := c.cc.Invoke(ctx, FinanceEngine_ResolveUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeEngineClient) GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*Profile, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Profile)
+	err := c.cc.Invoke(ctx, FinanceEngine_GetProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeEngineClient) SetStatementName(ctx context.Context, in *SetStatementNameRequest, opts ...grpc.CallOption) (*SetStatementNameResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetStatementNameResponse)
+	err := c.cc.Invoke(ctx, FinanceEngine_SetStatementName_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeEngineClient) ExportUserData(ctx context.Context, in *ExportUserDataRequest, opts ...grpc.CallOption) (*ExportUserDataResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportUserDataResponse)
+	err := c.cc.Invoke(ctx, FinanceEngine_ExportUserData_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeEngineClient) DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*DeleteUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteUserResponse)
+	err := c.cc.Invoke(ctx, FinanceEngine_DeleteUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // FinanceEngineServer is the server API for FinanceEngine service.
 // All implementations must embed UnimplementedFinanceEngineServer
 // for forward compatibility.
@@ -492,6 +553,12 @@ type FinanceEngineServer interface {
 	RecordCreditCardTransaction(context.Context, *RecordCreditCardTransactionRequest) (*RecordCreditCardTransactionResponse, error)
 	PayCreditCardStatement(context.Context, *PayCreditCardStatementRequest) (*PayCreditCardStatementResponse, error)
 	GetCreditCardStatement(context.Context, *GetCreditCardStatementRequest) (*GetCreditCardStatementResponse, error)
+	// Users
+	ResolveUser(context.Context, *ResolveUserRequest) (*ResolveUserResponse, error)
+	GetProfile(context.Context, *GetProfileRequest) (*Profile, error)
+	SetStatementName(context.Context, *SetStatementNameRequest) (*SetStatementNameResponse, error)
+	ExportUserData(context.Context, *ExportUserDataRequest) (*ExportUserDataResponse, error)
+	DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserResponse, error)
 	mustEmbedUnimplementedFinanceEngineServer()
 }
 
@@ -600,6 +667,21 @@ func (UnimplementedFinanceEngineServer) PayCreditCardStatement(context.Context, 
 }
 func (UnimplementedFinanceEngineServer) GetCreditCardStatement(context.Context, *GetCreditCardStatementRequest) (*GetCreditCardStatementResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCreditCardStatement not implemented")
+}
+func (UnimplementedFinanceEngineServer) ResolveUser(context.Context, *ResolveUserRequest) (*ResolveUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveUser not implemented")
+}
+func (UnimplementedFinanceEngineServer) GetProfile(context.Context, *GetProfileRequest) (*Profile, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetProfile not implemented")
+}
+func (UnimplementedFinanceEngineServer) SetStatementName(context.Context, *SetStatementNameRequest) (*SetStatementNameResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetStatementName not implemented")
+}
+func (UnimplementedFinanceEngineServer) ExportUserData(context.Context, *ExportUserDataRequest) (*ExportUserDataResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportUserData not implemented")
+}
+func (UnimplementedFinanceEngineServer) DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteUser not implemented")
 }
 func (UnimplementedFinanceEngineServer) mustEmbedUnimplementedFinanceEngineServer() {}
 func (UnimplementedFinanceEngineServer) testEmbeddedByValue()                       {}
@@ -1216,6 +1298,96 @@ func _FinanceEngine_GetCreditCardStatement_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _FinanceEngine_ResolveUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceEngineServer).ResolveUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceEngine_ResolveUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceEngineServer).ResolveUser(ctx, req.(*ResolveUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceEngine_GetProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceEngineServer).GetProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceEngine_GetProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceEngineServer).GetProfile(ctx, req.(*GetProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceEngine_SetStatementName_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetStatementNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceEngineServer).SetStatementName(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceEngine_SetStatementName_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceEngineServer).SetStatementName(ctx, req.(*SetStatementNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceEngine_ExportUserData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportUserDataRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceEngineServer).ExportUserData(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceEngine_ExportUserData_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceEngineServer).ExportUserData(ctx, req.(*ExportUserDataRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceEngine_DeleteUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceEngineServer).DeleteUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceEngine_DeleteUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceEngineServer).DeleteUser(ctx, req.(*DeleteUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // FinanceEngine_ServiceDesc is the grpc.ServiceDesc for FinanceEngine service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1354,6 +1526,26 @@ var FinanceEngine_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetCreditCardStatement",
 			Handler:    _FinanceEngine_GetCreditCardStatement_Handler,
+		},
+		{
+			MethodName: "ResolveUser",
+			Handler:    _FinanceEngine_ResolveUser_Handler,
+		},
+		{
+			MethodName: "GetProfile",
+			Handler:    _FinanceEngine_GetProfile_Handler,
+		},
+		{
+			MethodName: "SetStatementName",
+			Handler:    _FinanceEngine_SetStatementName_Handler,
+		},
+		{
+			MethodName: "ExportUserData",
+			Handler:    _FinanceEngine_ExportUserData_Handler,
+		},
+		{
+			MethodName: "DeleteUser",
+			Handler:    _FinanceEngine_DeleteUser_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

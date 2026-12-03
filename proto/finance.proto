@@ -115,6 +115,12 @@ service FinanceEngine {
   rpc GetCreditCardStatement(GetCreditCardStatementRequest)
       returns (GetCreditCardStatementResponse);
 
+  // Users
+  rpc ResolveUser(ResolveUserRequest) returns (ResolveUserResponse);
+  rpc GetProfile(GetProfileRequest) returns (Profile);
+  rpc SetStatementName(SetStatementNameRequest) returns (SetStatementNameResponse);
+  rpc ExportUserData(ExportUserDataRequest) returns (ExportUserDataResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
 }
 
 
@@ -555,3 +561,19 @@ message GetCreditCardStatementResponse {string statement_id = 1;
   string due_date = 6;
   string total_amount = 7;
   string status = 8;}
+
+
+// =========================
+// Users
+// =========================
+
+message ResolveUserRequest { string auth_subject = 1; string email = 2; string name = 3; }
+message ResolveUserResponse { string user_id = 1; }
+message GetProfileRequest { string user_id = 1; }
+message Profile { string name = 1; string email = 2; string statement_name = 3; }
+message SetStatementNameRequest { string user_id = 1; string statement_name = 2; }
+message SetStatementNameResponse {}
+message ExportUserDataRequest { string user_id = 1; }
+message ExportUserDataResponse { bytes json = 1; }
+message DeleteUserRequest { string user_id = 1; }
+message DeleteUserResponse {}

@@ -16,6 +16,7 @@ import (
 	"github.com/kaloy/finankal/engine-go/internal/loan"
 	"github.com/kaloy/finankal/engine-go/internal/schedule"
 	"github.com/kaloy/finankal/engine-go/internal/statement"
+	"github.com/kaloy/finankal/engine-go/internal/users"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -33,10 +34,12 @@ type Server struct {
 	scheduleService  *schedule.Service
 	statementService *statement.Service
 	loanService      *loan.Service
+	userService      *users.Service
 }
 
 func NewServer(ledgerService *ledger.Service, creditService *credit.Service,
-	scheduleService *schedule.Service, statementService *statement.Service, loanService *loan.Service) *Server {
+	scheduleService *schedule.Service, statementService *statement.Service, loanService *loan.Service,
+	userService *users.Service) *Server {
 
 	return &Server{
 		ledgerService:    ledgerService,
@@ -44,6 +47,7 @@ func NewServer(ledgerService *ledger.Service, creditService *credit.Service,
 		scheduleService:  scheduleService,
 		statementService: statementService,
 		loanService:      loanService,
+		userService:      userService,
 	}
 }
 
@@ -58,8 +62,12 @@ func toStatus(err error) error {
 		errors.Is(err, credit.ErrInvalidRequest),
 		errors.Is(err, schedule.ErrInvalidSchedule),
 		errors.Is(err, statement.ErrInvalidStatement),
-		errors.Is(err, loan.ErrInvalidLoan):
+		errors.Is(err, loan.ErrInvalidLoan),
+		errors.Is(err, users.ErrInvalidUser):
 		return status.Error(codes.InvalidArgument, err.Error())
+
+	case errors.Is(err, users.ErrDisabled):
+		return status.Error(codes.PermissionDenied, "account disabled")
 
 	case errors.Is(err, statement.ErrAlreadyImported),
 		errors.Is(err, loan.ErrAlreadyImported):
@@ -1269,4 +1277,71 @@ func (s *Server) GetCreditCardStatement(ctx context.Context, req *finance.GetCre
 		TotalAmount:   statement.TotalAmount.String(),
 		Status:        string(statement.Status),
 	}, nil
+}
+
+// ===============================
+// USERS
+// ===============================
+
+func (s *Server) ResolveUser(ctx context.Context, req *finance.ResolveUserRequest) (*finance.ResolveUserResponse, error) {
+	id, err := s.userService.Resolve(ctx, req.GetAuthSubject(), req.GetEmail(), req.GetName())
+	if err != nil {
+		return nil, toStatus(err)
+	}
+
+	return &finance.ResolveUserResponse{UserId: id.String()}, nil
+}
+
+func (s *Server) GetProfile(ctx context.Context, req *finance.GetProfileRequest) (*finance.Profile, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
+
+	p, err := s.userService.Profile(ctx, userID)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+
+	return &finance.Profile{Name: p.Name, Email: p.Email, StatementName: p.StatementName}, nil
+}
+
+func (s *Server) SetStatementName(ctx context.Context, req *finance.SetStatementNameRequest) (*finance.SetStatementNameResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.userService.SetStatementName(ctx, userID, req.GetStatementName()); err != nil {
+		return nil, toStatus(err)
+	}
+
+	return &finance.SetStatementNameResponse{}, nil
+}
+
+func (s *Server) ExportUserData(ctx context.Context, req *finance.ExportUserDataRequest) (*finance.ExportUserDataResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := s.userService.Export(ctx, userID)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+
+	return &finance.ExportUserDataResponse{Json: data}, nil
+}
+
+func (s *Server) DeleteUser(ctx context.Context, req *finance.DeleteUserRequest) (*finance.DeleteUserResponse, error) {
+	userID, err := parseID(req.GetUserId(), "user id")
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.userService.Delete(ctx, userID); err != nil {
+		return nil, toStatus(err)
+	}
+
+	return &finance.DeleteUserResponse{}, nil
 }

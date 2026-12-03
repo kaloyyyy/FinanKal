@@ -4563,6 +4563,470 @@ func (x *GetCreditCardStatementResponse) GetStatus() string {
 	return ""
 }
 
+type ResolveUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AuthSubject   string                 `protobuf:"bytes,1,opt,name=auth_subject,json=authSubject,proto3" json:"auth_subject,omitempty"`
+	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveUserRequest) Reset() {
+	*x = ResolveUserRequest{}
+	mi := &file_finance_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveUserRequest) ProtoMessage() {}
+
+func (x *ResolveUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveUserRequest.ProtoReflect.Descriptor instead.
+func (*ResolveUserRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *ResolveUserRequest) GetAuthSubject() string {
+	if x != nil {
+		return x.AuthSubject
+	}
+	return ""
+}
+
+func (x *ResolveUserRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ResolveUserRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ResolveUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveUserResponse) Reset() {
+	*x = ResolveUserResponse{}
+	mi := &file_finance_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveUserResponse) ProtoMessage() {}
+
+func (x *ResolveUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveUserResponse.ProtoReflect.Descriptor instead.
+func (*ResolveUserResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *ResolveUserResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileRequest) Reset() {
+	*x = GetProfileRequest{}
+	mi := &file_finance_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileRequest) ProtoMessage() {}
+
+func (x *GetProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *GetProfileRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type Profile struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	StatementName string                 `protobuf:"bytes,3,opt,name=statement_name,json=statementName,proto3" json:"statement_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Profile) Reset() {
+	*x = Profile{}
+	mi := &file_finance_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Profile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Profile) ProtoMessage() {}
+
+func (x *Profile) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Profile.ProtoReflect.Descriptor instead.
+func (*Profile) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *Profile) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Profile) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *Profile) GetStatementName() string {
+	if x != nil {
+		return x.StatementName
+	}
+	return ""
+}
+
+type SetStatementNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	StatementName string                 `protobuf:"bytes,2,opt,name=statement_name,json=statementName,proto3" json:"statement_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetStatementNameRequest) Reset() {
+	*x = SetStatementNameRequest{}
+	mi := &file_finance_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetStatementNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetStatementNameRequest) ProtoMessage() {}
+
+func (x *SetStatementNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetStatementNameRequest.ProtoReflect.Descriptor instead.
+func (*SetStatementNameRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{76}
+}
+
+func (x *SetStatementNameRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetStatementNameRequest) GetStatementName() string {
+	if x != nil {
+		return x.StatementName
+	}
+	return ""
+}
+
+type SetStatementNameResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetStatementNameResponse) Reset() {
+	*x = SetStatementNameResponse{}
+	mi := &file_finance_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetStatementNameResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetStatementNameResponse) ProtoMessage() {}
+
+func (x *SetStatementNameResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetStatementNameResponse.ProtoReflect.Descriptor instead.
+func (*SetStatementNameResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{77}
+}
+
+type ExportUserDataRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportUserDataRequest) Reset() {
+	*x = ExportUserDataRequest{}
+	mi := &file_finance_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportUserDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportUserDataRequest) ProtoMessage() {}
+
+func (x *ExportUserDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportUserDataRequest.ProtoReflect.Descriptor instead.
+func (*ExportUserDataRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *ExportUserDataRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ExportUserDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Json          []byte                 `protobuf:"bytes,1,opt,name=json,proto3" json:"json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportUserDataResponse) Reset() {
+	*x = ExportUserDataResponse{}
+	mi := &file_finance_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportUserDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportUserDataResponse) ProtoMessage() {}
+
+func (x *ExportUserDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportUserDataResponse.ProtoReflect.Descriptor instead.
+func (*ExportUserDataResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *ExportUserDataResponse) GetJson() []byte {
+	if x != nil {
+		return x.Json
+	}
+	return nil
+}
+
+type DeleteUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteUserRequest) Reset() {
+	*x = DeleteUserRequest{}
+	mi := &file_finance_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteUserRequest) ProtoMessage() {}
+
+func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteUserRequest.ProtoReflect.Descriptor instead.
+func (*DeleteUserRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *DeleteUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type DeleteUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteUserResponse) Reset() {
+	*x = DeleteUserResponse{}
+	mi := &file_finance_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteUserResponse) ProtoMessage() {}
+
+func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteUserResponse.ProtoReflect.Descriptor instead.
+func (*DeleteUserResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{81}
+}
+
 var File_finance_proto protoreflect.FileDescriptor
 
 const file_finance_proto_rawDesc = "" +
@@ -4922,7 +5386,30 @@ const file_finance_proto_rawDesc = "" +
 	"\x0estatement_date\x18\x05 \x01(\tR\rstatementDate\x12\x19\n" +
 	"\bdue_date\x18\x06 \x01(\tR\adueDate\x12!\n" +
 	"\ftotal_amount\x18\a \x01(\tR\vtotalAmount\x12\x16\n" +
-	"\x06status\x18\b \x01(\tR\x06status*{\n" +
+	"\x06status\x18\b \x01(\tR\x06status\"a\n" +
+	"\x12ResolveUserRequest\x12!\n" +
+	"\fauth_subject\x18\x01 \x01(\tR\vauthSubject\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\".\n" +
+	"\x13ResolveUserResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\",\n" +
+	"\x11GetProfileRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"Z\n" +
+	"\aProfile\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
+	"\x0estatement_name\x18\x03 \x01(\tR\rstatementName\"Y\n" +
+	"\x17SetStatementNameRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12%\n" +
+	"\x0estatement_name\x18\x02 \x01(\tR\rstatementName\"\x1a\n" +
+	"\x18SetStatementNameResponse\"0\n" +
+	"\x15ExportUserDataRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\",\n" +
+	"\x16ExportUserDataResponse\x12\x12\n" +
+	"\x04json\x18\x01 \x01(\fR\x04json\",\n" +
+	"\x11DeleteUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x14\n" +
+	"\x12DeleteUserResponse*{\n" +
 	"\vAccountType\x12\x1c\n" +
 	"\x18ACCOUNT_TYPE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05ASSET\x10\x01\x12\r\n" +
@@ -4932,7 +5419,7 @@ const file_finance_proto_rawDesc = "" +
 	"\n" +
 	"\x06INCOME\x10\x04\x12\v\n" +
 	"\aEXPENSE\x10\x05\x12\x0f\n" +
-	"\vCREDIT_CARD\x10\x062\xd8\x16\n" +
+	"\vCREDIT_CARD\x10\x062\xd1\x19\n" +
 	"\rFinanceEngine\x12>\n" +
 	"\vHealthCheck\x12\x16.finance.HealthRequest\x1a\x17.finance.HealthResponse\x12Z\n" +
 	"\x11CreateTransaction\x12!.finance.CreateTransactionRequest\x1a\".finance.CreateTransactionResponse\x12E\n" +
@@ -4970,7 +5457,14 @@ const file_finance_proto_rawDesc = "" +
 	"\x10CreateCreditCard\x12 .finance.CreateCreditCardRequest\x1a!.finance.CreateCreditCardResponse\x12x\n" +
 	"\x1bRecordCreditCardTransaction\x12+.finance.RecordCreditCardTransactionRequest\x1a,.finance.RecordCreditCardTransactionResponse\x12i\n" +
 	"\x16PayCreditCardStatement\x12&.finance.PayCreditCardStatementRequest\x1a'.finance.PayCreditCardStatementResponse\x12i\n" +
-	"\x16GetCreditCardStatement\x12&.finance.GetCreditCardStatementRequest\x1a'.finance.GetCreditCardStatementResponseBV\n" +
+	"\x16GetCreditCardStatement\x12&.finance.GetCreditCardStatementRequest\x1a'.finance.GetCreditCardStatementResponse\x12H\n" +
+	"\vResolveUser\x12\x1b.finance.ResolveUserRequest\x1a\x1c.finance.ResolveUserResponse\x12:\n" +
+	"\n" +
+	"GetProfile\x12\x1a.finance.GetProfileRequest\x1a\x10.finance.Profile\x12W\n" +
+	"\x10SetStatementName\x12 .finance.SetStatementNameRequest\x1a!.finance.SetStatementNameResponse\x12Q\n" +
+	"\x0eExportUserData\x12\x1e.finance.ExportUserDataRequest\x1a\x1f.finance.ExportUserDataResponse\x12E\n" +
+	"\n" +
+	"DeleteUser\x12\x1a.finance.DeleteUserRequest\x1a\x1b.finance.DeleteUserResponseBV\n" +
 	"\x18com.finankal.api.financeB\rFinanceProtosZ+github.com/kaloy/finankal/engine-go/financeb\x06proto3"
 
 var (
@@ -4986,7 +5480,7 @@ func file_finance_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
+var file_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
 var file_finance_proto_goTypes = []any{
 	(AccountType)(0),                            // 0: finance.AccountType
 	(*HealthRequest)(nil),                       // 1: finance.HealthRequest
@@ -5061,17 +5555,27 @@ var file_finance_proto_goTypes = []any{
 	(*PayCreditCardStatementResponse)(nil),      // 70: finance.PayCreditCardStatementResponse
 	(*GetCreditCardStatementRequest)(nil),       // 71: finance.GetCreditCardStatementRequest
 	(*GetCreditCardStatementResponse)(nil),      // 72: finance.GetCreditCardStatementResponse
-	(*timestamppb.Timestamp)(nil),               // 73: google.protobuf.Timestamp
+	(*ResolveUserRequest)(nil),                  // 73: finance.ResolveUserRequest
+	(*ResolveUserResponse)(nil),                 // 74: finance.ResolveUserResponse
+	(*GetProfileRequest)(nil),                   // 75: finance.GetProfileRequest
+	(*Profile)(nil),                             // 76: finance.Profile
+	(*SetStatementNameRequest)(nil),             // 77: finance.SetStatementNameRequest
+	(*SetStatementNameResponse)(nil),            // 78: finance.SetStatementNameResponse
+	(*ExportUserDataRequest)(nil),               // 79: finance.ExportUserDataRequest
+	(*ExportUserDataResponse)(nil),              // 80: finance.ExportUserDataResponse
+	(*DeleteUserRequest)(nil),                   // 81: finance.DeleteUserRequest
+	(*DeleteUserResponse)(nil),                  // 82: finance.DeleteUserResponse
+	(*timestamppb.Timestamp)(nil),               // 83: google.protobuf.Timestamp
 }
 var file_finance_proto_depIdxs = []int32{
 	5,  // 0: finance.CreateTransactionRequest.entries:type_name -> finance.Entry
-	73, // 1: finance.CreateTransactionRequest.occurred_at:type_name -> google.protobuf.Timestamp
+	83, // 1: finance.CreateTransactionRequest.occurred_at:type_name -> google.protobuf.Timestamp
 	10, // 2: finance.GetAccountSummaryResponse.account:type_name -> finance.Account
-	73, // 3: finance.Account.created_at:type_name -> google.protobuf.Timestamp
+	83, // 3: finance.Account.created_at:type_name -> google.protobuf.Timestamp
 	10, // 4: finance.GetUserAccountsResponse.accounts:type_name -> finance.Account
 	17, // 5: finance.GetLedgerEntriesResponse.entries:type_name -> finance.LedgerEntry
 	62, // 6: finance.GetRecentTransactionsResponse.transactions:type_name -> finance.RecentTransaction
-	73, // 7: finance.TransactionResponse.created_at:type_name -> google.protobuf.Timestamp
+	83, // 7: finance.TransactionResponse.created_at:type_name -> google.protobuf.Timestamp
 	22, // 8: finance.TransactionResponse.entries:type_name -> finance.TransactionEntry
 	21, // 9: finance.GetUserTransactionsResponse.transactions:type_name -> finance.TransactionResponse
 	26, // 10: finance.GetMoneyFlowsResponse.flows:type_name -> finance.MoneyFlow
@@ -5079,13 +5583,13 @@ var file_finance_proto_depIdxs = []int32{
 	33, // 12: finance.CreateInstallmentsRequest.installments:type_name -> finance.Installment
 	33, // 13: finance.UpdateInstallmentsRequest.installments:type_name -> finance.Installment
 	43, // 14: finance.UpdateLoanRequest.loan:type_name -> finance.LoanDetails
-	73, // 15: finance.UpdateTransactionRequest.occurred_at:type_name -> google.protobuf.Timestamp
+	83, // 15: finance.UpdateTransactionRequest.occurred_at:type_name -> google.protobuf.Timestamp
 	22, // 16: finance.UpdateTransactionRequest.entries:type_name -> finance.TransactionEntry
-	73, // 17: finance.BankStatementSummary.imported_at:type_name -> google.protobuf.Timestamp
+	83, // 17: finance.BankStatementSummary.imported_at:type_name -> google.protobuf.Timestamp
 	55, // 18: finance.ListBankStatementsResponse.statements:type_name -> finance.BankStatementSummary
 	58, // 19: finance.ImportBankStatementRequest.rows:type_name -> finance.StatementRow
 	33, // 20: finance.ImportLoanRequest.installments:type_name -> finance.Installment
-	73, // 21: finance.RecordCreditCardTransactionRequest.purchase_date:type_name -> google.protobuf.Timestamp
+	83, // 21: finance.RecordCreditCardTransactionRequest.purchase_date:type_name -> google.protobuf.Timestamp
 	1,  // 22: finance.FinanceEngine.HealthCheck:input_type -> finance.HealthRequest
 	3,  // 23: finance.FinanceEngine.CreateTransaction:input_type -> finance.CreateTransactionRequest
 	6,  // 24: finance.FinanceEngine.GetBalance:input_type -> finance.GetBalanceRequest
@@ -5119,41 +5623,51 @@ var file_finance_proto_depIdxs = []int32{
 	67, // 52: finance.FinanceEngine.RecordCreditCardTransaction:input_type -> finance.RecordCreditCardTransactionRequest
 	69, // 53: finance.FinanceEngine.PayCreditCardStatement:input_type -> finance.PayCreditCardStatementRequest
 	71, // 54: finance.FinanceEngine.GetCreditCardStatement:input_type -> finance.GetCreditCardStatementRequest
-	2,  // 55: finance.FinanceEngine.HealthCheck:output_type -> finance.HealthResponse
-	4,  // 56: finance.FinanceEngine.CreateTransaction:output_type -> finance.CreateTransactionResponse
-	7,  // 57: finance.FinanceEngine.GetBalance:output_type -> finance.GetBalanceResponse
-	9,  // 58: finance.FinanceEngine.GetAccountSummary:output_type -> finance.GetAccountSummaryResponse
-	14, // 59: finance.FinanceEngine.GetUserAccounts:output_type -> finance.GetUserAccountsResponse
-	16, // 60: finance.FinanceEngine.GetLedgerEntries:output_type -> finance.GetLedgerEntriesResponse
-	64, // 61: finance.FinanceEngine.GetUserTotalCredit:output_type -> finance.GetUserTotalResponse
-	64, // 62: finance.FinanceEngine.GetUserTotalDebit:output_type -> finance.GetUserTotalResponse
-	64, // 63: finance.FinanceEngine.GetUserNetWorth:output_type -> finance.GetUserTotalResponse
-	19, // 64: finance.FinanceEngine.GetRecentTransactions:output_type -> finance.GetRecentTransactionsResponse
-	21, // 65: finance.FinanceEngine.GetTransaction:output_type -> finance.TransactionResponse
-	24, // 66: finance.FinanceEngine.GetUserTransactions:output_type -> finance.GetUserTransactionsResponse
-	49, // 67: finance.FinanceEngine.UpdateTransaction:output_type -> finance.UpdateTransactionResponse
-	51, // 68: finance.FinanceEngine.DeleteTransaction:output_type -> finance.DeleteTransactionResponse
-	27, // 69: finance.FinanceEngine.GetMoneyFlows:output_type -> finance.GetMoneyFlowsResponse
-	32, // 70: finance.FinanceEngine.GetPayables:output_type -> finance.GetPayablesResponse
-	35, // 71: finance.FinanceEngine.CreateInstallments:output_type -> finance.CreateInstallmentsResponse
-	37, // 72: finance.FinanceEngine.UpdateInstallments:output_type -> finance.UpdateInstallmentsResponse
-	39, // 73: finance.FinanceEngine.DeleteInstallments:output_type -> finance.DeleteInstallmentsResponse
-	41, // 74: finance.FinanceEngine.PayInstallment:output_type -> finance.PayInstallmentResponse
-	43, // 75: finance.FinanceEngine.GetLoan:output_type -> finance.LoanDetails
-	45, // 76: finance.FinanceEngine.UpdateLoan:output_type -> finance.UpdateLoanResponse
-	47, // 77: finance.FinanceEngine.DeleteLoan:output_type -> finance.DeleteLoanResponse
-	12, // 78: finance.FinanceEngine.UpdateCreditCard:output_type -> finance.UpdateCreditCardResponse
-	31, // 79: finance.FinanceEngine.SetPaikotLink:output_type -> finance.SetPaikotLinkResponse
-	53, // 80: finance.FinanceEngine.ClearUserTransactions:output_type -> finance.ClearUserTransactionsResponse
-	56, // 81: finance.FinanceEngine.ListBankStatements:output_type -> finance.ListBankStatementsResponse
-	59, // 82: finance.FinanceEngine.ImportBankStatement:output_type -> finance.ImportBankStatementResponse
-	61, // 83: finance.FinanceEngine.ImportLoan:output_type -> finance.ImportLoanResponse
-	66, // 84: finance.FinanceEngine.CreateCreditCard:output_type -> finance.CreateCreditCardResponse
-	68, // 85: finance.FinanceEngine.RecordCreditCardTransaction:output_type -> finance.RecordCreditCardTransactionResponse
-	70, // 86: finance.FinanceEngine.PayCreditCardStatement:output_type -> finance.PayCreditCardStatementResponse
-	72, // 87: finance.FinanceEngine.GetCreditCardStatement:output_type -> finance.GetCreditCardStatementResponse
-	55, // [55:88] is the sub-list for method output_type
-	22, // [22:55] is the sub-list for method input_type
+	73, // 55: finance.FinanceEngine.ResolveUser:input_type -> finance.ResolveUserRequest
+	75, // 56: finance.FinanceEngine.GetProfile:input_type -> finance.GetProfileRequest
+	77, // 57: finance.FinanceEngine.SetStatementName:input_type -> finance.SetStatementNameRequest
+	79, // 58: finance.FinanceEngine.ExportUserData:input_type -> finance.ExportUserDataRequest
+	81, // 59: finance.FinanceEngine.DeleteUser:input_type -> finance.DeleteUserRequest
+	2,  // 60: finance.FinanceEngine.HealthCheck:output_type -> finance.HealthResponse
+	4,  // 61: finance.FinanceEngine.CreateTransaction:output_type -> finance.CreateTransactionResponse
+	7,  // 62: finance.FinanceEngine.GetBalance:output_type -> finance.GetBalanceResponse
+	9,  // 63: finance.FinanceEngine.GetAccountSummary:output_type -> finance.GetAccountSummaryResponse
+	14, // 64: finance.FinanceEngine.GetUserAccounts:output_type -> finance.GetUserAccountsResponse
+	16, // 65: finance.FinanceEngine.GetLedgerEntries:output_type -> finance.GetLedgerEntriesResponse
+	64, // 66: finance.FinanceEngine.GetUserTotalCredit:output_type -> finance.GetUserTotalResponse
+	64, // 67: finance.FinanceEngine.GetUserTotalDebit:output_type -> finance.GetUserTotalResponse
+	64, // 68: finance.FinanceEngine.GetUserNetWorth:output_type -> finance.GetUserTotalResponse
+	19, // 69: finance.FinanceEngine.GetRecentTransactions:output_type -> finance.GetRecentTransactionsResponse
+	21, // 70: finance.FinanceEngine.GetTransaction:output_type -> finance.TransactionResponse
+	24, // 71: finance.FinanceEngine.GetUserTransactions:output_type -> finance.GetUserTransactionsResponse
+	49, // 72: finance.FinanceEngine.UpdateTransaction:output_type -> finance.UpdateTransactionResponse
+	51, // 73: finance.FinanceEngine.DeleteTransaction:output_type -> finance.DeleteTransactionResponse
+	27, // 74: finance.FinanceEngine.GetMoneyFlows:output_type -> finance.GetMoneyFlowsResponse
+	32, // 75: finance.FinanceEngine.GetPayables:output_type -> finance.GetPayablesResponse
+	35, // 76: finance.FinanceEngine.CreateInstallments:output_type -> finance.CreateInstallmentsResponse
+	37, // 77: finance.FinanceEngine.UpdateInstallments:output_type -> finance.UpdateInstallmentsResponse
+	39, // 78: finance.FinanceEngine.DeleteInstallments:output_type -> finance.DeleteInstallmentsResponse
+	41, // 79: finance.FinanceEngine.PayInstallment:output_type -> finance.PayInstallmentResponse
+	43, // 80: finance.FinanceEngine.GetLoan:output_type -> finance.LoanDetails
+	45, // 81: finance.FinanceEngine.UpdateLoan:output_type -> finance.UpdateLoanResponse
+	47, // 82: finance.FinanceEngine.DeleteLoan:output_type -> finance.DeleteLoanResponse
+	12, // 83: finance.FinanceEngine.UpdateCreditCard:output_type -> finance.UpdateCreditCardResponse
+	31, // 84: finance.FinanceEngine.SetPaikotLink:output_type -> finance.SetPaikotLinkResponse
+	53, // 85: finance.FinanceEngine.ClearUserTransactions:output_type -> finance.ClearUserTransactionsResponse
+	56, // 86: finance.FinanceEngine.ListBankStatements:output_type -> finance.ListBankStatementsResponse
+	59, // 87: finance.FinanceEngine.ImportBankStatement:output_type -> finance.ImportBankStatementResponse
+	61, // 88: finance.FinanceEngine.ImportLoan:output_type -> finance.ImportLoanResponse
+	66, // 89: finance.FinanceEngine.CreateCreditCard:output_type -> finance.CreateCreditCardResponse
+	68, // 90: finance.FinanceEngine.RecordCreditCardTransaction:output_type -> finance.RecordCreditCardTransactionResponse
+	70, // 91: finance.FinanceEngine.PayCreditCardStatement:output_type -> finance.PayCreditCardStatementResponse
+	72, // 92: finance.FinanceEngine.GetCreditCardStatement:output_type -> finance.GetCreditCardStatementResponse
+	74, // 93: finance.FinanceEngine.ResolveUser:output_type -> finance.ResolveUserResponse
+	76, // 94: finance.FinanceEngine.GetProfile:output_type -> finance.Profile
+	78, // 95: finance.FinanceEngine.SetStatementName:output_type -> finance.SetStatementNameResponse
+	80, // 96: finance.FinanceEngine.ExportUserData:output_type -> finance.ExportUserDataResponse
+	82, // 97: finance.FinanceEngine.DeleteUser:output_type -> finance.DeleteUserResponse
+	60, // [60:98] is the sub-list for method output_type
+	22, // [22:60] is the sub-list for method input_type
 	22, // [22:22] is the sub-list for extension type_name
 	22, // [22:22] is the sub-list for extension extendee
 	0,  // [0:22] is the sub-list for field type_name
@@ -5170,7 +5684,7 @@ func file_finance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_proto_rawDesc), len(file_finance_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   72,
+			NumMessages:   82,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

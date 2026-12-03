@@ -62,11 +62,13 @@ func NewPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	return pgxpool.NewWithConfig(ctx, cfg)
 }
 
-// CheckNoRLSBypass fails when the pool's role would ignore row-level security.
-func CheckNoRLSBypass(ctx context.Context, pool *pgxpool.Pool) error {
+// CheckNoRLSBypass fails when the role behind q (a pool or a transaction) would ignore row-level security.
+func CheckNoRLSBypass(ctx context.Context, q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}) error {
 	var user string
 	var bypass bool
-	if err := pool.QueryRow(ctx, `SELECT current_user::text, rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user`).Scan(&user, &bypass); err != nil {
+	if err := q.QueryRow(ctx, `SELECT current_user::text, rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user`).Scan(&user, &bypass); err != nil {
 		return err
 	}
 	if bypass {

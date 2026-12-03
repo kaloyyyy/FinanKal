@@ -17,6 +17,7 @@ import (
 	"github.com/kaloy/finankal/engine-go/internal/loan"
 	"github.com/kaloy/finankal/engine-go/internal/schedule"
 	"github.com/kaloy/finankal/engine-go/internal/statement"
+	"github.com/kaloy/finankal/engine-go/internal/users"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -98,6 +99,7 @@ func main() {
 		scheduleService,
 		statement.NewService(ledgerRepo, redisClient),
 		loan.NewService(dbConn, redisClient),
+		users.NewService(dbConn, redisClient),
 	)
 
 	lis, err := net.Listen("tcp", ":50051")

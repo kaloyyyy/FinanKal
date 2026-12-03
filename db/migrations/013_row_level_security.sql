@@ -18,6 +18,18 @@ CREATE OR REPLACE FUNCTION app_user_id() RETURNS uuid
     LANGUAGE sql STABLE
 AS $$ SELECT NULLIF(current_setting('app.user_id', true), '')::uuid $$;
 
+-- The engine finds or creates the signed-in user before it knows who they are, so this runs as the table owner
+-- (it bypasses row-level security) and is the only way the engine role can insert into users.
+CREATE OR REPLACE FUNCTION resolve_user(p_subject text, p_email text, p_name text)
+RETURNS TABLE (user_id uuid, disabled boolean) LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  INSERT INTO users (name, username, auth_subject, email)
+  VALUES (COALESCE(NULLIF(p_name, ''), NULLIF(p_email, ''), p_subject), p_subject, p_subject, NULLIF(p_email, ''))
+  ON CONFLICT DO NOTHING;
+  SELECT id, disabled_at IS NOT NULL FROM users WHERE auth_subject = p_subject;
+$$;
+REVOKE ALL ON FUNCTION resolve_user(text, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION resolve_user(text, text, text) TO finankal_app;
+
 -- One policy per table. Rows without their own user_id follow the parent rows the user can already see.
 DO $$
 DECLARE
