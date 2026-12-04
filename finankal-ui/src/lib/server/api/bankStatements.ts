@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080";
+import { api } from "./client";
 
 export const BANKS = [
     { value: "GCASH", label: "GCash" },
@@ -45,12 +45,8 @@ export interface BankStatement {
 }
 
 /** GET /api/bank-statements?userId=... (oldest period first) */
-export async function getBankStatements(userId: string): Promise<BankStatement[]> {
-    const response = await fetch(`${API_URL}/api/bank-statements?userId=${encodeURIComponent(userId)}`);
-    if (!response.ok) {
-        throw new Error(`Couldn't load statements (${response.status})`);
-    }
-    return response.json();
+export function getBankStatements(userId: string): Promise<BankStatement[]> {
+    return api<BankStatement[]>(`/api/bank-statements?userId=${encodeURIComponent(userId)}`);
 }
 
 /**
@@ -84,22 +80,5 @@ export async function importBankStatements(payload: {
         body.set("replace", "true");
     }
 
-    const response = await fetch(`${API_URL}/api/bank-statements/import`, {
-        method: "POST",
-        body
-    });
-
-    if (!response.ok) {
-        // Spring's GlobalExceptionHandler returns { message }; 400s carry a user-readable reason.
-        const error = await response.json().catch(() => null);
-        throw new StatementImportError(response.status, error?.message ?? "The statements couldn't be imported.");
-    }
-
-    return response.json();
-}
-
-export class StatementImportError extends Error {
-    constructor(public status: number, message: string) {
-        super(message);
-    }
+    return api<StatementImportResult[]>("/api/bank-statements/import", { method: "POST", body });
 }

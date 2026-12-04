@@ -2,7 +2,8 @@ import { fail } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 
 import { getUserAccounts } from "$lib/server/api/accounts";
-import { BANKS, StatementImportError, getBankStatements, importBankStatements, type Bank } from "$lib/server/api/bankStatements";
+import { ApiError } from "$lib/server/api/client";
+import { BANKS, getBankStatements, importBankStatements, type Bank } from "$lib/server/api/bankStatements";
 import { statementChecklist } from "$lib/utils/statementChecklist";
 
 const USER_ID = "bcc539f6-fc94-4a2e-9ce6-3c03c0560204";
@@ -50,7 +51,7 @@ export const actions: Actions = {
         } catch (error) {
             console.error("Statement import failed:", error);
 
-            if (error instanceof StatementImportError && error.status === 400) {
+            if (error instanceof ApiError && error.status === 400) {
                 return fail(400, { error: error.message });
             }
             return fail(500, { error: "The statements couldn't be imported. Check that the API is running and try again." });

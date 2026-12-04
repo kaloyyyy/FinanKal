@@ -1,4 +1,5 @@
 import { error, fail, redirect } from "@sveltejs/kit";
+import { ApiError } from "$lib/server/api/client";
 import { deleteLoan, getAccount, getLedgerEntries, getLoanDetails, getUserAccounts, updateCreditCard, updateLoanDetails } from "$lib/server/api/accounts";
 import { createInstallments, deleteInstallments, getPayables, payCardInstallment, updateInstallments } from "$lib/server/api/payables";
 import { createTransaction, deleteTransaction, getTransaction, getUserTransactions } from "$lib/server/api/transactions";
@@ -284,12 +285,6 @@ export const actions: Actions = {
 
 /** The engine's reason for a rejected schedule (the API answers 400 with it), or a generic one. */
 function reason(e: unknown, fallback = "Couldn't save the installments. Check that the API and engine are running."): string {
-    try {
-        const message = (e as Error).message;
-        const body = JSON.parse(message.slice(message.indexOf("{")));
-        if (body.status === 400 && body.message) return String(body.message).replace(/^invalid (?:schedule|transaction|request): /, "");
-    } catch {
-        // not a JSON error body
-    }
-    return fallback;
+    const body = e instanceof ApiError ? (e.body as { status?: number; message?: string } | null) : null;
+    return body?.status === 400 && body.message ? String(body.message).replace(/^invalid (?:schedule|transaction|request): /, "") : fallback;
 }

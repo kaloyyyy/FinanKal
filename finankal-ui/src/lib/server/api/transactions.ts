@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080";
+import { ApiError, api } from "./client";
 
 /**
  * Create a new double-entry transaction.
@@ -13,26 +13,7 @@ export async function createTransaction(userId: string, payload: {
         type: "DEBIT" | "CREDIT";
     }[];
 }): Promise<{ id: string }> {
-    const response = await fetch(
-        `${API_URL}/api/transactions?userId=${encodeURIComponent(userId)}`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        }
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        throw new Error(
-            `Spring API returned ${response.status}: ${errorText}`
-        );
-    }
-
-    return response.json();
+    return api<{ id: string }>(`/api/transactions?userId=${encodeURIComponent(userId)}`, { method: "POST", body: JSON.stringify(payload) });
 }
 
 
@@ -61,19 +42,7 @@ export async function getRecentTransactions(
 
     const safeLimit = Math.min(Math.max(limit, 1), 20);
 
-    const response = await fetch(
-        `${API_URL}/api/users/${userId}/transactions/recent?limit=${safeLimit}`
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        throw new Error(
-            `Failed to fetch recent transactions: ${response.status}: ${errorText}`
-        );
-    }
-
-    return response.json();
+    return api<RecentTransaction[]>(`/api/users/${userId}/transactions/recent?limit=${safeLimit}`);
 }
 
 
@@ -120,19 +89,7 @@ export async function getUserTransactions(
     offset = 0
 ): Promise<TransactionsResponse> {
 
-    const response = await fetch(
-        `${API_URL}/api/users/${userId}/transactions?limit=${limit}&offset=${offset}`
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        throw new Error(
-            `Failed to fetch transactions: ${response.status}: ${errorText}`
-        );
-    }
-
-    return response.json();
+    return api<TransactionsResponse>(`/api/users/${userId}/transactions?limit=${limit}&offset=${offset}`);
 }
 
 
@@ -145,20 +102,7 @@ export async function clearUserTransactions(
     userId: string
 ): Promise<{ deletedTransactions: number }> {
 
-    const response = await fetch(
-        `${API_URL}/api/users/${userId}/transactions`,
-        { method: "DELETE" }
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        throw new Error(
-            `Failed to clear transactions: ${response.status}: ${errorText}`
-        );
-    }
-
-    return response.json();
+    return api<{ deletedTransactions: number }>(`/api/users/${userId}/transactions`, { method: "DELETE" });
 }
 
 
@@ -177,18 +121,10 @@ export async function updateTransaction(
         entries: { id: string; accountId: string; amount: number; type: "DEBIT" | "CREDIT" }[];
     }
 ): Promise<void> {
-    const response = await fetch(
-        `${API_URL}/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`,
-        {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        }
-    );
-    if (!response.ok) {
-        throw new Error(await rejection(response, "Couldn't save the transaction."));
-    }
+    await api<void>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`, { method: "PUT", body: JSON.stringify(payload) })
+        .catch((e) => rejection(e, "Couldn't save the transaction."));
 }
+
 
 
 /**
@@ -197,19 +133,16 @@ export async function updateTransaction(
  * DELETE /api/transactions/{id}?userId=...
  */
 export async function deleteTransaction(userId: string, transactionId: string): Promise<void> {
-    const response = await fetch(
-        `${API_URL}/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`,
-        { method: "DELETE" }
-    );
-    if (!response.ok) {
-        throw new Error(await rejection(response, "Couldn't delete the transaction."));
-    }
+    await api<void>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`, { method: "DELETE" })
+        .catch((e) => rejection(e, "Couldn't delete the transaction."));
 }
 
-/** Spring's GlobalExceptionHandler answers 400s with { message }: a reason the user can read. */
-async function rejection(response: Response, fallback: string): Promise<string> {
-    const body = await response.json().catch(() => null);
-    return response.status === 400 && body?.message ? String(body.message).replace(/^invalid transaction: /, "") : fallback;
+
+/** Spring's GlobalExceptionHandler answers 400s with { message }: a reason the user can read. Other errors (a sign-in redirect) pass through. */
+function rejection(e: unknown, fallback: string): never {
+    if (!(e instanceof ApiError)) throw e;
+    const message = (e.body as { message?: string } | null)?.message;
+    throw new Error(e.status === 400 && message ? message.replace(/^invalid transaction: /, "") : fallback);
 }
 
 
@@ -223,17 +156,5 @@ export async function getTransaction(
     transactionId: string
 ): Promise<Transaction> {
 
-    const response = await fetch(
-        `${API_URL}/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        throw new Error(
-            `Failed to fetch transaction: ${response.status}: ${errorText}`
-        );
-    }
-
-    return response.json();
+    return api<Transaction>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`);
 }

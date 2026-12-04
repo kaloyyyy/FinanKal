@@ -1,0 +1,68 @@
+# Auth0 setup (owner runbook)
+
+Do this once per tenant, then fill `finankal-ui/.env` from `finankal-ui/.env.example`.
+`ORIGIN` below is the UI's public address, for example `https://finankal.example.ts.net`.
+
+## 1. Tenants
+
+Create two tenants: one for dev, one for prod. Repeat the steps below in each, with that environment's `ORIGIN`.
+
+## 2. Regular Web Application
+
+Applications > Create Application > Regular Web Applications.
+
+- Allowed Callback URLs: `ORIGIN/auth/callback`
+- Allowed Logout URLs: `ORIGIN`
+- Copy Domain, Client ID and Client Secret into `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`.
+- Advanced > Grant Types: Authorization Code and Refresh Token.
+- Refresh Token Rotation: on. Reuse Interval: 10 s.
+- Refresh Token Expiration: absolute lifetime 7 days (604800 s). Inactivity expiration may stay off.
+
+## 3. API
+
+Applications > APIs > Create API.
+
+- Identifier (audience): for example `https://api.finankal`. Put it in `AUTH0_AUDIENCE` and in Spring's audience setting.
+- Signing algorithm: RS256.
+- Access Token Lifetime: 3600 s.
+- Allow Offline Access: on (this is what issues refresh tokens).
+
+## 4. Tenant security
+
+- Authentication > Database: require email verification (users who have not verified get `email_not_verified` from the API).
+- Security > Attack Protection: Bot Detection on, Brute-Force Protection on.
+- Multi-factor: optional (Security > Multi-factor Auth, policy "Never" or "Adaptive"; users may enroll).
+
+## 5. Action: put the claims in the access token
+
+Actions > Library > Build Custom > trigger "Login / Post Login", then deploy it and add it to the Login flow.
+
+```js
+exports.onExecutePostLogin = async (event, api) => {
+  const ns = 'https://finankal/';
+  api.accessToken.setCustomClaim(ns + 'email', event.user.email);
+  api.accessToken.setCustomClaim(ns + 'email_verified', event.user.email_verified);
+  api.accessToken.setCustomClaim(ns + 'name', event.user.name);
+};
+```
+
+## 6. Machine-to-machine app (account deletion)
+
+Applications > Create Application > Machine to Machine, authorized for the Auth0 Management API with only the `delete:users` permission. Spring uses its client id and secret to delete a user in Auth0.
+
+## 7. Disabling a user
+
+Both, in this order:
+
+1. `UPDATE users SET disabled_at = now() WHERE id = '<user id>';`
+2. Auth0 dashboard > User Management > Users > the user > Actions > Block.
+
+The database change stops them at once; the block stops new sign-ins.
+
+## 8. Free-tier limits
+
+Limits change. Before relying on this, check the current Auth0 pricing page for monthly active users, the number of tenants, social/enterprise connection limits and rate limits, and confirm both tenants fit.
+
+## Local `.env`
+
+`AUTH_SECRET` is base64 of 32 random bytes (`openssl rand -base64 32`). `.env` is git-ignored; never commit it.
