@@ -1,3 +1,7 @@
+spring:
+  config:
+    import: optional:file:.env[.properties] # dev.sh runs Spring from the repo root and does not load .env
+
 grpc:
   client:
     host: localhost
