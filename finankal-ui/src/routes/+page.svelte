@@ -30,7 +30,7 @@
 
     {#if data.netPosition}
         <div class="max-lg:order-2 lg:col-span-12">
-            <PayablesCard {...data.netPosition} accounts={data.accounts} userId={data.userId} paikotError={form?.paikotError} />
+            <PayablesCard {...data.netPosition} accounts={data.accounts} paikotError={form?.paikotError} />
         </div>
     {/if}
 

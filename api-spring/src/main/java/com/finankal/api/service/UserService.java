@@ -13,7 +13,6 @@ import com.finankal.api.finance.FinanceEngineGrpc;
 import com.finankal.api.finance.FinanceProtos;
 import com.finankal.api.mapper.AccountMapper;
 import com.finankal.api.mapper.TransactionMapper;
-import io.grpc.StatusRuntimeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -83,11 +82,10 @@ public class UserService {
                 .setCardId(link.cardId() == null ? "" : link.cardId())
                 .setFeePercent(link.feePercent() == null ? "" : link.feePercent().toPlainString())
                 .build();
-        try { financeEngineStub.setPaikotLink(request); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.setPaikotLink(request);
     }
 
-    /** Records a loan's repayment schedule and returns its id. Rejected schedules throw IllegalArgumentException (400). */
+    /** Records a loan's repayment schedule and returns its id. */
     public String createInstallments(UUID userId, CreateInstallmentsRequestDto dto) {
         FinanceProtos.CreateInstallmentsRequest.Builder request = FinanceProtos.CreateInstallmentsRequest.newBuilder()
                 .setUserId(userId.toString())
@@ -101,14 +99,7 @@ public class UserService {
                         .setAmount(i.amount() == null ? "" : i.amount().toPlainString()));
             }
         }
-        try {
-            return financeEngineStub.createInstallments(request.build()).getScheduleId();
-        } catch (StatusRuntimeException e) {
-            if (e.getStatus().getCode() == io.grpc.Status.Code.INVALID_ARGUMENT) {
-                throw new IllegalArgumentException(e.getStatus().getDescription());
-            }
-            throw e;
-        }
+        return financeEngineStub.createInstallments(request.build()).getScheduleId();
     }
 
     public void updateInstallments(UUID userId, UUID scheduleId, CreateInstallmentsRequestDto dto) {
@@ -120,26 +111,21 @@ public class UserService {
                 .setMonthlyRatePercent(dto.monthlyRatePercent() == null ? "" : dto.monthlyRatePercent().toPlainString());
         if (dto.installments() != null) for (var i : dto.installments()) b.addInstallments(FinanceProtos.Installment.newBuilder()
                 .setDueDate(i.dueDate() == null ? "" : i.dueDate()).setAmount(i.amount() == null ? "" : i.amount().toPlainString()));
-        try { financeEngineStub.updateInstallments(b.build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.updateInstallments(b.build());
     }
 
     public void deleteInstallments(UUID userId, UUID scheduleId) {
-        try { financeEngineStub.deleteInstallments(FinanceProtos.DeleteInstallmentsRequest.newBuilder().setUserId(userId.toString()).setScheduleId(scheduleId.toString()).build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.deleteInstallments(FinanceProtos.DeleteInstallmentsRequest.newBuilder().setUserId(userId.toString()).setScheduleId(scheduleId.toString()).build());
     }
 
     public void payInstallment(UUID userId, UUID occurrenceId, UUID transactionId) {
         var request = FinanceProtos.PayInstallmentRequest.newBuilder().setUserId(userId.toString()).setOccurrenceId(occurrenceId.toString());
         if (transactionId != null) request.setTransactionId(transactionId.toString());
-        try { financeEngineStub.payInstallment(request.build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.payInstallment(request.build());
     }
 
     public LoanDetailsDto getLoan(UUID userId, UUID accountId) {
-        FinanceProtos.LoanDetails d;
-        try { d = financeEngineStub.getLoan(FinanceProtos.GetLoanRequest.newBuilder().setUserId(userId.toString()).setAccountId(accountId.toString()).build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        FinanceProtos.LoanDetails d = financeEngineStub.getLoan(FinanceProtos.GetLoanRequest.newBuilder().setUserId(userId.toString()).setAccountId(accountId.toString()).build());
         return new LoanDetailsDto(d.getAccountId(),d.getName(),d.getBookedOn(),new BigDecimal(d.getDailyRate()),d.getPrincipalOn(),new BigDecimal(d.getPrincipal()),new BigDecimal(d.getPrincipalLeft()),new BigDecimal(d.getScheduledLeft()));
     }
 
@@ -147,30 +133,19 @@ public class UserService {
         var d=FinanceProtos.LoanDetails.newBuilder().setAccountId(dto.accountId()).setName(dto.name())
                 .setBookedOn(dto.bookedOn()).setDailyRate(dto.dailyRate().toPlainString())
                 .setPrincipalOn(dto.principalOn()).setPrincipal(dto.principal().toPlainString()).build();
-        try { financeEngineStub.updateLoan(FinanceProtos.UpdateLoanRequest.newBuilder().setUserId(userId.toString()).setLoan(d).build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.updateLoan(FinanceProtos.UpdateLoanRequest.newBuilder().setUserId(userId.toString()).setLoan(d).build());
     }
 
     public void deleteLoan(UUID userId, UUID accountId) {
-        try { financeEngineStub.deleteLoan(FinanceProtos.DeleteLoanRequest.newBuilder().setUserId(userId.toString()).setAccountId(accountId.toString()).build()); }
-        catch (StatusRuntimeException e) { throw apiError(e); }
+        financeEngineStub.deleteLoan(FinanceProtos.DeleteLoanRequest.newBuilder().setUserId(userId.toString()).setAccountId(accountId.toString()).build());
     }
 
     public void updateCreditCard(UUID userId, UUID accountId, CreditCardTermsDto dto) {
         if (dto.creditLimit() == null || dto.dueRule() == null || dto.statementShift() == null) throw new IllegalArgumentException("Card details are incomplete");
-        try {
-            financeEngineStub.updateCreditCard(FinanceProtos.UpdateCreditCardRequest.newBuilder()
-                    .setUserId(userId.toString()).setAccountId(accountId.toString())
-                    .setCreditLimit(dto.creditLimit().toPlainString()).setBillingDay(dto.billingDay())
-                    .setPaymentDueDays(dto.paymentDueDays()).setDueRule(dto.dueRule()).setStatementShift(dto.statementShift()).build());
-        } catch (StatusRuntimeException e) { throw apiError(e); }
-    }
-
-    private static RuntimeException apiError(StatusRuntimeException e) {
-        return switch (e.getStatus().getCode()) {
-            case INVALID_ARGUMENT, NOT_FOUND, FAILED_PRECONDITION -> new IllegalArgumentException(e.getStatus().getDescription());
-            default -> e;
-        };
+        financeEngineStub.updateCreditCard(FinanceProtos.UpdateCreditCardRequest.newBuilder()
+                .setUserId(userId.toString()).setAccountId(accountId.toString())
+                .setCreditLimit(dto.creditLimit().toPlainString()).setBillingDay(dto.billingDay())
+                .setPaymentDueDays(dto.paymentDueDays()).setDueRule(dto.dueRule()).setStatementShift(dto.statementShift()).build());
     }
 
     public BigDecimal getUserTotalCredit(String userId) {

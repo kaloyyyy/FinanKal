@@ -1,4 +1,4 @@
-import { fail } from "@sveltejs/kit";
+import { fail, isRedirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { setPaikotLink } from "$lib/server/api/payables";
 import { getUserFinancialSummary } from "$lib/server/api/users";
@@ -8,30 +8,30 @@ import { formatDate, formatMonth } from "$lib/utils/date";
 import { loadNetPositions } from "$lib/server/netPosition";
 
 
-const USER_ID =
-    "bcc539f6-fc94-4a2e-9ce6-3c03c0560204";
 
 
 export const load: PageServerLoad = async () => {
 
     const [summary, recentTransactions, accounts] = await Promise.all([
-        getUserFinancialSummary(USER_ID),
-        getRecentTransactions(USER_ID, 5),
-        getUserAccounts(USER_ID)
+        getUserFinancialSummary(),
+        getRecentTransactions(5),
+        getUserAccounts()
     ]);
 
     const [netWorth, flowHistory, netPosition] = await Promise.all([
         loadNetWorthHistory(accounts).catch((error) => {
+            if (isRedirect(error)) throw error;
             console.error("Net worth history failed to load:", error);
             return { netWorthHistory: [], netWorthWeekly: [], netWorthDaily: [] };
         }),
         loadFlowHistory(accounts).catch((error) => {
+            if (isRedirect(error)) throw error;
             console.error("Gains history failed to load:", error);
             return { gainsHistory: [], weeklyGains: [], dailyGains: [] };
         }),
-        loadNetPositions(USER_ID, accounts)
+        loadNetPositions(accounts)
     ]);
-    return { summary, recentTransactions, accounts, ...netWorth, ...flowHistory, userId: USER_ID, netPosition };
+    return { summary, recentTransactions, accounts, ...netWorth, ...flowHistory, netPosition };
 };
 
 const MANILA = 8 * 60 * 60 * 1000;
@@ -73,7 +73,7 @@ const lastWeeks = (n: number) => {
  */
 async function loadFlowHistory(accounts: { id: string; name: string; type: string }[]) {
     const flows = accounts.filter((a) => a.type === "INCOME" || a.type === "EXPENSE");
-    const ledgers = await Promise.all(flows.map((a) => getLedgerEntries(USER_ID, a.id)));
+    const ledgers = await Promise.all(flows.map((a) => getLedgerEntries(a.id)));
     const gained = new Map<string, number>(), lost = new Map<string, number>();
     const gainedWeekly = new Map<string, number>(), lostWeekly = new Map<string, number>();
     const gainedDaily = new Map<string, number>(), lostDaily = new Map<string, number>();
@@ -114,7 +114,7 @@ async function loadFlowHistory(accounts: { id: string; name: string; type: strin
  */
 async function loadNetWorthHistory(accounts: { id: string; type: string }[]) {
     const ledgers = await Promise.all(
-        accounts.filter((a) => ["ASSET", "LIABILITY", "CREDIT_CARD"].includes(a.type)).map((a) => getLedgerEntries(USER_ID, a.id))
+        accounts.filter((a) => ["ASSET", "LIABILITY", "CREDIT_CARD"].includes(a.type)).map((a) => getLedgerEntries(a.id))
     );
     const entries = ledgers.flat();
     const series = (keyOf: (createdAt?: string) => string | null, keys: string[]) => {
@@ -147,8 +147,8 @@ export const actions: Actions = {
         const cardId = fields.get("cardId");
         if (typeof accountId !== "string" || !accountId) return fail(400, { paikotError: "Choose the loan or card to pay." });
         try {
-            await setPaikotLink(USER_ID, accountId, typeof cardId === "string" && cardId ? cardId : null, Number(fields.get("feePercent")) || 0);
-        } catch (e) {
+            await setPaikotLink(accountId, typeof cardId === "string" && cardId ? cardId : null, Number(fields.get("feePercent")) || 0);
+        } catch (e) { if (isRedirect(e)) throw e;
             console.error("Saving the paikot link failed:", e);
             return fail(400, { paikotError: "Couldn't save the link. Pay a loan or card with a different card, at a fee of 0 to 100%." });
         }

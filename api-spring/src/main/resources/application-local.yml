@@ -1,3 +1,9 @@
 grpc:
   client:
     host: localhost
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

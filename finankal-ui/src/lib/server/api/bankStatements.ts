@@ -44,9 +44,9 @@ export interface BankStatement {
     importedAt: string;
 }
 
-/** GET /api/bank-statements?userId=... (oldest period first) */
-export function getBankStatements(userId: string): Promise<BankStatement[]> {
-    return api<BankStatement[]>(`/api/bank-statements?userId=${encodeURIComponent(userId)}`);
+/** GET /api/bank-statements (oldest period first) */
+export function getBankStatements(): Promise<BankStatement[]> {
+    return api<BankStatement[]>(`/api/bank-statements`);
 }
 
 /**
@@ -55,7 +55,6 @@ export function getBankStatements(userId: string): Promise<BankStatement[]> {
  */
 export async function importBankStatements(payload: {
     files: File[];
-    userId: string;
     bank?: Bank;
     sourceAccountId?: string;
     password?: string;
@@ -66,7 +65,6 @@ export async function importBankStatements(payload: {
     for (const file of payload.files) {
         body.append("files", file);
     }
-    body.set("userId", payload.userId);
     if (payload.bank) {
         body.set("bank", payload.bank);
     }

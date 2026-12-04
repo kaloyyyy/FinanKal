@@ -3,7 +3,7 @@ import { ApiError, api } from "./client";
 /**
  * Create a new double-entry transaction.
  */
-export async function createTransaction(userId: string, payload: {
+export async function createTransaction(payload: {
     description: string;
     /** yyyy-MM-dd; omitted = now */
     date?: string;
@@ -13,14 +13,14 @@ export async function createTransaction(userId: string, payload: {
         type: "DEBIT" | "CREDIT";
     }[];
 }): Promise<{ id: string }> {
-    return api<{ id: string }>(`/api/transactions?userId=${encodeURIComponent(userId)}`, { method: "POST", body: JSON.stringify(payload) });
+    return api<{ id: string }>(`/api/transactions`, { method: "POST", body: JSON.stringify(payload) });
 }
 
 
 /**
  * Recent transaction returned by:
  *
- * GET /api/users/{userId}/transactions/recent
+ * GET /api/me/transactions/recent
  */
 export type RecentTransaction = {
     id: string;
@@ -36,13 +36,12 @@ export type RecentTransaction = {
  * Get the most recent transactions for a user.
  */
 export async function getRecentTransactions(
-    userId: string,
     limit = 5
 ): Promise<RecentTransaction[]> {
 
     const safeLimit = Math.min(Math.max(limit, 1), 20);
 
-    return api<RecentTransaction[]>(`/api/users/${userId}/transactions/recent?limit=${safeLimit}`);
+    return api<RecentTransaction[]>(`/api/me/transactions/recent?limit=${safeLimit}`);
 }
 
 
@@ -64,7 +63,7 @@ export type TransactionEntry = {
 /**
  * Transaction returned by:
  *
- * GET /api/users/{userId}/transactions
+ * GET /api/me/transactions
  */
 export interface Transaction {
     id: string;
@@ -84,35 +83,31 @@ export interface TransactionsResponse {
  * Get all transactions for a user.
  */
 export async function getUserTransactions(
-    userId: string,
     limit = 50,
     offset = 0
 ): Promise<TransactionsResponse> {
 
-    return api<TransactionsResponse>(`/api/users/${userId}/transactions?limit=${limit}&offset=${offset}`);
+    return api<TransactionsResponse>(`/api/me/transactions?limit=${limit}&offset=${offset}`);
 }
 
 
 /**
  * Delete all of a user's transactions. Accounts are kept.
  *
- * DELETE /api/users/{userId}/transactions
+ * DELETE /api/me/transactions
  */
-export async function clearUserTransactions(
-    userId: string
-): Promise<{ deletedTransactions: number }> {
+export async function clearUserTransactions(): Promise<{ deletedTransactions: number }> {
 
-    return api<{ deletedTransactions: number }>(`/api/users/${userId}/transactions`, { method: "DELETE" });
+    return api<{ deletedTransactions: number }>(`/api/me/transactions`, { method: "DELETE" });
 }
 
 
 /**
  * Edit a transaction: its description, day and every entry (by id) with its account and amount.
  *
- * PUT /api/transactions/{id}?userId=...
+ * PUT /api/transactions/{id}
  */
 export async function updateTransaction(
-    userId: string,
     transactionId: string,
     payload: {
         description: string;
@@ -121,7 +116,7 @@ export async function updateTransaction(
         entries: { id: string; accountId: string; amount: number; type: "DEBIT" | "CREDIT" }[];
     }
 ): Promise<void> {
-    await api<void>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`, { method: "PUT", body: JSON.stringify(payload) })
+    await api<void>(`/api/transactions/${transactionId}`, { method: "PUT", body: JSON.stringify(payload) })
         .catch((e) => rejection(e, "Couldn't save the transaction."));
 }
 
@@ -130,10 +125,10 @@ export async function updateTransaction(
 /**
  * Delete a transaction.
  *
- * DELETE /api/transactions/{id}?userId=...
+ * DELETE /api/transactions/{id}
  */
-export async function deleteTransaction(userId: string, transactionId: string): Promise<void> {
-    await api<void>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`, { method: "DELETE" })
+export async function deleteTransaction(transactionId: string): Promise<void> {
+    await api<void>(`/api/transactions/${transactionId}`, { method: "DELETE" })
         .catch((e) => rejection(e, "Couldn't delete the transaction."));
 }
 
@@ -149,12 +144,11 @@ function rejection(e: unknown, fallback: string): never {
 /**
  * Get a specific transaction.
  *
- * GET /api/transactions/{id}?userId=...
+ * GET /api/transactions/{id}
  */
 export async function getTransaction(
-    userId: string,
     transactionId: string
 ): Promise<Transaction> {
 
-    return api<Transaction>(`/api/transactions/${transactionId}?userId=${encodeURIComponent(userId)}`);
+    return api<Transaction>(`/api/transactions/${transactionId}`);
 }

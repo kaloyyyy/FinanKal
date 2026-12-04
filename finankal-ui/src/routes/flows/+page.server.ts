@@ -3,7 +3,6 @@ import type { PageServerLoad } from "./$types";
 import { getUserAccounts } from "$lib/server/api/accounts";
 import { getMoneyFlows } from "$lib/server/api/flows";
 
-const USER_ID = "bcc539f6-fc94-4a2e-9ce6-3c03c0560204";
 
 export const load: PageServerLoad = async ({ url }) => {
     // ?month=2026-10 limits to one month; no month = all time.
@@ -12,7 +11,7 @@ export const load: PageServerLoad = async ({ url }) => {
     const from = month ? `${month}-01` : undefined;
     const to = month ? new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) : undefined; // last day of the month
 
-    const [accounts, flows] = await Promise.all([getUserAccounts(USER_ID), getMoneyFlows(USER_ID, from, to)]);
+    const [accounts, flows] = await Promise.all([getUserAccounts(), getMoneyFlows(from, to)]);
 
     // The last 12 months, newest first, for the picker (Philippine calendar).
     const now = new Date(Date.now() + 8 * 60 * 60 * 1000);

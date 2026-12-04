@@ -1,10 +1,10 @@
 import { api } from "./client";
 
-export async function getUserFinancialSummary(userId: string) {
+export async function getUserFinancialSummary() {
     const [totalCredit, totalDebit, netWorth] = await Promise.all([
-        api<number>(`/api/users/${userId}/total-credit`),
-        api<number>(`/api/users/${userId}/total-debit`),
-        api<number>(`/api/users/${userId}/net-worth`)
+        api<number>(`/api/me/total-credit`),
+        api<number>(`/api/me/total-debit`),
+        api<number>(`/api/me/net-worth`)
     ]);
 
     return {

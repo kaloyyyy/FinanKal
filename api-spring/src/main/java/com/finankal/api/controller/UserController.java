@@ -9,6 +9,7 @@ import com.finankal.api.dto.PayableDto;
 import com.finankal.api.dto.RecentTransactionDto;
 import com.finankal.api.dto.TransactionDto;
 import com.finankal.api.dto.TransactionPageDto;
+import com.finankal.api.security.UserFilter;
 import com.finankal.api.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/me")
 public class UserController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);
@@ -31,56 +32,56 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @GetMapping("/{userId}/accounts")
+    @GetMapping("/accounts")
     public ResponseEntity<List<AccountDto>> getUserAccounts(
-            @PathVariable UUID userId
+            @RequestAttribute(UserFilter.USER_ID) UUID userId
     ) {
         return ResponseEntity.ok(
                 userService.getUserAccounts(userId)
         );
     }
 
-    @GetMapping("/{id}/total-credit")
-    public ResponseEntity<BigDecimal> getUserTotalCredit(@PathVariable UUID id) {
-        logger.info("Fetching total credit for user: {}", id);
-        BigDecimal total = userService.getUserTotalCredit(id.toString());
-        logger.info("Successfully fetched total credit for user: {} - Total: {}", id, total);
+    @GetMapping("/total-credit")
+    public ResponseEntity<BigDecimal> getUserTotalCredit(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        logger.info("Fetching total credit for user: {}", userId);
+        BigDecimal total = userService.getUserTotalCredit(userId.toString());
+        logger.info("Successfully fetched total credit for user: {} - Total: {}", userId, total);
         return ResponseEntity.ok(total);
     }
 
-    @GetMapping("/{id}/total-debit")
-    public ResponseEntity<BigDecimal> getUserTotalDebit(@PathVariable UUID id) {
-        logger.info("Fetching total debit for user: {}", id);
-        BigDecimal total = userService.getUserTotalDebit(id.toString());
-        logger.info("Successfully fetched total debit for user: {} - Total: {}", id, total);
+    @GetMapping("/total-debit")
+    public ResponseEntity<BigDecimal> getUserTotalDebit(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        logger.info("Fetching total debit for user: {}", userId);
+        BigDecimal total = userService.getUserTotalDebit(userId.toString());
+        logger.info("Successfully fetched total debit for user: {} - Total: {}", userId, total);
         return ResponseEntity.ok(total);
     }
 
-    @GetMapping("/{id}/net-worth")
-    public ResponseEntity<BigDecimal> getUserNetWorth(@PathVariable UUID id) {
-        logger.info("Fetching net worth for user: {}", id);
-        BigDecimal total = userService.getUserNetWorth(id.toString());
-        logger.info("Successfully fetched net worth for user: {} - Total: {}", id, total);
+    @GetMapping("/net-worth")
+    public ResponseEntity<BigDecimal> getUserNetWorth(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        logger.info("Fetching net worth for user: {}", userId);
+        BigDecimal total = userService.getUserNetWorth(userId.toString());
+        logger.info("Successfully fetched net worth for user: {} - Total: {}", userId, total);
         return ResponseEntity.ok(total);
     }
 
-    @GetMapping("/{id}/transactions/recent")
+    @GetMapping("/transactions/recent")
     public List<RecentTransactionDto> getRecentTransactions(
-            @PathVariable UUID id,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestParam(defaultValue = "5") int limit
     ) {
 
         int safeLimit = Math.clamp(limit, 1, 20);
 
         return userService.getRecentTransactions(
-                id,
+                userId,
                 safeLimit
         );
     }
 
-    @GetMapping("/{userId}/transactions")
+    @GetMapping("/transactions")
     public ResponseEntity<TransactionPageDto> getUserTransactions(
-            @PathVariable UUID userId,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "0") int offset
     ) {
@@ -107,10 +108,10 @@ public class UserController {
     /**
      * Delete all of the user's transactions. Accounts are kept and their balances return to zero.
      *
-     * DELETE /api/users/{userId}/transactions
+     * DELETE /api/me/transactions
      */
-    @DeleteMapping("/{userId}/transactions")
-    public ResponseEntity<Map<String, Long>> clearUserTransactions(@PathVariable UUID userId) {
+    @DeleteMapping("/transactions")
+    public ResponseEntity<Map<String, Long>> clearUserTransactions(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
         long deleted = userService.clearUserTransactions(userId);
 
         logger.warn("Cleared {} transactions for user: {}", deleted, userId);
@@ -118,16 +119,16 @@ public class UserController {
         return ResponseEntity.ok(Map.of("deletedTransactions", deleted));
     }
 
-    /** GET /api/users/{userId}/payables: unpaid loan and card installments, soonest first. */
-    @GetMapping("/{userId}/payables")
-    public ResponseEntity<List<PayableDto>> getPayables(@PathVariable UUID userId) {
+    /** GET /api/me/payables: unpaid loan and card installments, soonest first. */
+    @GetMapping("/payables")
+    public ResponseEntity<List<PayableDto>> getPayables(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
         return ResponseEntity.ok(userService.getPayables(userId));
     }
 
-    /** POST /api/users/{userId}/payables: adds a loan's installments; they then show up in GET payables. */
-    @PostMapping("/{userId}/payables")
+    /** POST /api/me/payables: adds a loan's installments; they then show up in GET payables. */
+    @PostMapping("/payables")
     public ResponseEntity<Map<String, String>> createInstallments(
-            @PathVariable UUID userId,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestBody CreateInstallmentsRequestDto request
     ) {
         String scheduleId = userService.createInstallments(userId, request);
@@ -136,53 +137,53 @@ public class UserController {
         return ResponseEntity.status(201).body(Map.of("scheduleId", scheduleId));
     }
 
-    /** PUT /api/users/{userId}/paikot/{accountId}: the card that can pay this account's dues (forecast only). */
-    @PutMapping("/{userId}/paikot/{accountId}")
-    public ResponseEntity<Void> setPaikotLink(@PathVariable UUID userId, @PathVariable UUID accountId, @RequestBody PayableDto.Link link) {
+    /** PUT /api/me/paikot/{accountId}: the card that can pay this account's dues (forecast only). */
+    @PutMapping("/paikot/{accountId}")
+    public ResponseEntity<Void> setPaikotLink(@RequestAttribute(UserFilter.USER_ID) UUID userId, @PathVariable UUID accountId, @RequestBody PayableDto.Link link) {
         userService.setPaikotLink(userId, accountId, link);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{userId}/payables/{scheduleId}")
-    public ResponseEntity<Void> updateInstallments(@PathVariable UUID userId, @PathVariable UUID scheduleId, @RequestBody CreateInstallmentsRequestDto request) {
+    @PutMapping("/payables/{scheduleId}")
+    public ResponseEntity<Void> updateInstallments(@RequestAttribute(UserFilter.USER_ID) UUID userId, @PathVariable UUID scheduleId, @RequestBody CreateInstallmentsRequestDto request) {
         userService.updateInstallments(userId,scheduleId,request); return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{userId}/payables/{scheduleId}")
-    public ResponseEntity<Void> deleteInstallments(@PathVariable UUID userId,@PathVariable UUID scheduleId) {
+    @DeleteMapping("/payables/{scheduleId}")
+    public ResponseEntity<Void> deleteInstallments(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID scheduleId) {
         userService.deleteInstallments(userId,scheduleId); return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{userId}/payables/occurrences/{occurrenceId}/pay")
-    public ResponseEntity<Void> payInstallment(@PathVariable UUID userId,@PathVariable UUID occurrenceId,@RequestParam(required=false) UUID transactionId) {
+    @PostMapping("/payables/occurrences/{occurrenceId}/pay")
+    public ResponseEntity<Void> payInstallment(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID occurrenceId,@RequestParam(required=false) UUID transactionId) {
         userService.payInstallment(userId,occurrenceId,transactionId); return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{userId}/loans/{accountId}")
-    public ResponseEntity<LoanDetailsDto> getLoan(@PathVariable UUID userId,@PathVariable UUID accountId) {
+    @GetMapping("/loans/{accountId}")
+    public ResponseEntity<LoanDetailsDto> getLoan(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID accountId) {
         return ResponseEntity.ok(userService.getLoan(userId,accountId));
     }
 
-    @PutMapping("/{userId}/loans/{accountId}")
-    public ResponseEntity<Void> updateLoan(@PathVariable UUID userId,@PathVariable UUID accountId,@RequestBody LoanDetailsDto request) {
+    @PutMapping("/loans/{accountId}")
+    public ResponseEntity<Void> updateLoan(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID accountId,@RequestBody LoanDetailsDto request) {
         if (!accountId.toString().equals(request.accountId())) throw new IllegalArgumentException("Loan account does not match URL");
         userService.updateLoan(userId,request); return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{userId}/credit-cards/{accountId}")
-    public ResponseEntity<Void> updateCreditCard(@PathVariable UUID userId,@PathVariable UUID accountId,@RequestBody CreditCardTermsDto request) {
+    @PutMapping("/credit-cards/{accountId}")
+    public ResponseEntity<Void> updateCreditCard(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID accountId,@RequestBody CreditCardTermsDto request) {
         userService.updateCreditCard(userId,accountId,request); return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{userId}/loans/{accountId}")
-    public ResponseEntity<Void> deleteLoan(@PathVariable UUID userId,@PathVariable UUID accountId) {
+    @DeleteMapping("/loans/{accountId}")
+    public ResponseEntity<Void> deleteLoan(@RequestAttribute(UserFilter.USER_ID) UUID userId,@PathVariable UUID accountId) {
         userService.deleteLoan(userId,accountId); return ResponseEntity.noContent().build();
     }
 
-    /** GET /api/users/{userId}/money-flows?from=yyyy-MM-dd&to=yyyy-MM-dd (both optional, inclusive). */
-    @GetMapping("/{userId}/money-flows")
+    /** GET /api/me/money-flows?from=yyyy-MM-dd&to=yyyy-MM-dd (both optional, inclusive). */
+    @GetMapping("/money-flows")
     public ResponseEntity<List<MoneyFlowDto>> getMoneyFlows(
-            @PathVariable UUID userId,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to
     ) {

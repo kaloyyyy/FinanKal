@@ -33,44 +33,44 @@ export interface CardTerms {
     statementShift: string;
 }
 
-export async function updateCreditCard(userId: string, accountId: string, terms: CardTerms): Promise<void> {
-    await api<void>(`/api/users/${userId}/credit-cards/${accountId}`, { method: "PUT", body: JSON.stringify(terms) });
+export async function updateCreditCard(accountId: string, terms: CardTerms): Promise<void> {
+    await api<void>(`/api/me/credit-cards/${accountId}`, { method: "PUT", body: JSON.stringify(terms) });
 }
 
 /**
- * GET /api/accounts/{id}?userId=...
+ * GET /api/accounts/{id}
  */
-export async function getAccount(userId: string, id: string): Promise<Account> {
-    return api<Account>(`/api/accounts/${id}?userId=${userId}`);
+export async function getAccount(id: string): Promise<Account> {
+    return api<Account>(`/api/accounts/${id}`);
 }
 
 /**
- * GET /api/accounts/{id}/balance?userId=...
+ * GET /api/accounts/{id}/balance
  */
-export async function getAccountBalance(userId: string, id: string): Promise<number> {
-    return api<number>(`/api/accounts/${id}/balance?userId=${userId}`);
+export async function getAccountBalance(id: string): Promise<number> {
+    return api<number>(`/api/accounts/${id}/balance`);
 }
 
-export function getLedgerEntries(userId: string, id: string) {
+export function getLedgerEntries(id: string) {
 
     return api<LedgerEntryDto[]>(
-        `/api/ledger-entries/${id}?userId=${userId}`
+        `/api/ledger-entries/${id}`
     );
 }
 
 /**
- * GET /api/users/{userId}/accounts
+ * GET /api/me/accounts
  */
-export async function getUserAccounts(userId: string): Promise<Account[]> {
-    return api<Account[]>(`/api/users/${userId}/accounts`);
+export async function getUserAccounts(): Promise<Account[]> {
+    return api<Account[]>(`/api/me/accounts`);
 }
 
-export async function getLoanDetails(userId: string, accountId: string): Promise<LoanDetails> {
-    return api<LoanDetails>(`/api/users/${userId}/loans/${accountId}`);
+export async function getLoanDetails(accountId: string): Promise<LoanDetails> {
+    return api<LoanDetails>(`/api/me/loans/${accountId}`);
 }
-export async function updateLoanDetails(userId: string, details: LoanDetails): Promise<void> {
-    await api<void>(`/api/users/${userId}/loans/${details.accountId}`, { method: "PUT", body: JSON.stringify(details) });
+export async function updateLoanDetails(details: LoanDetails): Promise<void> {
+    await api<void>(`/api/me/loans/${details.accountId}`, { method: "PUT", body: JSON.stringify(details) });
 }
-export async function deleteLoan(userId: string, accountId: string): Promise<void> {
-    await api<void>(`/api/users/${userId}/loans/${accountId}`, { method: "DELETE" });
+export async function deleteLoan(accountId: string): Promise<void> {
+    await api<void>(`/api/me/loans/${accountId}`, { method: "DELETE" });
 }

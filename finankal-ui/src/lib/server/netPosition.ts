@@ -1,3 +1,4 @@
+import { isRedirect } from "@sveltejs/kit";
 import { getMoneyFlows } from "$lib/server/api/flows";
 import { getPayables } from "$lib/server/api/payables";
 import { applyPaikot, cardLimits, netPositions, summarizePayables } from "$lib/utils/payables";
@@ -11,7 +12,6 @@ const SALARY_MONTHS = 3;
  * Null when payables can't be loaded, so a page can leave the section out instead of failing.
  */
 export async function loadNetPositions(
-    userId: string,
     accounts: { id: string; name: string; type: string; balance: number; creditLimit?: number }[]
 ) {
     // Philippine calendar, so a month starts at Manila midnight.
@@ -27,11 +27,13 @@ export async function loadNetPositions(
 
     const [payables, salaryFlows] = await Promise.all([
         // A card installment on a bill is already in that bill's amount.
-        getPayables(userId).then((all) => all.filter((p) => !p.onBill)).catch((error) => {
+        getPayables().then((all) => all.filter((p) => !p.onBill)).catch((error) => {
+            if (isRedirect(error)) throw error;
             console.error("Payables failed to load:", error);
             return null;
         }),
-        Promise.all(salaryRanges.map(([from, to]) => getMoneyFlows(userId, from, to))).catch((error) => {
+        Promise.all(salaryRanges.map(([from, to]) => getMoneyFlows(from, to))).catch((error) => {
+            if (isRedirect(error)) throw error;
             console.error("Salary history failed to load:", error);
             return [];
         })

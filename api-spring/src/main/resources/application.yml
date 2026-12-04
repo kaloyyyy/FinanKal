@@ -1,4 +1,10 @@
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://${AUTH0_DOMAIN}/
+          audiences: ${AUTH0_AUDIENCE}
   application:
     name: api-spring
   servlet:
@@ -9,3 +15,10 @@ spring:
 grpc:
   client:
     port: 50051
+
+# Swagger is only for local runs (application-local.yml)
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

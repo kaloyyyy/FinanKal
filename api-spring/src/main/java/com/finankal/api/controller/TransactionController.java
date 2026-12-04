@@ -1,5 +1,6 @@
 package com.finankal.api.controller;
 
+import com.finankal.api.security.UserFilter;
 import com.finankal.api.dto.CreateTransactionEntryDto;
 import com.finankal.api.dto.CreateTransactionRequestDto;
 import com.finankal.api.dto.TransactionDto;
@@ -27,11 +28,11 @@ public class TransactionController {
     /**
      * Create a new double-entry transaction.
      *
-     * POST /api/transactions?userId=...
+     * POST /api/transactions
      */
     @PostMapping
     public ResponseEntity<TransactionDto> createTransaction(
-            @RequestParam UUID userId,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestBody CreateTransactionRequestDto request
     ) {
 
@@ -61,12 +62,12 @@ public class TransactionController {
     /**
      * Get a specific transaction.
      *
-     * GET /api/transactions/{id}?userId=...
+     * GET /api/transactions/{id}
      */
     @GetMapping("/{id}")
     public ResponseEntity<TransactionDto> getTransaction(
             @PathVariable UUID id,
-            @RequestParam UUID userId
+            @RequestAttribute(UserFilter.USER_ID) UUID userId
     ) {
 
         logger.info(
@@ -84,12 +85,12 @@ public class TransactionController {
     /**
      * Edit a transaction's description, date and its entries' accounts and amounts.
      *
-     * PUT /api/transactions/{id}?userId=...
+     * PUT /api/transactions/{id}
      */
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateTransaction(
             @PathVariable UUID id,
-            @RequestParam UUID userId,
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestBody CreateTransactionRequestDto request
     ) {
         logger.info("Updating transaction: {}", id);
@@ -101,12 +102,12 @@ public class TransactionController {
     /**
      * Delete a transaction.
      *
-     * DELETE /api/transactions/{id}?userId=...
+     * DELETE /api/transactions/{id}
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTransaction(
             @PathVariable UUID id,
-            @RequestParam UUID userId
+            @RequestAttribute(UserFilter.USER_ID) UUID userId
     ) {
         logger.info("Deleting transaction: {}", id);
         transactionService.deleteTransaction(userId.toString(), id);

@@ -1,5 +1,6 @@
 package com.finankal.api.controller;
 
+import com.finankal.api.security.UserFilter;
 import com.finankal.api.dto.BankStatementDto;
 import com.finankal.api.dto.StatementImportResultDto;
 import com.finankal.api.service.BankStatementParser.Bank;
@@ -23,9 +24,9 @@ public class StatementImportController {
     @Autowired
     private StatementImportService statementImportService;
 
-    /** GET /api/bank-statements?userId=...: the user's imported statements, oldest period first. */
+    /** GET /api/bank-statements: the user's imported statements, oldest period first. */
     @GetMapping
-    public ResponseEntity<List<BankStatementDto>> listStatements(@RequestParam("userId") UUID userId) {
+    public ResponseEntity<List<BankStatementDto>> listStatements(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
         return ResponseEntity.ok(statementImportService.listStatements(userId));
     }
 
@@ -33,7 +34,7 @@ public class StatementImportController {
      * Import one or more PDF bank / e-wallet statements. Returns one result per file.
      *
      * POST /api/bank-statements/import  (multipart/form-data)
-     * files (repeated), userId,
+     * files (repeated),
      * bank (MARIBANK|BDO|MAYA|GCASH|GOTYME|BPI, optional: detected from each statement),
      * sourceAccountId (optional: found by the statement's account number, or created),
      * password (optional, used for every file),
@@ -41,8 +42,8 @@ public class StatementImportController {
      */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<StatementImportResultDto>> importStatements(
+            @RequestAttribute(UserFilter.USER_ID) UUID userId,
             @RequestParam("files") List<MultipartFile> files,
-            @RequestParam("userId") String userId,
             @RequestParam(value = "bank", required = false) Bank bank,
             @RequestParam(value = "sourceAccountId", required = false) String sourceAccountId,
             @RequestParam(value = "password", required = false) String password,
@@ -56,6 +57,6 @@ public class StatementImportController {
             uploads.add(new Upload(file.getOriginalFilename(), file.getBytes()));
         }
         String accountId = sourceAccountId == null || sourceAccountId.isBlank() ? null : sourceAccountId;
-        return ResponseEntity.ok(statementImportService.importStatements(uploads, password, bank, userId, accountId, replace));
+        return ResponseEntity.ok(statementImportService.importStatements(uploads, password, bank, userId.toString(), accountId, replace));
     }
 }

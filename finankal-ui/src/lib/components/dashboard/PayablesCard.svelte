@@ -20,12 +20,11 @@
         paikotError = "",
         cardLimits,
         accounts,
-        userId
-    }: { thisMonth: PayableMonth; nextMonth: PayableMonth; monthAfter: PayableMonth; positions: NetPositions; paikot: PayableMonth; paikotThisMonth: PayableMonth; paikotMonth: string; paikotMoves: Payable[]; paikotError?: string; cardLimits: CardLimit[]; accounts: Account[]; userId: string } = $props();
+    }: { thisMonth: PayableMonth; nextMonth: PayableMonth; monthAfter: PayableMonth; positions: NetPositions; paikot: PayableMonth; paikotThisMonth: PayableMonth; paikotMonth: string; paikotMoves: Payable[]; paikotError?: string; cardLimits: CardLimit[]; accounts: Account[]} = $props();
     const left = (amount: number) => (amount < 0 ? "text-amber-300" : "text-slate-200");
 
     const month = (key: string) => formatMonth(`${key}-01`);
-    const plansKey = $derived(`finankal-card-installments-v1-${userId}`);
+    const plansKey = "finankal-card-installments-v1";
     let cardPlans = $state<UnionBankInstallmentPlan[]>([]);
     let plansReady = $state(false);
     const planDues = (key: string) => cardPlans.flatMap((plan) => {
@@ -59,7 +58,7 @@
 
     onMount(() => {
         try {
-            const saved: unknown = JSON.parse(localStorage.getItem(plansKey) ?? "[]");
+            const saved: unknown = JSON.parse(localStorage.getItem(plansKey) ?? localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith(`${plansKey}-`)) ?? "") ?? "[]") // the older per-user key;
             if (Array.isArray(saved)) cardPlans = saved.filter((plan): plan is UnionBankInstallmentPlan =>
                 !!plan && typeof plan === "object" && typeof (plan as UnionBankInstallmentPlan).id === "string" &&
                 typeof (plan as UnionBankInstallmentPlan).cardId === "string" && Array.isArray((plan as UnionBankInstallmentPlan).rows));

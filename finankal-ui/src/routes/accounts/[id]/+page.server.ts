@@ -1,11 +1,10 @@
-import { error, fail, redirect } from "@sveltejs/kit";
+import { error, fail, redirect, isRedirect } from "@sveltejs/kit";
 import { ApiError } from "$lib/server/api/client";
 import { deleteLoan, getAccount, getLedgerEntries, getLoanDetails, getUserAccounts, updateCreditCard, updateLoanDetails } from "$lib/server/api/accounts";
 import { createInstallments, deleteInstallments, getPayables, payCardInstallment, updateInstallments } from "$lib/server/api/payables";
 import { createTransaction, deleteTransaction, getTransaction, getUserTransactions } from "$lib/server/api/transactions";
 import type { Actions, PageServerLoad } from "./$types";
 
-const USER_ID = "bcc539f6-fc94-4a2e-9ce6-3c03c0560204";
 
 const isDisbursementFor = (description: string | undefined, accountName: string) => {
     const text = description?.trim().toLowerCase() ?? "";
@@ -14,29 +13,32 @@ const isDisbursementFor = (description: string | undefined, accountName: string)
 
 // shortcut: reads every transaction, 100 (the engine's cap) at a time; put the other accounts on the ledger entries API if this gets slow.
 async function allTransactions() {
-    const first = await getUserTransactions(USER_ID, 100);
+    const first = await getUserTransactions(100);
     const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(first.total / 100) - 1) },
-        (_, i) => getUserTransactions(USER_ID, 100, (i + 1) * 100)));
+        (_, i) => getUserTransactions(100, (i + 1) * 100)));
     return [first, ...rest].flatMap((page) => page.transactions);
 }
 
 export const load: PageServerLoad = async ({ params }) => {
     try {
         const [account, entries, payables, accounts, transactions] = await Promise.all([
-            getAccount(USER_ID, params.id),
-            getLedgerEntries(USER_ID, params.id),
+            getAccount(params.id),
+            getLedgerEntries(params.id),
             // The page still loads without deadlines if they can't be fetched.
-            getPayables(USER_ID).catch((e) => {
+            getPayables().catch((e) => {
+                if (isRedirect(e)) throw e;
                 console.error("Payables failed to load:", e);
                 return [];
             }),
             // Only needed to pick where installments are paid from.
-            getUserAccounts(USER_ID).catch((e) => {
+            getUserAccounts().catch((e) => {
+                if (isRedirect(e)) throw e;
                 console.error("Accounts failed to load:", e);
                 return [];
             }),
             // Only needed to filter the ledger by the other account.
             allTransactions().catch((e) => {
+                if (isRedirect(e)) throw e;
                 console.error("Transactions failed to load:", e);
                 return [];
             })
@@ -53,14 +55,14 @@ export const load: PageServerLoad = async ({ params }) => {
                 (counterparts[transaction.id] ??= []).push(entry.accountId);
             }
         }
-        const loan = account.type === "LIABILITY" ? await getLoanDetails(USER_ID, params.id).catch(() => null) : null;
+        const loan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(() => null) : null;
         const assets = accounts.filter((a) => a.type === "ASSET");
         const linkedEntry = (matches: (description: string | undefined) => boolean) => entries.find((entry) => matches(entry.description) && entry.transactionId);
         const disbursementEntry = account.type === "LIABILITY" ? linkedEntry((description) => isDisbursementFor(description, account.name)) : undefined;
         const repaymentEntry = account.type === "LIABILITY" ? linkedEntry((description) => description?.toLowerCase().includes("loan installment payment") ?? false) : undefined;
         const [disbursementTransaction, repaymentTransaction] = await Promise.all([
-            disbursementEntry?.transactionId ? getTransaction(USER_ID, disbursementEntry.transactionId).catch(() => null) : null,
-            repaymentEntry?.transactionId ? getTransaction(USER_ID, repaymentEntry.transactionId).catch(() => null) : null
+            disbursementEntry?.transactionId ? getTransaction(disbursementEntry.transactionId).catch(() => null) : null,
+            repaymentEntry?.transactionId ? getTransaction(repaymentEntry.transactionId).catch(() => null) : null
         ]);
         const assetCounterpart = (transaction: typeof disbursementTransaction) =>
             transaction?.entries.find((entry) => assets.some((asset) => asset.id === entry.accountId))?.accountId;
@@ -104,7 +106,7 @@ export const load: PageServerLoad = async ({ params }) => {
             defaultDisbursedAccountId,
             installmentKind
         };
-    } catch (e) {
+    } catch (e) { if (isRedirect(e)) throw e;
         console.error(e);
         throw error(404, "Account not found");
     }
@@ -128,8 +130,8 @@ export const actions: Actions = {
 
         try {
             // Refresh Maya's accrued interest before using its ledger balance as the overpayment cap.
-            const payables = await getPayables(USER_ID);
-            const account = await getAccount(USER_ID, params.id);
+            const payables = await getPayables();
+            const account = await getAccount(params.id);
             if (account.type !== "LIABILITY" && account.type !== "CREDIT_CARD") return fail(400, { payError: "Only loan or card installments can be paid here." });
             const oldest = payables.find((payable) => payable.accountId === params.id && payable.scheduleId === scheduleId);
             if (!oldest || oldest.name !== name || oldest.dueDate !== dueDate ||
@@ -141,7 +143,7 @@ export const actions: Actions = {
             let amount = Number(oldest.amount);
             if (!(amount > 0 && Number.isFinite(amount))) return fail(400, { payError: "This installment has an invalid amount." });
             // Only a registered loan has details; its installments settle from the ledger. Others are marked paid by the engine.
-            const registeredLoan = account.type === "LIABILITY" ? await getLoanDetails(USER_ID, params.id).catch(() => null) : null;
+            const registeredLoan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(() => null) : null;
             if (paymentAmount !== null) {
                 if (typeof paymentAmount !== "string" || !Number.isFinite(Number(paymentAmount))) return fail(400, { payError: "Enter a valid payment amount." });
                 const requestedCents = Math.round(Number(paymentAmount) * 100);
@@ -157,13 +159,13 @@ export const actions: Actions = {
             }
             const number = oldest.installmentNumber ? ` #${oldest.installmentNumber}` : "";
             const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
-            if (!registeredLoan) await payCardInstallment(USER_ID, oldest.occurrenceId, typeof linkTransactionId === "string" && linkTransactionId ? linkTransactionId : undefined);
-            else await createTransaction(USER_ID, {
+            if (!registeredLoan) await payCardInstallment(oldest.occurrenceId, typeof linkTransactionId === "string" && linkTransactionId ? linkTransactionId : undefined);
+            else await createTransaction({
                     description: `Loan installment payment${number}${amount > Number(oldest.amount) ? " (advance)" : ""}`, date: today,
                     entries: [{ accountId: oldest.accountId, amount, type: "DEBIT" }, { accountId: oldest.sourceAccountId, amount, type: "CREDIT" }]
                 });
             return { paid: true };
-        } catch (e) {
+        } catch (e) { if (isRedirect(e)) throw e;
             console.error("Paying loan installment failed:", e);
             return fail(400, { payError: reason(e, "Couldn't record the payment. Check that the API and engine are running.") });
         }
@@ -183,10 +185,10 @@ export const actions: Actions = {
 
         try {
             const { disbursement, ...installmentSchedule } = schedule;
-            const account = await getAccount(USER_ID, params.id);
+            const account = await getAccount(params.id);
             let transactionId: string | undefined;
             if (account.type === "LIABILITY") {
-                const existingEntries = await getLedgerEntries(USER_ID, params.id);
+                const existingEntries = await getLedgerEntries(params.id);
                 const alreadyRecorded = existingEntries.some((entry) => isDisbursementFor(entry.description, account.name));
                 if (!alreadyRecorded && disbursement == null) return fail(400, { error: "Enter the loan disbursement details before adding its installments." });
                 if (disbursement != null) {
@@ -203,7 +205,7 @@ export const actions: Actions = {
                         typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof disbursement.accountId !== "string") {
                         return fail(400, { error: "Enter valid loan and disbursed amounts, destination account and disbursement date." });
                     }
-                    const accounts = await getUserAccounts(USER_ID);
+                    const accounts = await getUserAccounts();
                     if (!accounts.some((a) => a.id === disbursement.accountId && a.type === "ASSET")) {
                         return fail(400, { error: "Choose one of your bank or wallet accounts for the disbursement." });
                     }
@@ -215,7 +217,7 @@ export const actions: Actions = {
                         { accountId: params.id, amount: principal, type: "CREDIT" as const },
                         ...(fees > 0 ? [{ accountId: disbursement.feeAccountId, amount: fees, type: "DEBIT" as const }] : [])
                     ];
-                    const transaction = await createTransaction(USER_ID, {
+                    const transaction = await createTransaction({
                         description: `${String(schedule.name).trim()} disbursement`, date, entries
                     });
                     transactionId = transaction.id;
@@ -224,16 +226,16 @@ export const actions: Actions = {
                 return fail(400, { error: "Only a loan account can have a loan disbursement." });
             }
             try {
-                await createInstallments(USER_ID, { ...installmentSchedule, accountId: params.id });
+                await createInstallments({ ...installmentSchedule, accountId: params.id });
             } catch (e) {
                 if (transactionId) {
-                    try { await deleteTransaction(USER_ID, transactionId); }
+                    try { await deleteTransaction(transactionId); }
                     catch { return fail(500, { error: "The disbursement transaction was recorded, but the installments could not be saved or rolled back. Remove the disbursement transaction from the ledger before trying again." }); }
                 }
                 throw e;
             }
             return { added: schedule.installments.length as number };
-        } catch (e) {
+        } catch (e) { if (isRedirect(e)) throw e;
             console.error("Adding installments failed:", e);
             return fail(400, { error: reason(e) });
         }
@@ -249,37 +251,37 @@ export const actions: Actions = {
                 return { dueDate, amount };
             });
             const firstInstallmentNumber=Number(fields.get("firstInstallmentNumber"));
-            await updateInstallments(USER_ID,scheduleId as string,{name:name as string,sourceAccountId:sourceAccountId as string,accountId:params.id,firstInstallmentNumber,monthlyRatePercent:Number(fields.get("monthlyRatePercent")) || 0,installments});
+            await updateInstallments(scheduleId as string,{name:name as string,sourceAccountId:sourceAccountId as string,accountId:params.id,firstInstallmentNumber,monthlyRatePercent:Number(fields.get("monthlyRatePercent")) || 0,installments});
             return { updated:true };
-        } catch(e) { return fail(400,{error:reason(e,"Couldn't update this installment plan.")}); }
+        } catch(e) { if (isRedirect(e)) throw e; return fail(400,{error:reason(e,"Couldn't update this installment plan.")}); }
     },
     deleteInstallments: async ({ request }) => {
         const id=(await request.formData()).get("scheduleId");
         if(typeof id!=="string") return fail(400,{error:"Missing installment plan."});
-        try { await deleteInstallments(USER_ID,id); return { deleted:true }; }
-        catch(e) { return fail(400,{error:reason(e,"Couldn't delete this plan.")}); }
+        try { await deleteInstallments(id); return { deleted:true }; }
+        catch(e) { if (isRedirect(e)) throw e; return fail(400,{error:reason(e,"Couldn't delete this plan.")}); }
     },
     updateLoan: async ({ request, params }) => {
         const f=await request.formData();
         try {
-            const loan = await getLoanDetails(USER_ID, params.id);
-            await updateLoanDetails(USER_ID,{accountId:params.id,name:String(f.get("name")??""),bookedOn:String(f.get("bookedOn")??""),dailyRate:loan.dailyRate,principalOn:String(f.get("principalOn")??""),principal:Number(f.get("principal"))});
+            const loan = await getLoanDetails(params.id);
+            await updateLoanDetails({accountId:params.id,name:String(f.get("name")??""),bookedOn:String(f.get("bookedOn")??""),dailyRate:loan.dailyRate,principalOn:String(f.get("principalOn")??""),principal:Number(f.get("principal"))});
             return { loanUpdated:true };
-        } catch(e) { return fail(400,{loanError:reason(e,"Couldn't update loan details.")}); }
+        } catch(e) { if (isRedirect(e)) throw e; return fail(400,{loanError:reason(e,"Couldn't update loan details.")}); }
     },
     updateCard: async ({ request, params }) => {
         const f = await request.formData();
         try {
-            await updateCreditCard(USER_ID, params.id, {
+            await updateCreditCard(params.id, {
                 creditLimit: Number(f.get("creditLimit")), billingDay: Number(f.get("billingDay")), paymentDueDays: Number(f.get("paymentDueDays")),
                 dueRule: String(f.get("dueRule") ?? ""), statementShift: String(f.get("statementShift") ?? "")
             });
             return { cardUpdated: true };
-        } catch (e) { return fail(400, { cardError: reason(e, "Couldn't update this card's details.") }); }
+        } catch (e) { if (isRedirect(e)) throw e; return fail(400, { cardError: reason(e, "Couldn't update this card's details.") }); }
     },
     deleteLoan: async ({ params }) => {
-        try { await deleteLoan(USER_ID,params.id); throw redirect(303,"/accounts"); }
-        catch(e) { if ((e as {status?:number}).status===303) throw e; return fail(400,{loanError:reason(e,"Couldn't delete this loan.")}); }
+        try { await deleteLoan(params.id); throw redirect(303,"/accounts"); }
+        catch(e) { if (isRedirect(e)) throw e; return fail(400,{loanError:reason(e,"Couldn't delete this loan.")}); }
     }
 };
 

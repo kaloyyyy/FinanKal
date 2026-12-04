@@ -100,19 +100,12 @@ paths:
         '500':
           description: Server error
 
-  /api/users/{userId}/accounts:
+  /api/me/accounts:
     get:
       summary: Get User Accounts
       operationId: getUserAccounts
       tags:
         - Users
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '200':
           description: User accounts
@@ -154,7 +147,7 @@ paths:
         '500':
           description: Server error
 
-  /api/users/{userId}/ledger-entries/recent:
+  /api/me/ledger-entries/recent:
     get:
       summary: Get Recent Ledger Entries
       description: Retrieves the most recent ledger entries across all accounts belonging to a user
@@ -162,14 +155,6 @@ paths:
       tags:
         - Ledger Entries
       parameters:
-        - name: userId
-          in: path
-          description: User UUID
-          required: true
-          schema:
-            type: string
-            format: uuid
-
         - name: limit
           in: query
           description: Maximum number of recent ledger entries to return
@@ -199,21 +184,13 @@ paths:
         '500':
           description: Server error
 
-  /api/users/{id}/total-credit:
+  /api/me/total-credit:
     get:
       summary: Get User Total Credit
       description: Retrieves the total credit amount for a user across all accounts
       operationId: getUserTotalCredit
       tags:
         - Users
-      parameters:
-        - name: id
-          in: path
-          description: User UUID
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '200':
           description: User total credit retrieved successfully
@@ -230,21 +207,13 @@ paths:
         '500':
           description: Server error
 
-  /api/users/{id}/total-debit:
+  /api/me/total-debit:
     get:
       summary: Get User Total Debit
       description: Retrieves the total debit amount for a user across all accounts
       operationId: getUserTotalDebit
       tags:
         - Users
-      parameters:
-        - name: id
-          in: path
-          description: User UUID
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '200':
           description: User total debit retrieved successfully
@@ -261,21 +230,13 @@ paths:
         '500':
           description: Server error
 
-  /api/users/{id}/net-worth:
+  /api/me/net-worth:
     get:
       summary: Get User Net Worth
       description: Retrieves the net worth for a user across all accounts
       operationId: getUserNetWorth
       tags:
         - Users
-      parameters:
-        - name: id
-          in: path
-          description: User UUID
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '200':
           description: User net worth retrieved successfully
