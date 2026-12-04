@@ -26,6 +26,7 @@ Applications > APIs > Create API.
 - Signing algorithm: RS256.
 - Access Token Lifetime: 3600 s.
 - Allow Offline Access: on (this is what issues refresh tokens).
+- Authorize the Regular Web Application for user access: in the API's "Application Access" tab (older dashboards: "Machine to Machine Applications"), authorize that application for user access, or set the API's User Access policy to "Allow". Without this, sign-in fails with `invalid_request ... Client "..." is not authorized to access resource server`.
 
 ## 4. Tenant security
 
@@ -57,7 +58,7 @@ Both, in this order:
 1. `UPDATE users SET disabled_at = now() WHERE id = '<user id>';`
 2. Auth0 dashboard > User Management > Users > the user > Actions > Block.
 
-The database change stops them at once; the block stops new sign-ins.
+The database change stops them within 5 minutes (Spring caches each user lookup for 5 minutes); the block stops new sign-ins.
 
 ## 8. Free-tier limits
 
@@ -66,3 +67,21 @@ Limits change. Before relying on this, check the current Auth0 pricing page for 
 ## Local `.env`
 
 `AUTH_SECRET` is base64 of 32 random bytes (`openssl rand -base64 32`). `.env` is git-ignored; never commit it.
+
+## Local Spring
+
+Spring reads the repo-root `.env` through `spring.config.import` (`application-local.yml`), so start it from the repo root. Values must be plain `KEY=value`: no quotes, no `export `. Keys needed there: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`.
+
+## Linking the owner's existing data
+
+Run `db/link_owner.sql` BEFORE starting the new Spring (or at least before the first sign-in with it running), as the postgres superuser, because `DATABASE_URL` is now `finankal_app` and cannot change users:
+
+```
+docker exec -i finance_postgres psql -U postgres -d finankal -v subject='auth0|...' -v user_id='<existing user id>' < db/link_owner.sql
+```
+
+It refuses, changing nothing, if the row is already linked; re-pointing needs a manual `UPDATE`. If a sign-in already created a separate empty user for that subject, the script says so and explains the recovery (confirm it owns no data, delete it, run the script again).
+
+## Known gap: account deletion
+
+After an account is deleted, an access token still valid on another device (up to 1 hour) calls `resolve_user` again and creates a fresh, empty user if the Auth0 delete failed or the token outlives it.

@@ -21,6 +21,8 @@ public class GrpcClientConfig {
         return ManagedChannelBuilder
                 .forAddress(grpcHost, grpcPort)
                 .usePlaintext()
+                // ExportUserData returns every table in one message; the default limit is 4 MB
+                .maxInboundMessageSize(64 * 1024 * 1024)
                 .build();
     }
 

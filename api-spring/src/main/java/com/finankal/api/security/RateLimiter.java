@@ -19,6 +19,8 @@ public class RateLimiter {
     private final int requestsPerMinute;
     private final int importsPerHour;
     private final Clock clock;
+    // shortcut: entries never evicted, grows by one per user seen; prune or use Caffeine when users reach thousands
+    // Window fields are plain (not atomic): they rely on retryAfterSeconds being synchronized.
     private final Map<UUID, Window> minutes = new ConcurrentHashMap<>();
     private final Map<UUID, Window> hours = new ConcurrentHashMap<>();
 

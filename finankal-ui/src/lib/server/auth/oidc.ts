@@ -10,12 +10,16 @@ const SCOPE = 'openid profile email offline_access';
 
 export const sessionCookieOptions = { path: '/', httpOnly: true, sameSite: 'lax', secure: !dev, maxAge: SESSION_MAX_AGE_MS / 1000 } as const;
 
-export const authSecret = (): Uint8Array => new Uint8Array(Buffer.from(env.AUTH_SECRET ?? '', 'base64'));
+export const authSecret = (): Uint8Array => {
+	const key = new Uint8Array(Buffer.from(env.AUTH_SECRET ?? '', 'base64'));
+	if (key.length !== 32) throw new Error('AUTH_SECRET must be base64 of exactly 32 bytes (openssl rand -base64 32)');
+	return key;
+};
 
 const redirectUri = () => `${env.ORIGIN}/auth/callback`;
 
 // Only a path on this site: no open redirect through returnTo.
-const safePath = (p: string | undefined) => (p && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/\\') ? p : '/');
+export const safePath = (p: string | undefined) => (p && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/\\') ? p : '/');
 
 let config: Promise<client.Configuration> | undefined;
 function oidc() {

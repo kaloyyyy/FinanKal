@@ -354,7 +354,7 @@ AS $$ SELECT NULLIF(current_setting('app.user_id', true), '')::uuid $$;
 -- the only way the engine role can insert into users. FORCE row-level security applies to table owners too, so the
 -- function only works if its owner is a superuser or has BYPASSRLS; the check below enforces that.
 CREATE OR REPLACE FUNCTION resolve_user(p_subject text, p_email text, p_name text)
-RETURNS TABLE (user_id uuid, disabled boolean) LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+RETURNS TABLE (user_id uuid, disabled boolean) LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
   INSERT INTO users (name, username, auth_subject, email)
   VALUES (COALESCE(NULLIF(p_name, ''), NULLIF(p_email, ''), p_subject), p_subject, p_subject, NULLIF(p_email, ''))
   ON CONFLICT DO NOTHING;

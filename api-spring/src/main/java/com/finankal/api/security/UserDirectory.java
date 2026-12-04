@@ -21,6 +21,7 @@ public class UserDirectory {
 
     private final FinanceEngineGrpc.FinanceEngineBlockingStub stub;
     private final Clock clock;
+    // shortcut: entries never evicted, grows by one per user seen; prune or use Caffeine when users reach thousands
     private final Map<String, Entry> cache = new ConcurrentHashMap<>();
 
     public UserDirectory(FinanceEngineGrpc.FinanceEngineBlockingStub stub, Clock clock) {

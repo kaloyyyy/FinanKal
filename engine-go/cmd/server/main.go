@@ -114,7 +114,10 @@ func main() {
 		server,
 	)
 
-	reflection.Register(grpcServer)
+	// off by default: the engine trusts user_id, so do not advertise its API
+	if os.Getenv("ENGINE_GRPC_REFLECTION") == "true" {
+		reflection.Register(grpcServer)
+	}
 
 	log.Println("✓ Finance Engine running :50051")
 
