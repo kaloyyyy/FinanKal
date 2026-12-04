@@ -1,5 +1,6 @@
 <script lang="ts">
     import { page } from "$app/state";
+    import logo from "$lib/assets/favicon.svg";
     import { LayoutDashboard, Wallet, ArrowLeftRight, Waypoints, FileUp, Plus } from "lucide-svelte";
 
     // One set of names on every screen: the desktop rail and the phone tab bar say the same thing.
@@ -23,9 +24,8 @@
 <!-- Desktop: a slim rail, so wide pages keep their columns -->
 <nav aria-label="Primary"
      class="fixed inset-y-0 left-0 z-40 hidden w-(--rail-w) flex-col items-center border-r border-slate-800 bg-slate-950 pt-5 pb-6 lg:flex">
-    <a href="/" aria-label="FinanKal, dashboard"
-       class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white font-stretch-expanded">
-        F
+    <a href="/" aria-label="FinanKal, dashboard" class="rounded-xl">
+        <img src={logo} alt="" class="h-10 w-10" />
     </a>
 
     <a href="/transactions/new" aria-current={isNew ? "page" : undefined}
@@ -54,7 +54,7 @@
 <!-- Phones and tablets: the name and New up top, the sections at the bottom within thumb reach -->
 <header class="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950 px-4 sm:px-6 lg:hidden">
     <a href="/" class="flex items-center gap-2.5">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-black text-white font-stretch-expanded" aria-hidden="true">F</span>
+        <img src={logo} alt="" class="h-8 w-8" />
         <span class="text-lg font-bold tracking-tight text-white font-stretch-semi-expanded">FinanKal</span>
     </a>
 
