@@ -9,7 +9,14 @@ import com.finankal.api.dto.PayableDto;
 import com.finankal.api.dto.RecentTransactionDto;
 import com.finankal.api.dto.TransactionDto;
 import com.finankal.api.dto.TransactionPageDto;
+import com.finankal.api.dto.ProfileDto;
+import com.finankal.api.security.Auth0Admin;
+import com.finankal.api.security.UserDirectory;
 import com.finankal.api.security.UserFilter;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import com.finankal.api.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,10 +39,46 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    /** GET /api/me: the signed-in user's id. */
+    @Autowired
+    private UserDirectory directory;
+    @Autowired
+    private Auth0Admin auth0Admin;
+
+    /** GET /api/me: the signed-in user's id and profile. */
     @GetMapping
-    public Map<String, UUID> me(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
-        return Map.of("userId", userId);
+    public ProfileDto me(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        return userService.getProfile(userId);
+    }
+
+    public record StatementNameRequest(String statementName) {}
+
+    @PutMapping("/statement-name")
+    public ResponseEntity<Void> setStatementName(@RequestAttribute(UserFilter.USER_ID) UUID userId,
+                                                 @RequestBody StatementNameRequest body) {
+        userService.setStatementName(userId, body.statementName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> export(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"finankal-export.json\"")
+                .body(userService.exportData(userId));
+    }
+
+    /** Engine first, then Auth0; an Auth0 failure is logged but the data is already gone, so the answer is still 204. */
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAccount(@RequestAttribute(UserFilter.USER_ID) UUID userId,
+                                              @AuthenticationPrincipal Jwt jwt) {
+        userService.deleteUser(userId);
+        try {
+            auth0Admin.deleteUser(jwt.getSubject());
+        } catch (RuntimeException e) {
+            logger.error("Deleted user {} but could not remove them from Auth0: {}", userId, e.getMessage());
+        }
+        directory.evict(jwt.getSubject());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/accounts")

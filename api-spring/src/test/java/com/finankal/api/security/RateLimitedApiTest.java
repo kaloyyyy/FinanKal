@@ -33,6 +33,7 @@ class RateLimitedApiTest {
     @Test
     void overLimitGives429() throws Exception {
         when(stub.resolveUser(any())).thenReturn(ResolveUserResponse.newBuilder().setUserId("22222222-2222-2222-2222-222222222222").build());
+        when(stub.getProfile(any())).thenReturn(com.finankal.api.finance.FinanceProtos.Profile.getDefaultInstance());
         var token = jwt().jwt(j -> j.subject("auth0|limited").claim(EMAIL_VERIFIED, true));
         mvc.perform(get("/api/me").with(token)).andExpect(status().isOk());
         mvc.perform(get("/api/me").with(token))

@@ -6,6 +6,7 @@ import com.finankal.api.dto.CreditCardTermsDto;
 import com.finankal.api.dto.LoanDetailsDto;
 import com.finankal.api.dto.MoneyFlowDto;
 import com.finankal.api.dto.PayableDto;
+import com.finankal.api.dto.ProfileDto;
 import com.finankal.api.dto.RecentTransactionDto;
 import com.finankal.api.dto.TransactionDto;
 import com.finankal.api.dto.TransactionPageDto;
@@ -32,6 +33,25 @@ public class UserService {
     private AccountMapper accountMapper;
     @Autowired
     private TransactionMapper transactionMapper;
+
+    public ProfileDto getProfile(UUID userId) {
+        var p = financeEngineStub.getProfile(FinanceProtos.GetProfileRequest.newBuilder().setUserId(userId.toString()).build());
+        return new ProfileDto(userId, p.getName(), p.getEmail(), p.getStatementName());
+    }
+
+    public void setStatementName(UUID userId, String name) {
+        financeEngineStub.setStatementName(FinanceProtos.SetStatementNameRequest.newBuilder()
+                .setUserId(userId.toString()).setStatementName(name == null ? "" : name).build());
+    }
+
+    public byte[] exportData(UUID userId) {
+        return financeEngineStub.exportUserData(FinanceProtos.ExportUserDataRequest.newBuilder()
+                .setUserId(userId.toString()).build()).getJson().toByteArray();
+    }
+
+    public void deleteUser(UUID userId) {
+        financeEngineStub.deleteUser(FinanceProtos.DeleteUserRequest.newBuilder().setUserId(userId.toString()).build());
+    }
 
     /** Deletes all of the user's transactions, keeping accounts. Returns how many were deleted. */
     public long clearUserTransactions(UUID userId) {

@@ -4,6 +4,7 @@ import com.finankal.api.finance.FinanceEngineGrpc.FinanceEngineBlockingStub;
 import com.finankal.api.finance.FinanceProtos.GetUserAccountsRequest;
 import com.finankal.api.finance.FinanceProtos.GetUserAccountsResponse;
 import com.finankal.api.finance.FinanceProtos.ResolveUserResponse;
+import com.finankal.api.finance.FinanceProtos;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,11 +26,17 @@ import static com.finankal.api.security.Claims.NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,6 +54,7 @@ class ApiSecurityTest {
     @Autowired MockMvc mvc;
     @Autowired UserDirectory directory;
     @MockitoBean FinanceEngineBlockingStub stub;
+    @MockitoBean Auth0Admin auth0Admin;
 
     @BeforeEach
     void resolvesToU() {
@@ -102,9 +110,60 @@ class ApiSecurityTest {
 
     @Test
     void meReturnsUserId() throws Exception {
+        when(stub.getProfile(any())).thenReturn(FinanceProtos.Profile.getDefaultInstance());
         mvc.perform(get("/api/me").with(token(true)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(U.toString()));
+    }
+
+    @Test
+    void profileHasNameEmailStatementNameAndId() throws Exception {
+        when(stub.getProfile(any())).thenReturn(FinanceProtos.Profile.newBuilder()
+                .setName("Tester").setEmail("t@example.com").setStatementName("T. Tester").build());
+        mvc.perform(get("/api/me").with(token(true)))
+                .andExpect(jsonPath("$.userId").value(U.toString()))
+                .andExpect(jsonPath("$.name").value("Tester"))
+                .andExpect(jsonPath("$.email").value("t@example.com"))
+                .andExpect(jsonPath("$.statementName").value("T. Tester"));
+    }
+
+    @Test
+    void deleteUsesTokenUser() throws Exception {
+        mvc.perform(delete("/api/me").with(token(true))).andExpect(status().isNoContent());
+        ArgumentCaptor<FinanceProtos.DeleteUserRequest> sent = ArgumentCaptor.forClass(FinanceProtos.DeleteUserRequest.class);
+        verify(stub).deleteUser(sent.capture());
+        assertEquals(U.toString(), sent.getValue().getUserId());
+        verify(auth0Admin).deleteUser(SUBJECT);
+        mvc.perform(get("/api/me/accounts").with(token(true)));
+        verify(stub, times(2)).resolveUser(any()); // evicted, so resolved again
+    }
+
+    @Test
+    void deleteStillSucceedsIfAuth0Fails() throws Exception {
+        doThrow(new RuntimeException("auth0 down")).when(auth0Admin).deleteUser(any());
+        mvc.perform(delete("/api/me").with(token(true))).andExpect(status().isNoContent());
+        verify(stub).deleteUser(any());
+    }
+
+    @Test
+    void exportIsAttachment() throws Exception {
+        when(stub.exportUserData(any())).thenReturn(FinanceProtos.ExportUserDataResponse.newBuilder()
+                .setJson(com.google.protobuf.ByteString.copyFromUtf8("{\"a\":1}")).build());
+        mvc.perform(get("/api/me/export").with(token(true)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"finankal-export.json\""))
+                .andExpect(content().bytes("{\"a\":1}".getBytes()));
+    }
+
+    @Test
+    void statementNameUsesTokenUser() throws Exception {
+        mvc.perform(put("/api/me/statement-name").with(token(true))
+                        .contentType("application/json").content("{\"statementName\":\"T. Tester\"}"))
+                .andExpect(status().isNoContent());
+        ArgumentCaptor<FinanceProtos.SetStatementNameRequest> sent = ArgumentCaptor.forClass(FinanceProtos.SetStatementNameRequest.class);
+        verify(stub).setStatementName(sent.capture());
+        assertEquals(U.toString(), sent.getValue().getUserId());
+        assertEquals("T. Tester", sent.getValue().getStatementName());
     }
 
     @Test

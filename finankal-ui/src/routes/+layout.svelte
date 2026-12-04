@@ -16,7 +16,7 @@
 <main class="min-h-screen overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-(--rail-w)">
 
     <div class={`mx-auto w-full px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10 ${wide ? "max-w-[132rem]" : "max-w-7xl"}`}>
-        <p class="mb-2 text-right text-xs"><a href="/auth/logout" data-sveltekit-reload class="text-slate-400 underline hover:text-slate-200">Sign out</a></p>
+        <p class="mb-2 text-right text-xs"><a href="/settings" class="mr-3 text-slate-400 underline hover:text-slate-200">Settings</a><a href="/auth/logout" data-sveltekit-reload class="text-slate-400 underline hover:text-slate-200">Sign out</a></p>
         {@render children()}
     </div>
 

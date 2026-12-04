@@ -12,6 +12,12 @@ spring:
       max-file-size: 10MB
       max-request-size: 60MB # several statements per import
 
+auth0:
+  domain: ${AUTH0_DOMAIN}
+  management:
+    client-id: ${AUTH0_MGMT_CLIENT_ID:}
+    client-secret: ${AUTH0_MGMT_CLIENT_SECRET:}
+
 finankal:
   rate-limit:
     requests-per-minute: 500

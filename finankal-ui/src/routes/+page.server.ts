@@ -1,7 +1,8 @@
 import { fail, isRedirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { setPaikotLink } from "$lib/server/api/payables";
-import { getMe, getUserFinancialSummary } from "$lib/server/api/users";
+import { getUserFinancialSummary } from "$lib/server/api/users";
+import { getProfile } from "$lib/server/api/me";
 import {getRecentTransactions} from "$lib/server/api/transactions";
 import { getLedgerEntries, getUserAccounts } from "$lib/server/api/accounts";
 import { formatDate, formatMonth } from "$lib/utils/date";
@@ -16,7 +17,7 @@ export const load: PageServerLoad = async () => {
         getUserFinancialSummary(),
         getRecentTransactions(5),
         getUserAccounts(),
-        getMe()
+        getProfile()
     ]);
 
     const [netWorth, flowHistory, netPosition] = await Promise.all([
