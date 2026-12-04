@@ -32,6 +32,12 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    /** GET /api/me: the signed-in user's id. */
+    @GetMapping
+    public Map<String, UUID> me(@RequestAttribute(UserFilter.USER_ID) UUID userId) {
+        return Map.of("userId", userId);
+    }
+
     @GetMapping("/accounts")
     public ResponseEntity<List<AccountDto>> getUserAccounts(
             @RequestAttribute(UserFilter.USER_ID) UUID userId

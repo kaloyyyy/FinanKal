@@ -6,6 +6,9 @@ import { createTransaction, deleteTransaction, getTransaction, getUserTransactio
 import type { Actions, PageServerLoad } from "./$types";
 
 
+/** For optional extras: a failed call is null, but a sign-in redirect still goes through. */
+const orNull = (e: unknown) => { if (isRedirect(e)) throw e; return null; };
+
 const isDisbursementFor = (description: string | undefined, accountName: string) => {
     const text = description?.trim().toLowerCase() ?? "";
     return text.startsWith(`${accountName.trim().toLowerCase()} `) && text.endsWith(" disbursement");
@@ -55,14 +58,14 @@ export const load: PageServerLoad = async ({ params }) => {
                 (counterparts[transaction.id] ??= []).push(entry.accountId);
             }
         }
-        const loan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(() => null) : null;
+        const loan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(orNull) : null;
         const assets = accounts.filter((a) => a.type === "ASSET");
         const linkedEntry = (matches: (description: string | undefined) => boolean) => entries.find((entry) => matches(entry.description) && entry.transactionId);
         const disbursementEntry = account.type === "LIABILITY" ? linkedEntry((description) => isDisbursementFor(description, account.name)) : undefined;
         const repaymentEntry = account.type === "LIABILITY" ? linkedEntry((description) => description?.toLowerCase().includes("loan installment payment") ?? false) : undefined;
         const [disbursementTransaction, repaymentTransaction] = await Promise.all([
-            disbursementEntry?.transactionId ? getTransaction(disbursementEntry.transactionId).catch(() => null) : null,
-            repaymentEntry?.transactionId ? getTransaction(repaymentEntry.transactionId).catch(() => null) : null
+            disbursementEntry?.transactionId ? getTransaction(disbursementEntry.transactionId).catch(orNull) : null,
+            repaymentEntry?.transactionId ? getTransaction(repaymentEntry.transactionId).catch(orNull) : null
         ]);
         const assetCounterpart = (transaction: typeof disbursementTransaction) =>
             transaction?.entries.find((entry) => assets.some((asset) => asset.id === entry.accountId))?.accountId;
@@ -143,7 +146,7 @@ export const actions: Actions = {
             let amount = Number(oldest.amount);
             if (!(amount > 0 && Number.isFinite(amount))) return fail(400, { payError: "This installment has an invalid amount." });
             // Only a registered loan has details; its installments settle from the ledger. Others are marked paid by the engine.
-            const registeredLoan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(() => null) : null;
+            const registeredLoan = account.type === "LIABILITY" ? await getLoanDetails(params.id).catch(orNull) : null;
             if (paymentAmount !== null) {
                 if (typeof paymentAmount !== "string" || !Number.isFinite(Number(paymentAmount))) return fail(400, { payError: "Enter a valid payment amount." });
                 const requestedCents = Math.round(Number(paymentAmount) * 100);

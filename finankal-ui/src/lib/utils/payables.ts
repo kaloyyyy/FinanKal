@@ -1,4 +1,4 @@
-/** One unpaid installment, as GET /api/users/{id}/payables returns it. dueDate is yyyy-MM-dd. */
+/** One unpaid installment, as GET /api/me/payables returns it. dueDate is yyyy-MM-dd. */
 export interface Payable {
     name: string;
     accountId: string;

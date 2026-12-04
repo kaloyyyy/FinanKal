@@ -1,7 +1,7 @@
 import { fail, isRedirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { setPaikotLink } from "$lib/server/api/payables";
-import { getUserFinancialSummary } from "$lib/server/api/users";
+import { getMe, getUserFinancialSummary } from "$lib/server/api/users";
 import {getRecentTransactions} from "$lib/server/api/transactions";
 import { getLedgerEntries, getUserAccounts } from "$lib/server/api/accounts";
 import { formatDate, formatMonth } from "$lib/utils/date";
@@ -12,10 +12,11 @@ import { loadNetPositions } from "$lib/server/netPosition";
 
 export const load: PageServerLoad = async () => {
 
-    const [summary, recentTransactions, accounts] = await Promise.all([
+    const [summary, recentTransactions, accounts, me] = await Promise.all([
         getUserFinancialSummary(),
         getRecentTransactions(5),
-        getUserAccounts()
+        getUserAccounts(),
+        getMe()
     ]);
 
     const [netWorth, flowHistory, netPosition] = await Promise.all([
@@ -31,7 +32,7 @@ export const load: PageServerLoad = async () => {
         }),
         loadNetPositions(accounts)
     ]);
-    return { summary, recentTransactions, accounts, ...netWorth, ...flowHistory, netPosition };
+    return { summary, recentTransactions, accounts, ...netWorth, ...flowHistory, userId: me.userId, netPosition };
 };
 
 const MANILA = 8 * 60 * 60 * 1000;

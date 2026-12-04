@@ -101,6 +101,13 @@ class ApiSecurityTest {
     }
 
     @Test
+    void meReturnsUserId() throws Exception {
+        mvc.perform(get("/api/me").with(token(true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(U.toString()));
+    }
+
+    @Test
     void otherUsersIdGives404() throws Exception {
         when(stub.getBalance(any())).thenThrow(new StatusRuntimeException(Status.NOT_FOUND.withDescription("account abc")));
         mvc.perform(get("/api/accounts/{id}/balance", UUID.randomUUID()).with(token(true)))
