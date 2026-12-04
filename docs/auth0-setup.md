@@ -1,7 +1,9 @@
 # Auth0 setup (owner runbook)
 
 Do this once per tenant, then fill `finankal-ui/.env` from `finankal-ui/.env.example`.
-`ORIGIN` below is the UI's public address, for example `https://finankal.example.ts.net`.
+`ORIGIN` below is the UI's public address, for example `https://finankal.example.ts.net`. It may list several,
+comma-separated (e.g. `http://localhost:5173,https://finankal.example.ts.net`): sign-in returns to whichever one the
+browser used. List every one of them in Auth0's callback, logout and web-origin URLs.
 
 ## 1. Tenants
 
@@ -11,8 +13,9 @@ Create two tenants: one for dev, one for prod. Repeat the steps below in each, w
 
 Applications > Create Application > Regular Web Applications.
 
-- Allowed Callback URLs: `ORIGIN/auth/callback`
-- Allowed Logout URLs: `ORIGIN`
+- Allowed Callback URLs: `ORIGIN/auth/callback` (one per address)
+- Allowed Logout URLs: `ORIGIN` (one per address)
+- Allowed Web Origins: `ORIGIN` (one per address)
 - Copy Domain, Client ID and Client Secret into `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`.
 - Advanced > Grant Types: Authorization Code and Refresh Token.
 - Refresh Token Rotation: on. Reuse Interval: 10 s.

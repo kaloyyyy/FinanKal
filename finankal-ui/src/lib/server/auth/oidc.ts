@@ -16,7 +16,12 @@ export const authSecret = (): Uint8Array => {
 	return key;
 };
 
-const redirectUri = () => `${env.ORIGIN}/auth/callback`;
+// ORIGIN lists the UI's public addresses, comma-separated (e.g. localhost and the Tailscale name). Use the one this
+// request came in on, matched by host only: behind `tailscale serve` the request itself arrives as plain http.
+export const originFor = (url: URL): string => {
+	const all = (env.ORIGIN ?? '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+	return all.find((o) => new URL(o).host === url.host) ?? all[0];
+};
 
 // Only a path on this site: no open redirect through returnTo.
 export const safePath = (p: string | undefined) => (p && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/\\') ? p : '/');
@@ -41,10 +46,11 @@ function toSession(t: client.TokenEndpointResponse & client.TokenEndpointRespons
 	};
 }
 
-export async function loginRedirect(cookies: Cookies, returnTo: string): Promise<URL> {
+export async function loginRedirect(cookies: Cookies, url: URL, returnTo: string): Promise<URL> {
 	const verifier = client.randomPKCECodeVerifier();
 	const state = client.randomState();
-	cookies.set(LOGIN_COOKIE, JSON.stringify({ verifier, state, returnTo: safePath(returnTo) }), {
+	const redirectUri = `${originFor(url)}/auth/callback`;
+	cookies.set(LOGIN_COOKIE, JSON.stringify({ verifier, state, returnTo: safePath(returnTo), redirectUri }), {
 		path: '/auth',
 		httpOnly: true,
 		sameSite: 'lax',
@@ -52,7 +58,7 @@ export async function loginRedirect(cookies: Cookies, returnTo: string): Promise
 		maxAge: 600
 	});
 	return client.buildAuthorizationUrl(await oidc(), {
-		redirect_uri: redirectUri(),
+		redirect_uri: redirectUri,
 		scope: SCOPE,
 		audience: env.AUTH0_AUDIENCE!,
 		state,
@@ -65,9 +71,9 @@ export async function completeLogin(url: URL, cookies: Cookies): Promise<{ sessi
 	const raw = cookies.get(LOGIN_COOKIE);
 	cookies.delete(LOGIN_COOKIE, { path: '/auth' });
 	if (!raw) throw new Error('No login in progress');
-	const { verifier, state, returnTo } = JSON.parse(raw);
-	// The redirect_uri sent at login is ORIGIN; behind a proxy the request URL's origin differs, so rebuild it.
-	const current = new URL(`${redirectUri()}${url.search}`);
+	const { verifier, state, returnTo, redirectUri } = JSON.parse(raw);
+	// Must equal the redirect_uri sent at login; behind a proxy the request URL's origin differs, so rebuild it.
+	const current = new URL(`${redirectUri ?? `${originFor(url)}/auth/callback`}${url.search}`);
 	const tokens = await client.authorizationCodeGrant(await oidc(), current, { pkceCodeVerifier: verifier, expectedState: state });
 	return { session: toSession(tokens, Date.now()), returnTo: safePath(returnTo) };
 }
@@ -76,9 +82,9 @@ export async function refreshSession(s: Session): Promise<Session> {
 	return toSession(await client.refreshTokenGrant(await oidc(), s.refreshToken), s.startedAt, s.refreshToken);
 }
 
-export function logoutUrl(): URL {
+export function logoutUrl(url: URL): URL {
 	const u = new URL(`https://${env.AUTH0_DOMAIN}/v2/logout`);
 	u.searchParams.set('client_id', env.AUTH0_CLIENT_ID!);
-	u.searchParams.set('returnTo', env.ORIGIN!);
+	u.searchParams.set('returnTo', originFor(url));
 	return u;
 }

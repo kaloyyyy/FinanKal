@@ -19,7 +19,7 @@ export const actions: Actions = {
         return { statementSaved: true };
     },
 
-    delete: async ({ request, cookies }) => {
+    delete: async ({ request, url, cookies }) => {
         if ((await request.formData()).get("confirm") !== "DELETE") return fail(400, { deleteError: 'Type DELETE to confirm.' });
         try {
             await deleteAccount();
@@ -28,6 +28,6 @@ export const actions: Actions = {
             return fail(500, { deleteError: "Could not delete the account." });
         }
         cookies.delete(SESSION_COOKIE, { path: "/" });
-        redirect(303, logoutUrl());
+        redirect(303, logoutUrl(url));
     }
 };
