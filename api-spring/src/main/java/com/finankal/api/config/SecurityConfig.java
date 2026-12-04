@@ -1,7 +1,9 @@
 package com.finankal.api.config;
 
+import com.finankal.api.security.RateLimiter;
 import com.finankal.api.security.UserDirectory;
 import com.finankal.api.security.UserFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -24,7 +26,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, UserDirectory users) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, UserDirectory users, Clock clock,
+            @Value("${finankal.rate-limit.requests-per-minute}") int requestsPerMinute,
+            @Value("${finankal.rate-limit.imports-per-hour}") int importsPerHour) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -33,7 +37,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
                 // not a @Bean: Boot would also register it as a plain servlet filter, before security runs
-                .addFilterAfter(new UserFilter(users), BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(new UserFilter(users, new RateLimiter(requestsPerMinute, importsPerHour, clock)), BearerTokenAuthenticationFilter.class)
                 .build();
     }
 }

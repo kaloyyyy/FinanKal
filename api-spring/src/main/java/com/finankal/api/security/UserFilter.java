@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.UUID;
 
 /** After the token is verified: refuses unverified or disabled users, else exposes our user id as a request attribute. */
 public class UserFilter extends OncePerRequestFilter {
@@ -24,9 +25,11 @@ public class UserFilter extends OncePerRequestFilter {
     private static final Logger logger = LoggerFactory.getLogger(UserFilter.class);
 
     private final UserDirectory users;
+    private final RateLimiter limiter;
 
-    public UserFilter(UserDirectory users) {
+    public UserFilter(UserDirectory users, RateLimiter limiter) {
         this.users = users;
+        this.limiter = limiter;
     }
 
     @Override
@@ -44,8 +47,9 @@ public class UserFilter extends OncePerRequestFilter {
             reject(response, 403, "email_not_verified", "Verify your email address, then sign in again.");
             return;
         }
+        UUID userId;
         try {
-            request.setAttribute(USER_ID, users.resolve(subject, jwt.getClaimAsString(Claims.EMAIL), jwt.getClaimAsString(Claims.NAME)));
+            userId = users.resolve(subject, jwt.getClaimAsString(Claims.EMAIL), jwt.getClaimAsString(Claims.NAME));
         } catch (StatusRuntimeException e) {
             if (e.getStatus().getCode() == Status.Code.PERMISSION_DENIED) {
                 logger.warn("Refused disabled account for subject {}", subject);
@@ -56,6 +60,15 @@ public class UserFilter extends OncePerRequestFilter {
             reject(response, 500, "Internal Server Error", "Something went wrong.");
             return;
         }
+        boolean isImport = "POST".equals(request.getMethod()) && "/api/bank-statements/import".equals(request.getRequestURI());
+        long retryAfter = limiter.retryAfterSeconds(userId, isImport);
+        if (retryAfter > 0) {
+            logger.warn("Rate limited user {} (import: {})", userId, isImport);
+            response.setHeader("Retry-After", Long.toString(retryAfter));
+            reject(response, 429, "rate_limited", "Too many requests. Try again shortly.");
+            return;
+        }
+        request.setAttribute(USER_ID, userId);
         chain.doFilter(request, response);
     }
 
