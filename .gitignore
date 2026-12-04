@@ -30,5 +30,6 @@ bin/
 # ======================
 docker-compose.override.yml
 *.env
+.env.docker
 **/Dockerfile*
 **/docker-compose*.yml
