@@ -269,7 +269,7 @@
                 <label
                         for="files"
                         class={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 text-center transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500 ${
-                            files.length ? "py-6" : "py-12"
+                            files.length ? "py-6" : "py-8 sm:py-12"
                         } ${
                             dragging
                                 ? "border-blue-500 bg-blue-600/10"
@@ -284,7 +284,8 @@
                         <Upload class="h-5 w-5" />
                     </div>
                     <p class="mt-4 text-sm font-semibold text-white">
-                        {files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span>
+                        <span class="hidden sm:inline">{files.length ? "Add more statements" : "Drop your statements here"}, or <span class="text-blue-400">browse files</span></span>
+                        <span class="text-blue-400 sm:hidden">{files.length ? "Add more statements" : "Choose statements"}</span>
                     </p>
                     <p class="mt-1 text-xs text-slate-500">PDFs (or UnionBank .xlsx, BDO .csv, MariBank or Maya Wallet screenshots) up to 10 MB each, any months, any banks</p>
                 </label>
@@ -303,7 +304,7 @@
                                 <button
                                         type="button"
                                         onclick={() => remove(i)}
-                                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
+                                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-500"
                                         aria-label={`Remove ${f.name}`}
                                 >
                                     <X class="h-4 w-4" />
@@ -453,7 +454,7 @@
                 {/if}
             </div>
 
-            <div class="overflow-x-auto border-t border-slate-800">
+            <div class="relative overflow-x-auto border-t border-slate-800">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-xs text-slate-500">
@@ -471,10 +472,10 @@
                     <tbody class="divide-y divide-slate-800">
                         {#each data.checklist.rows as row}
                             <tr>
-                                <th scope="row" class="sticky left-0 bg-slate-900 px-4 py-3 sm:px-6 text-left font-medium whitespace-nowrap text-slate-200">
+                                <th scope="row" class="sticky left-0 bg-slate-900 px-4 py-3 sm:px-6 text-left font-medium text-slate-200 sm:whitespace-nowrap">
                                     <span class="flex items-center gap-3">
-                                        <AccountBadge name={row.accountName} type={row.accountType} />
-                                        <span>
+                                        <span class="hidden sm:contents"><AccountBadge name={row.accountName} type={row.accountType} /></span>
+                                        <span class="block w-28 break-words sm:w-auto">
                                             {row.accountName}
                                             {#if row.bank}
                                                 <span class="block text-xs font-normal text-slate-500">
