@@ -199,7 +199,7 @@ public class StatementImportService {
         for (Upload upload : uploads) {
             try {
                 String text = StatementImageText.extract(upload.pdf());
-                if (text.contains("Transaction History") && text.contains("MariBank")) {
+                if (MariScreenshotParser.isHistory(text)) {
                     mari.add(new Screenshot(upload, text));
                 } else if (text.contains("Transactions")) {
                     // Maya's gray labels and date pills only read from a high-contrast copy.

@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MariScreenshotParserTest {
 
@@ -77,5 +78,49 @@ class MariScreenshotParserTest {
                 r.skipped());
         assertEquals(LocalDate.of(2026, 11, 5), r.periodStart());
         assertEquals(LocalDate.of(2026, 11, 8), r.periodEnd());
+    }
+
+    /** Tesseract's output for the December 2026 layout, which loses the orange "MariBank"; names invented. */
+    @Test
+    void readsTheNewLayoutAndLeavesOutCardPurchases() {
+        String text = """
+                < Transaction History Q F
+                Show interests
+
+                10 Dec 2026, 01:45
+                SOME-AIRLINE-FLIGHT PHP 1234567
+
+                cas MariCard Credit : , °
+                09 Dec 2026, 21:48 MYR OST 28
+                SOME SHOP INC
+                Gs MariCard Credit -PHP 1,250.50
+                06 Dec 2026, 21:55
+                Juan Dela Cruz
+                S transfer -PHP 3,000.00
+                06 Dec 2026, 20:49
+                Credit Card Repayment INTERNAL
+                Gas MariCard Credit
+                PHP 8,765.43
+                06 Dec 2026, 20:48
+                Savings Interest
+
+                |} Interest +PHP 0.07
+                06 Dec 2026, 01:51
+                """;
+
+        assertTrue(MariScreenshotParser.isHistory(text));
+        Result r = MariScreenshotParser.parse(List.of(text));
+
+        LocalDate day = LocalDate.of(2026, 12, 6);
+        assertEquals(List.of(
+                new Line(day, "Savings Interest (Interest)", new BigDecimal("0.07"), false),
+                new Line(day, "Credit Card Repayment (MariCard Credit)", new BigDecimal("8765.43"), true),
+                new Line(day, "Juan Dela Cruz (Transfer)", new BigDecimal("3000.00"), true)),
+                r.lines());
+        assertEquals(List.of(
+                "On the credit card, not this account: SOME-AIRLINE-FLIGHT PHP 1234567 on 09 Dec 2026, 21:48",
+                "On the credit card, not this account: SOME SHOP INC -PHP 1,250.50 on 06 Dec 2026, 21:55",
+                "Cut off or unreadable row on 10 Dec 2026, 01:45"),
+                r.skipped());
     }
 }

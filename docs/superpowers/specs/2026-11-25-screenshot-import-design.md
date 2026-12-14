@@ -59,6 +59,12 @@ sorted by app, one statement each. Maya images are read from a fixed-width, dark
 because Tesseract otherwise misses the gray labels and the white-on-black dates. A row needs its wording and its
 sign to agree on the direction. There is no gap check: the screen has nothing that appears daily.
 
+## December 2026: MariBank's new layout
+
+The account's name is now an orange dropdown that Tesseract misses, so "Show interests" identifies the screen too.
+The list also shows the MariBank credit card's purchases: they're reported, not imported, because the card's
+e-statement brings them in. A "Credit Card Repayment" tagged INTERNAL has no sign and is money out of savings.
+
 ## Setup
 
 `sudo apt install tesseract-ocr` in WSL; the same package in `api-spring/Dockerfile`.

@@ -24,8 +24,9 @@ import java.util.regex.Pattern;
 /**
  * MariBank's in-app Transaction History, read off screenshots (one OCR text per image). A row is a name,
  * then its type and signed amount, then "02 Nov 2026, 01:24". Screenshots of one scroll overlap, so a row
- * (same time and amount) counts as often as in the image that shows it most. Anything unclear is reported
- * in the result's skipped list, never guessed.
+ * (same time and amount) counts as often as in the image that shows it most. The list also shows what the
+ * MariBank credit card bought; that isn't savings money, so it's reported with anything unclear in the
+ * result's skipped list, never guessed.
  */
 final class MariScreenshotParser {
 
@@ -36,6 +37,12 @@ final class MariScreenshotParser {
     // OCR puts scraps of the row's icon before the type ("frase Transfer"), so known types are picked out.
     private static final Pattern TYPE = Pattern.compile(
             "(?i)(loan disbursement|loan repayment|load - .+|maricard credit|transfer|payment|interest|reward)$");
+    // The account's name is orange and often isn't read, so the interest checkbox identifies the screen too.
+    private static final Pattern SHOW_INTEREST = Pattern.compile("(?i)show interest");
+    private static final Pattern CARD = Pattern.compile("(?i)\\bmaricard credit\\b");
+    private static final Pattern CARD_REPAYMENT = Pattern.compile("(?i)credit card (bill )?repayment");
+    // A tag on moves between the user's own MariBank accounts; their amounts have no sign.
+    private static final Pattern INTERNAL = Pattern.compile(" ?\\bINTERNAL$");
     private static final DateTimeFormatter DAY = new DateTimeFormatterBuilder()
             .parseCaseInsensitive().appendPattern("d MMM yyyy").toFormatter(Locale.ENGLISH);
     private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
@@ -48,6 +55,12 @@ final class MariScreenshotParser {
     private MariScreenshotParser() {
     }
 
+    /** True when the text is from MariBank's Transaction History screen. */
+    static boolean isHistory(String text) {
+        return text.contains("Transaction History")
+                && (text.contains("MariBank") || SHOW_INTEREST.matcher(text).find());
+    }
+
     static Result parse(List<String> images) {
         Map<Key, List<Line>> rows = new HashMap<>();
         Map<Key, String> names = new HashMap<>();
@@ -57,7 +70,7 @@ final class MariScreenshotParser {
         int number = 0;
         for (String text : images) {
             number++;
-            if (!text.contains("Transaction History") || !text.contains("MariBank")) {
+            if (!isHistory(text)) {
                 skipped.add("Screenshot " + number + " isn't MariBank's Transaction History.");
                 continue;
             }
@@ -69,7 +82,7 @@ final class MariScreenshotParser {
                 if (line.isEmpty() || MONTH_TOTALS.matcher(line).find()) {
                     continue;
                 }
-                if (line.contains("Show Interest") || line.contains("All Types")) {
+                if (SHOW_INTEREST.matcher(line).find() || line.contains("All Types")) {
                     block.clear(); // everything so far is the phone's status bar, the tabs and filters
                     continue;
                 }
@@ -131,7 +144,11 @@ final class MariScreenshotParser {
             skipped.add("Unreadable date: " + when);
             return;
         }
+        boolean internal = block.stream().anyMatch(l -> INTERNAL.matcher(l).find());
+        block.replaceAll(l -> INTERNAL.matcher(l).replaceFirst(""));
+        block.removeIf(String::isEmpty);
         int at = -1;
+        int cardAt = -1;
         Matcher amount = null;
         for (int i = 0; i < block.size(); i++) {
             Matcher m = AMOUNT.matcher(block.get(i));
@@ -143,9 +160,24 @@ final class MariScreenshotParser {
                 at = i;
                 amount = m;
             }
+            if (CARD.matcher(block.get(i)).find()) {
+                cardAt = i;
+            }
         }
         BigDecimal signed = amount == null ? null : signed(amount);
-        String name = at > 0 ? block.get(at - 1) : "";
+        // A card row's amount can sit on a line of its own below the type, so its name is found from the type.
+        int nameAt = (cardAt >= 0 ? cardAt : at) - 1;
+        String name = nameAt >= 0 ? block.get(nameAt) : "";
+        if (cardAt > 0) {
+            if (!CARD_REPAYMENT.matcher(name).find()) {
+                skipped.add("On the credit card, not this account: " + String.join(" ", block.subList(0, cardAt))
+                        + (at >= cardAt ? " " + amount.group() : "") + " on " + when);
+                return;
+            }
+            if (internal && signed == null && amount != null) {
+                signed = new BigDecimal(amount.group(2).replace(",", "")).negate(); // paid from savings
+            }
+        }
         // "Refunded" (and any other status) prints next to the date; the orange text reads badly, so any word counts.
         // The status can also be lost altogether; it still pushes the amount up, onto a line above the type.
         boolean raised = at >= 0 && at + 1 < block.size() && TYPE.matcher(block.get(at + 1)).find();
@@ -161,7 +193,9 @@ final class MariScreenshotParser {
         String type = (block.get(at).substring(0, amount.start()) + " "
                 + String.join(" ", block.subList(at + 1, block.size()))).trim();
         Matcher known = TYPE.matcher(type);
-        if (known.find()) {
+        if (cardAt >= 0) {
+            type = "MariCard Credit";
+        } else if (known.find()) {
             type = Character.toUpperCase(known.group().charAt(0)) + known.group().substring(1);
         }
         String description = type.isEmpty() ? name : name + " (" + type + ")";
