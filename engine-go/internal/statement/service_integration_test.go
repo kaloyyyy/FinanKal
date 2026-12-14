@@ -804,3 +804,41 @@ func TestCreditCardStatement(t *testing.T) {
 		t.Fatalf("err = %v, want ErrInvalidStatement", err)
 	}
 }
+
+// A card purchase read from a screenshot moves to the day it posted when the e-statement arrives, and counts once.
+func TestCardScreenshotRowMovesToItsPostedDate(t *testing.T) {
+	f := setup(t)
+	var cardID uuid.UUID
+	if err := f.pool.QueryRow(f.ctx, `INSERT INTO accounts (user_id, name, type) VALUES ($1, 'MariBank Credit Card', 'CREDIT_CARD') RETURNING id`, f.userID).Scan(&cardID); err != nil {
+		t.Fatal(err)
+	}
+	purchase := func(d int) []statement.Row {
+		return []statement.Row{{Date: date(2026, time.December, d), Description: "SHOP (Credit Card Transaction)", Amount: decimal.RequireFromString("144.20"), MoneyOut: true}}
+	}
+	f.fileSeed++
+	f.importOK(statement.Statement{
+		UserID: f.userID, AccountID: cardID, AccountType: "CREDIT_CARD", Bank: "MARIBANK_CARD",
+		PeriodStart: date(2026, time.December, 8), PeriodEnd: date(2026, time.December, 8),
+		FileSHA256: fmt.Sprintf("%064x", f.fileSeed), Rows: purchase(8),
+	})
+	f.fileSeed++
+	result := f.importOK(statement.Statement{
+		UserID: f.userID, AccountID: cardID, AccountType: "CREDIT_CARD", Bank: "MARIBANK_CARD",
+		PeriodStart: date(2026, time.November, 16), PeriodEnd: date(2026, time.December, 15),
+		OpeningBalance: money("0"), ClosingBalance: money("-144.20"),
+		FileSHA256: fmt.Sprintf("%064x", f.fileSeed), Rows: purchase(10),
+	})
+	if len(result.Duplicates) != 1 || result.Imported != 0 || len(result.Warnings) != 0 {
+		t.Fatalf("duplicates %v, imported %d, warnings %v; want the purchase counted once", result.Duplicates, result.Imported, result.Warnings)
+	}
+	var day time.Time
+	var owner uuid.UUID
+	if err := f.pool.QueryRow(f.ctx, `
+		SELECT (t.created_at AT TIME ZONE 'Asia/Manila')::date, t.statement_id
+		FROM transactions t JOIN entries e ON e.transaction_id = t.id WHERE e.account_id = $1`, cardID).Scan(&day, &owner); err != nil {
+		t.Fatal(err)
+	}
+	if !day.Equal(date(2026, time.December, 10)) || owner != result.StatementID {
+		t.Fatalf("purchase dated %s on statement %s, want 2026-12-10 on the e-statement", day.Format(time.DateOnly), owner)
+	}
+}

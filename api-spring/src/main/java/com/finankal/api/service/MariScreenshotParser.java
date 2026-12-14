@@ -25,8 +25,8 @@ import java.util.regex.Pattern;
  * MariBank's in-app Transaction History, read off screenshots (one OCR text per image). A row is a name,
  * then its type and signed amount, then "02 Nov 2026, 01:24". Screenshots of one scroll overlap, so a row
  * (same time and amount) counts as often as in the image that shows it most. The list also shows what the
- * MariBank credit card bought; that isn't savings money, so it's reported with anything unclear in the
- * result's skipped list, never guessed.
+ * MariBank credit card bought; that isn't savings money, so it's returned apart. Anything unclear is reported
+ * in the skipped list, never guessed.
  */
 final class MariScreenshotParser {
 
@@ -47,7 +47,10 @@ final class MariScreenshotParser {
             .parseCaseInsensitive().appendPattern("d MMM yyyy").toFormatter(Locale.ENGLISH);
     private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
 
-    private record Key(LocalDateTime time, BigDecimal signed) {}
+    private record Key(LocalDateTime time, BigDecimal signed, boolean card) {}
+
+    /** The savings account's rows and the credit card's; either may have none. What wasn't imported is listed on savings. */
+    record Accounts(Result savings, Result card) {}
 
     /** A row that wasn't read whole; the note is dropped when another image has the row. */
     private record Partial(LocalDateTime time, String name, BigDecimal signed, String note) {}
@@ -61,7 +64,7 @@ final class MariScreenshotParser {
                 && (text.contains("MariBank") || SHOW_INTEREST.matcher(text).find());
     }
 
-    static Result parse(List<String> images) {
+    static Accounts parse(List<String> images) {
         Map<Key, List<Line>> rows = new HashMap<>();
         Map<Key, String> names = new HashMap<>();
         Set<String> skipped = new LinkedHashSet<>();
@@ -119,17 +122,24 @@ final class MariScreenshotParser {
             }
         }
 
+        Result savings = result(rows, false, List.of());
+        String gaps = daysWithoutInterest(savings.lines(), savings.periodStart(), savings.periodEnd());
+        if (gaps != null) {
+            skipped.add(gaps);
+        }
+        return new Accounts(result(rows, false, List.copyOf(skipped)), result(rows, true, List.of()));
+    }
+
+    /** One account's rows, oldest first. */
+    private static Result result(Map<Key, List<Line>> rows, boolean card, List<String> skipped) {
         List<Line> lines = rows.entrySet().stream()
+                .filter(e -> e.getKey().card() == card)
                 .sorted(Comparator.comparing((Map.Entry<Key, List<Line>> e) -> e.getKey().time()))
                 .flatMap(e -> e.getValue().stream())
                 .toList();
         LocalDate start = lines.isEmpty() ? null : lines.get(0).date();
         LocalDate end = lines.isEmpty() ? null : lines.get(lines.size() - 1).date();
-        String gaps = daysWithoutInterest(lines, start, end);
-        if (gaps != null) {
-            skipped.add(gaps);
-        }
-        return new Result(lines, List.copyOf(skipped), null, null, start, end);
+        return new Result(lines, skipped, null, null, start, end);
     }
 
     /** Reads the row whose lines are in block and whose date line matched. */
@@ -164,19 +174,20 @@ final class MariScreenshotParser {
                 cardAt = i;
             }
         }
-        BigDecimal signed = amount == null ? null : signed(amount);
+        // An amount above a card row's type belongs to another row, or is raised by a status or a foreign amount.
+        BigDecimal signed = amount == null || at < cardAt ? null : signed(amount);
         // A card row's amount can sit on a line of its own below the type, so its name is found from the type.
         int nameAt = (cardAt >= 0 ? cardAt : at) - 1;
         String name = nameAt >= 0 ? block.get(nameAt) : "";
-        if (cardAt > 0) {
-            if (!CARD_REPAYMENT.matcher(name).find()) {
-                skipped.add("On the credit card, not this account: " + String.join(" ", block.subList(0, cardAt))
-                        + (at >= cardAt ? " " + amount.group() : "") + " on " + when);
-                return;
-            }
-            if (internal && signed == null && amount != null) {
-                signed = new BigDecimal(amount.group(2).replace(",", "")).negate(); // paid from savings
-            }
+        boolean repayment = CARD_REPAYMENT.matcher(name).find();
+        boolean card = cardAt > 0 && !repayment;
+        if (card && at < cardAt) {
+            skipped.add("Card purchase with a status, a foreign amount or an unreadable amount, not imported: "
+                    + String.join(" ", block.subList(0, cardAt)) + " on " + when);
+            return;
+        }
+        if (cardAt > 0 && repayment && internal && signed == null && at >= cardAt) {
+            signed = new BigDecimal(amount.group(2).replace(",", "")).negate(); // paid from savings
         }
         // "Refunded" (and any other status) prints next to the date; the orange text reads badly, so any word counts.
         // The status can also be lost altogether; it still pushes the amount up, onto a line above the type.
@@ -193,13 +204,15 @@ final class MariScreenshotParser {
         String type = (block.get(at).substring(0, amount.start()) + " "
                 + String.join(" ", block.subList(at + 1, block.size()))).trim();
         Matcher known = TYPE.matcher(type);
-        if (cardAt >= 0) {
+        if (card) {
+            type = "Credit Card Transaction"; // the e-statement's wording, so labels carry over between the two
+        } else if (cardAt >= 0) {
             type = "MariCard Credit";
         } else if (known.find()) {
             type = Character.toUpperCase(known.group().charAt(0)) + known.group().substring(1);
         }
         String description = type.isEmpty() ? name : name + " (" + type + ")";
-        Key key = new Key(time, signed);
+        Key key = new Key(time, signed, card);
         names.put(key, name);
         here.computeIfAbsent(key, k -> new ArrayList<>())
                 .add(new Line(time.toLocalDate(), description, signed.abs(), signed.signum() < 0));

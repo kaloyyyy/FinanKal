@@ -248,6 +248,14 @@ public final class BankStatementParser {
         return bank == Bank.UNIONBANK && line.debit() && UNIONBANK_CARD_PAYMENT.matcher(line.description()).find();
     }
 
+    // "Credit Card Repayment (MariCard Credit)" (MariBank's app), "Credit Card Bill Repayment (Loan Repayment)" (its statement).
+    private static final Pattern MARIBANK_CARD_PAYMENT = Pattern.compile("(?i)^credit card (bill )?repayment\\b");
+
+    /** True for a MariBank savings row that pays the MariBank credit card. */
+    public static boolean paysMariBankCard(Bank bank, Line line) {
+        return bank == Bank.MARIBANK && line.debit() && MARIBANK_CARD_PAYMENT.matcher(line.description()).find();
+    }
+
     // "Sent money to Maya Savings", "Received money from Maya Bank" (Maya Wallet).
     private static final Pattern MAYA_SAVINGS_MOVE =
             Pattern.compile("(?i)^(sent money to|received money from) maya (savings|bank)\\b");

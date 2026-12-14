@@ -34,6 +34,14 @@ const (
 
 	// How many days apart two banks may date the same transfer (sent late at night, received next day).
 	transferDays = 2
+
+	// MariBank's card: the app's screenshots date a purchase the day it was made, the e-statement the day it
+	// posted, up to this many days later (2–3 on real statements, more over a long weekend).
+	mariBankCard = "MARIBANK_CARD"
+	postingDays  = 5
+	madeDate     = "made"
+	postedDate   = "posted"
+
 	// Where the fee goes when the sender paid more than arrived (GCash and InstaPay charge ₱10–15).
 	transferFeeAccount = ledger.TransferFeeAccount
 )
@@ -184,7 +192,21 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 			row.Category, kept[key] = kept[key][0], kept[key][1:]
 		}
 		// An overlapping statement, a matched transfer or a hand-entered transaction already has this movement.
-		if takeExisting(existing, row) {
+		taken := takeExisting(existing, row)
+		if !taken && st.Bank == mariBankCard {
+			if e := takePosted(existing, row, st.ClosingBalance.Valid); e != nil {
+				taken = true
+				// The e-statement's date is the one its balances and bill go by; a transfer keeps its own.
+				if st.ClosingBalance.Valid && !e.transfer {
+					moved, err := moveToStatement(ctx, tx, e.id, statementID, dayStart(row.Date))
+					if err != nil {
+						return Result{}, err
+					}
+					touched = append(touched, moved...)
+				}
+			}
+		}
+		if taken {
 			direction := "in"
 			if row.MoneyOut {
 				direction = "out"
@@ -484,7 +506,7 @@ func (s *Service) ensureCard(ctx context.Context, tx pgx.Tx, acct account, bank 
 	}
 	// MariBank's card has its own rule, unlike UnionBank's (business days) or Atome's (a day of the month):
 	// 20 days after the statement, or the Monday after (15 Sep → 5 Oct, 15 Oct → 4 Nov, 15 Nov → Mon 7 Dec 2026).
-	if bank == "MARIBANK_CARD" {
+	if bank == mariBankCard {
 		dueDays, rule = 20, credit.DueDaysSkipWeekend
 	}
 	clearing, err := s.ledgerRepo.CreateClearingAccountTx(ctx, tx, acct.UserID, acct.Name)
@@ -658,6 +680,39 @@ func takeExisting(existing []*existingRow, row Row) bool {
 	}
 	best.used = true
 	return true
+}
+
+// takePosted finds and uses up the same MariBank card purchase read from the other source: the e-statement's row
+// (posted) for a screenshot's, or the other way round. Same amount and direction, posted 1 to postingDays after
+// it was made; the same payee wins, then the closest date. Returns nil when there is none.
+// shortcut: a purchase whose amount changes when it posts isn't found and counts twice; the e-statement's
+// balance check warns, fix by hand.
+func takePosted(existing []*existingRow, row Row, posted bool) *existingRow {
+	other := postedDate
+	if posted {
+		other = madeDate
+	}
+	var best *existingRow
+	bestGap, bestPayee := 0, false
+	for _, e := range existing {
+		made, post := row.Date, e.day
+		if posted {
+			made, post = e.day, row.Date
+		}
+		gap := daysApart(made, post)
+		if e.used || e.source != other || e.moneyOut != row.MoneyOut || !e.amount.Equal(row.Amount) ||
+			!calendarDate(post).After(calendarDate(made)) || gap > postingDays {
+			continue
+		}
+		payee := learnedKey(e.description, e.moneyOut) == learnedKey(row.Description, row.MoneyOut)
+		if best == nil || (payee && !bestPayee) || (payee == bestPayee && gap < bestGap) {
+			best, bestGap, bestPayee = e, gap, payee
+		}
+	}
+	if best != nil {
+		best.used = true
+	}
+	return best
 }
 
 func daysApart(a, b time.Time) int {

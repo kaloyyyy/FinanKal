@@ -585,6 +585,10 @@ class BankStatementParserTest {
         assertFalse(BankStatementParser.paysUnionBankCard(Bank.UNIONBANK, new Line(day, "UB635642 BILLS PAYMENT", amount, true)));
         assertFalse(BankStatementParser.paysUnionBankCard(Bank.UNIONBANK, new Line(day, paid, amount, false)));
         assertFalse(BankStatementParser.paysUnionBankCard(Bank.BDO, new Line(day, paid, amount, true)));
+
+        assertTrue(BankStatementParser.paysMariBankCard(Bank.MARIBANK, new Line(day, "Credit Card Repayment (MariCard Credit)", amount, true)));
+        assertTrue(BankStatementParser.paysMariBankCard(Bank.MARIBANK, new Line(day, "Credit Card Bill Repayment (Loan Repayment)", amount, true)));
+        assertFalse(BankStatementParser.paysMariBankCard(Bank.MARIBANK, new Line(day, "Mari Loan (Loan Repayment)", amount, true)));
     }
 
     @Test

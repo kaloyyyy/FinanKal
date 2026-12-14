@@ -8,7 +8,7 @@ Import MariBank's in-app **Transaction History** from phone screenshots, through
 page and engine.
 
 **Goals:** pick several screenshots, get one imported statement; never guess a row.
-**Non-goals:** other apps' layouts, the ShopeePay tab, the MariCard screen, editing rows before import.
+**Non-goals:** other apps' layouts, the ShopeePay tab, the MariCard app screen, editing rows before import.
 **Anti-goals:** double-counting overlapping rows; silently dropping a row; sending images off the machine.
 
 ## Approaches
@@ -62,8 +62,14 @@ sign to agree on the direction. There is no gap check: the screen has nothing th
 ## December 2026: MariBank's new layout
 
 The account's name is now an orange dropdown that Tesseract misses, so "Show interests" identifies the screen too.
-The list also shows the MariBank credit card's purchases: they're reported, not imported, because the card's
-e-statement brings them in. A "Credit Card Repayment" tagged INTERNAL has no sign and is money out of savings.
+A "Credit Card Repayment" tagged INTERNAL has no sign: it's money out of savings and into the card.
+
+The list also shows the MariBank credit card's purchases. They become a second statement, on the user's MariBank
+credit card account. The app dates them the day they were made and the e-statement the day they posted, so the
+engine pairs the two by amount, up to 5 days apart, and moves the row to its posted date; it never counts twice.
+A purchase in a foreign currency is reported: its amount sits between two lines and Tesseract garbles it.
+Purchases made just before an e-statement closes but posted after it make that statement's balance check warn
+until the next one is imported.
 
 ## Setup
 

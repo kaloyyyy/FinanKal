@@ -231,19 +231,28 @@ public class StatementImportService {
         }
         List<String> texts = screenshots.stream().map(Screenshot::text).toList();
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Manila"));
-        BankStatementParser.Result result = bank == Bank.MAYA
-                ? MayaScreenshotParser.parse(texts, screenshots.stream()
-                        .map(s -> MayaScreenshotParser.takenOn(s.upload().fileName(), today)).toList())
-                : MariScreenshotParser.parse(texts);
+        // The same images in any order are the same statement.
+        String hashes = sha256(String.join("", screenshots.stream().map(s -> sha256(s.upload().pdf())).sorted().toList())
+                .getBytes(StandardCharsets.UTF_8));
+        BankStatementParser.Result result;
+        if (bank == Bank.MAYA) {
+            result = MayaScreenshotParser.parse(texts, screenshots.stream()
+                    .map(s -> MayaScreenshotParser.takenOn(s.upload().fileName(), today)).toList());
+        } else {
+            MariScreenshotParser.Accounts mari = MariScreenshotParser.parse(texts);
+            result = mari.savings();
+            BankStatementParser.Result card = mari.card();
+            if (!card.lines().isEmpty()) {
+                ready.add(new Parsed(name, Bank.MARIBANK_CARD, card, null, Bank.MARIBANK_CARD.label,
+                        card.periodStart(), card.periodEnd(), hashes, null));
+            }
+        }
         if (result.lines().isEmpty()) {
             results.add(StatementImportResultDto.notImported(name, Status.FAILED, bank.label,
                     "No transactions were read. " + String.join(" ", result.skipped())));
             return;
         }
-        // The same images in any order are the same statement.
-        String hashes = String.join("", screenshots.stream().map(s -> sha256(s.upload().pdf())).sorted().toList());
-        ready.add(new Parsed(name, bank, result, null, account, result.periodStart(), result.periodEnd(),
-                sha256(hashes.getBytes(StandardCharsets.UTF_8)), null));
+        ready.add(new Parsed(name, bank, result, null, account, result.periodStart(), result.periodEnd(), hashes, null));
     }
 
     private StatementImportResultDto send(Parsed p, String userId, String accountId, boolean replace) {
@@ -257,6 +266,22 @@ public class StatementImportService {
                     .map(AccountDto::getId).toList();
             if (same.size() == 1) {
                 accountId = same.get(0);
+            }
+        }
+        List<AccountDto> mariBankCards = accounts.stream()
+                .filter(a -> "CREDIT_CARD".equals(a.getType()) && a.getName().toLowerCase(Locale.ROOT).matches(".*mari(bank|card).*"))
+                .toList();
+        if (p.bank() == Bank.MARIBANK_CARD && number.isEmpty()) {
+            // Card rows from screenshots: no number, and the chosen account is the savings one those screenshots are for.
+            String chosen = accountId;
+            if (mariBankCards.stream().noneMatch(a -> a.getId().equals(chosen))) {
+                if (mariBankCards.size() != 1) {
+                    return StatementImportResultDto.notImported(p.fileName(), Status.FAILED, p.bank().label,
+                            mariBankCards.isEmpty()
+                                    ? "These screenshots show card purchases, but you have no MariBank credit card account. Import the card's e-statement first."
+                                    : "These screenshots show card purchases, but you have more than one MariBank credit card. Choose the card and import again.");
+                }
+                accountId = mariBankCards.get(0).getId();
             }
         }
         FinanceProtos.ImportBankStatementRequest.Builder request = FinanceProtos.ImportBankStatementRequest.newBuilder()
@@ -282,7 +307,7 @@ public class StatementImportService {
         // by the category), so its interest and deadlines follow. Without that loan it stays an Outgoing Transfer.
         List<String> loans = accounts.stream()
                 .filter(a -> "LIABILITY".equals(a.getType())).map(AccountDto::getName).toList();
-        // Likewise a UnionBank card payment goes into the card, when there's exactly one it can mean.
+        // Likewise a UnionBank or MariBank card payment goes into the card, when there's exactly one it can mean.
         List<String> unionBankCards = accounts.stream()
                 .filter(a -> "CREDIT_CARD".equals(a.getType()) && a.getName().toLowerCase(Locale.ROOT).contains("unionbank"))
                 .map(AccountDto::getName).toList();
@@ -296,6 +321,9 @@ public class StatementImportService {
             String debt = loan != null && loans.contains(loan) ? loan : null;
             if (unionBankCards.size() == 1 && BankStatementParser.paysUnionBankCard(p.bank(), line)) {
                 debt = unionBankCards.get(0);
+            }
+            if (mariBankCards.size() == 1 && BankStatementParser.paysMariBankCard(p.bank(), line)) {
+                debt = mariBankCards.get(0).getName();
             }
             if (mayaSavings.size() == 1 && BankStatementParser.movesSavings(p.bank(), line)) {
                 debt = mayaSavings.get(0);

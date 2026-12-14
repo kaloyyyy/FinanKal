@@ -23,3 +23,39 @@ func TestTakeExistingMatchesATransferThatIncludesTheFee(t *testing.T) {
 		t.Fatal("a row that isn't a transfer between accounts must not match with a fee")
 	}
 }
+
+// MariBank's app dates a card purchase the day it was made; the e-statement, the day it posted.
+func TestTakePostedMatchesACardPurchaseAcrossItsPostingDate(t *testing.T) {
+	day := func(d int) time.Time { return time.Date(2026, 12, d, 0, 0, 0, 0, time.UTC) }
+	amount := decimal.NewFromInt(33)
+	shot := func(d int, payee string) *existingRow {
+		return &existingRow{day: day(d), amount: amount, moneyOut: true, description: payee, source: madeDate}
+	}
+	row := Row{Date: day(10), Description: "DRUGSTORE", Amount: amount, MoneyOut: true}
+
+	// The same payee wins over a closer date, and each purchase is used once.
+	closer, same := shot(9, "TRAIN"), shot(7, "DRUGSTORE")
+	existing := []*existingRow{closer, same}
+	if got := takePosted(existing, row, true); got != same {
+		t.Fatalf("got %+v, want the drugstore purchase", got)
+	}
+	if got := takePosted(existing, row, true); got != closer {
+		t.Fatalf("got %+v, want the remaining purchase", got)
+	}
+	if got := takePosted(existing, row, true); got != nil {
+		t.Fatalf("got %+v, want nothing left", got)
+	}
+
+	// Too long ago, made after it posted, and a row from neither source.
+	byHand := shot(8, "DRUGSTORE")
+	byHand.source = ""
+	if got := takePosted([]*existingRow{shot(4, "DRUGSTORE"), shot(11, "DRUGSTORE"), byHand}, row, true); got != nil {
+		t.Fatalf("got %+v, want no match", got)
+	}
+
+	// The other way round: the e-statement came first, then a screenshot of the same purchase.
+	statement := &existingRow{day: day(12), amount: amount, moneyOut: true, description: "DRUGSTORE", source: postedDate}
+	if got := takePosted([]*existingRow{statement}, row, false); got != statement {
+		t.Fatalf("got %+v, want the e-statement's row", got)
+	}
+}

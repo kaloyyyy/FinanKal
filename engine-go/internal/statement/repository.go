@@ -278,10 +278,14 @@ type existingRow struct {
 	moneyOut bool
 	transfer bool // the other side is another bank account: it may carry the other bank's date
 	used     bool
+
+	id          uuid.UUID // the transaction
+	description string
+	source      string // on a MariBank card: madeDate, postedDate, or "" for a row from anywhere else
 }
 
 // existingRows returns the account's movements (opening balances excluded) dated from start to end,
-// widened by transferDays so a transfer dated by the other bank is still found.
+// widened by postingDays so a transfer dated by the other bank, or a card purchase that posted later, is still found.
 // Rows from earlier statements, transfers matched from another account, and hand-entered ones all count.
 func existingRows(ctx context.Context, tx pgx.Tx, accountID uuid.UUID, start, end time.Time) ([]*existingRow, error) {
 	rows, err := tx.Query(ctx, `
@@ -289,21 +293,38 @@ func existingRows(ctx context.Context, tx pgx.Tx, accountID uuid.UUID, start, en
 		       EXISTS (
 		           SELECT 1 FROM entries o JOIN accounts oa ON oa.id = o.account_id
 		           WHERE o.transaction_id = t.id AND o.id <> e.id AND oa.type = 'ASSET'
-		       )
+		       ),
+		       t.id, COALESCE(t.description, ''),
+		       -- screenshots print no balance, the e-statement always does
+		       CASE WHEN b.bank IS DISTINCT FROM $4 THEN '' WHEN b.closing_balance IS NULL THEN $5 ELSE $6 END
 		FROM entries e
 		JOIN transactions t ON t.id = e.transaction_id
+		LEFT JOIN bank_statements b ON b.id = t.statement_id
 		WHERE e.account_id = $1
 		  AND NOT t.opening_balance
 		  AND t.created_at >= $2 AND t.created_at < $3
-	`, accountID, dayStart(start.AddDate(0, 0, -transferDays)), dayStart(end.AddDate(0, 0, 1+transferDays)))
+	`, accountID, dayStart(start.AddDate(0, 0, -postingDays)), dayStart(end.AddDate(0, 0, 1+postingDays)),
+		mariBankCard, madeDate, postedDate)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (*existingRow, error) {
 		e := &existingRow{}
-		err := row.Scan(&e.day, &e.amount, &e.moneyOut, &e.transfer)
+		err := row.Scan(&e.day, &e.amount, &e.moneyOut, &e.transfer, &e.id, &e.description, &e.source)
 		return e, err
 	})
+}
+
+// moveToStatement gives a transaction to a statement, at that statement's date, and returns its accounts.
+func moveToStatement(ctx context.Context, tx pgx.Tx, transactionID, statementID uuid.UUID, at time.Time) ([]uuid.UUID, error) {
+	if _, err := tx.Exec(ctx, `UPDATE transactions SET statement_id = $2, created_at = $3 WHERE id = $1`, transactionID, statementID, at); err != nil {
+		return nil, err
+	}
+	rows, err := tx.Query(ctx, `SELECT account_id FROM entries WHERE transaction_id = $1`, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 }
 
 // transferCandidate is the other bank's half of a transfer, still booked as income or spending.

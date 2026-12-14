@@ -62,7 +62,9 @@ class MariScreenshotParserTest {
                 0 O <q
                 """;
 
-        Result r = MariScreenshotParser.parse(List.of(newer, older));
+        MariScreenshotParser.Accounts read = MariScreenshotParser.parse(List.of(newer, older));
+        Result r = read.savings();
+        assertTrue(read.card().lines().isEmpty());
 
         assertEquals(List.of(
                 new Line(LocalDate.of(2026, 11, 5), "Maria Santos (Transfer)", new BigDecimal("2500.00"), true),
@@ -82,7 +84,7 @@ class MariScreenshotParserTest {
 
     /** Tesseract's output for the December 2026 layout, which loses the orange "MariBank"; names invented. */
     @Test
-    void readsTheNewLayoutAndLeavesOutCardPurchases() {
+    void readsTheNewLayoutAndKeepsCardPurchasesApart() {
         String text = """
                 < Transaction History Q F
                 Show interests
@@ -109,7 +111,9 @@ class MariScreenshotParserTest {
                 """;
 
         assertTrue(MariScreenshotParser.isHistory(text));
-        Result r = MariScreenshotParser.parse(List.of(text));
+        // Two images showing the same rows: each still counts once, on its own account.
+        MariScreenshotParser.Accounts read = MariScreenshotParser.parse(List.of(text, text));
+        Result r = read.savings();
 
         LocalDate day = LocalDate.of(2026, 12, 6);
         assertEquals(List.of(
@@ -118,9 +122,12 @@ class MariScreenshotParserTest {
                 new Line(day, "Juan Dela Cruz (Transfer)", new BigDecimal("3000.00"), true)),
                 r.lines());
         assertEquals(List.of(
-                "On the credit card, not this account: SOME-AIRLINE-FLIGHT PHP 1234567 on 09 Dec 2026, 21:48",
-                "On the credit card, not this account: SOME SHOP INC -PHP 1,250.50 on 06 Dec 2026, 21:55",
+                "Card purchase with a status, a foreign amount or an unreadable amount, not imported: "
+                        + "SOME-AIRLINE-FLIGHT PHP 1234567 on 09 Dec 2026, 21:48",
                 "Cut off or unreadable row on 10 Dec 2026, 01:45"),
                 r.skipped());
+        assertEquals(List.of(new Line(day, "SOME SHOP INC (Credit Card Transaction)", new BigDecimal("1250.50"), true)),
+                read.card().lines());
+        assertEquals(day, read.card().periodStart());
     }
 }
