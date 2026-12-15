@@ -239,13 +239,8 @@ public class StatementImportService {
             result = MayaScreenshotParser.parse(texts, screenshots.stream()
                     .map(s -> MayaScreenshotParser.takenOn(s.upload().fileName(), today)).toList());
         } else {
-            MariScreenshotParser.Accounts mari = MariScreenshotParser.parse(texts);
-            result = mari.savings();
-            BankStatementParser.Result card = mari.card();
-            if (!card.lines().isEmpty()) {
-                ready.add(new Parsed(name, Bank.MARIBANK_CARD, card, null, Bank.MARIBANK_CARD.label,
-                        card.periodStart(), card.periodEnd(), hashes, null));
-            }
+            // Card purchases come from the card's e-statement; only the repayment out of savings is taken here.
+            result = MariScreenshotParser.parse(texts).savings();
         }
         if (result.lines().isEmpty()) {
             results.add(StatementImportResultDto.notImported(name, Status.FAILED, bank.label,
