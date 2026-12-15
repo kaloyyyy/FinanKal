@@ -39,6 +39,9 @@ const (
 	// posted, up to this many days later (2–3 on real statements, more over a long weekend).
 	mariBankCard = "MARIBANK_CARD"
 	postingDays  = 5
+	// How MariBank's savings rows are described once parsed: the e-statement's monthly total, and a screenshot's daily row.
+	netInterestPrefix   = "Interest (Net Interest)"
+	dailyInterestPrefix = "Savings Interest"
 	madeDate     = "made"
 	postedDate   = "posted"
 
@@ -191,8 +194,13 @@ func (s *Service) Import(ctx context.Context, st Statement) (Result, error) {
 		if key := keptKey(row); len(kept[key]) > 0 {
 			row.Category, kept[key] = kept[key][0], kept[key][1:]
 		}
+		// MariBank's e-statement lists the month's interest as one row; screenshots already recorded it day by day.
+		interestRow := !row.MoneyOut && strings.HasPrefix(row.Description, netInterestPrefix)
+		if interestRow {
+			row.Amount = monthlyInterestLeft(existing, row)
+		}
 		// An overlapping statement, a matched transfer or a hand-entered transaction already has this movement.
-		taken := takeExisting(existing, row)
+		taken := takeExisting(existing, row) || (interestRow && !row.Amount.IsPositive())
 		if !taken && st.Bank == mariBankCard {
 			if e := takePosted(existing, row, st.ClosingBalance.Valid); e != nil {
 				taken = true
@@ -713,6 +721,19 @@ func takePosted(existing []*existingRow, row Row, posted bool) *existingRow {
 		best.used = true
 	}
 	return best
+}
+
+// monthlyInterestLeft is the month's net interest less the daily "Savings Interest" rows already on the account,
+// so only what the screenshots missed is recorded (all of it when there are none, nothing when they cover it).
+func monthlyInterestLeft(existing []*existingRow, row Row) decimal.Decimal {
+	left := row.Amount
+	for _, e := range existing {
+		if !e.moneyOut && strings.HasPrefix(e.description, dailyInterestPrefix) &&
+			e.day.Year() == row.Date.Year() && e.day.Month() == row.Date.Month() {
+			left = left.Sub(e.amount)
+		}
+	}
+	return decimal.Max(left, decimal.Zero)
 }
 
 func daysApart(a, b time.Time) int {

@@ -59,3 +59,23 @@ func TestTakePostedMatchesACardPurchaseAcrossItsPostingDate(t *testing.T) {
 		t.Fatalf("got %+v, want the e-statement's row", got)
 	}
 }
+
+// The e-statement's monthly interest row is only what the daily screenshot rows missed.
+func TestMonthlyInterestLeftSubtractsTheDailyRows(t *testing.T) {
+	nov := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	row := Row{Date: nov, Amount: decimal.RequireFromString("21.51")}
+	daily := func(day int, amount string) *existingRow {
+		return &existingRow{day: time.Date(2026, 11, day, 0, 0, 0, 0, time.UTC),
+			amount: decimal.RequireFromString(amount), description: "Savings Interest (Interest)"}
+	}
+
+	if got := monthlyInterestLeft(nil, row); !got.Equal(row.Amount) {
+		t.Fatalf("with no daily rows all of it is new, got %s", got)
+	}
+	if got := monthlyInterestLeft([]*existingRow{daily(1, "0.10"), daily(2, "0.10")}, row); !got.Equal(decimal.RequireFromString("21.31")) {
+		t.Fatalf("got %s", got)
+	}
+	if got := monthlyInterestLeft([]*existingRow{daily(1, "21.51")}, row); !got.IsZero() {
+		t.Fatalf("fully covered should leave nothing, got %s", got)
+	}
+}
