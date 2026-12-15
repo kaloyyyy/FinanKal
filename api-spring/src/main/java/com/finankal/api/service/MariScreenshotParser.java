@@ -59,9 +59,12 @@ final class MariScreenshotParser {
     }
 
     /** True when the text is from MariBank's Transaction History screen. */
+    private static final Pattern ROW_DATE = Pattern.compile("\\d{1,2} [A-Z][a-z]{2} \\d{4}, \\d{1,2}:\\d{2}");
+
     static boolean isHistory(String text) {
         return text.contains("Transaction History")
-                && (text.contains("MariBank") || SHOW_INTEREST.matcher(text).find());
+                // A filtered list has no "Show interests" line, so a dated row ("14 Dec 2026, 14:05") counts too.
+                && (text.contains("MariBank") || SHOW_INTEREST.matcher(text).find() || ROW_DATE.matcher(text).find());
     }
 
     static Accounts parse(List<String> images) {

@@ -130,4 +130,18 @@ class MariScreenshotParserTest {
                 read.card().lines());
         assertEquals(day, read.card().periodStart());
     }
+
+    @Test
+    void readsAFilteredListWithNoShowInterestsLine() {
+        String text = """
+                Transaction History
+                All Success Processing Refunded
+                Juan Dela Cruz
+                Transfer -PHP 8,000.00
+                14 Dec 2026, 14:16
+                """;
+
+        assertTrue(MariScreenshotParser.isHistory(text));
+        assertEquals(1, MariScreenshotParser.parse(List.of(text)).savings().lines().size());
+    }
 }
