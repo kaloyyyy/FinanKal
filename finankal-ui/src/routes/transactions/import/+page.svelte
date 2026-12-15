@@ -24,7 +24,6 @@
     let fileError = $state("");
     let dragging = $state(false);
     let submitting = $state(false);
-    let fileInput = $state() as HTMLInputElement;
 
     const canImport = $derived(files.length > 0 && !submitting);
 
@@ -44,21 +43,16 @@
         fileError = notPdf.length
             ? `${notPdf.map((f) => f.name).join(", ")} ${notPdf.length === 1 ? "isn't a PDF, .xlsx, .csv or image file" : "aren't PDF, .xlsx, .csv or image files"}. Download statements as PDFs (or UnionBank's .xlsx) from your bank's app or website, or screenshot MariBank's Transaction History or Maya Wallet's Transactions.`
             : "";
-        const fresh = chosen.filter((f) => isPdf(f) && !files.some((g) => g.name === f.name && g.size === f.size));
+        // Also dedupes within this pick: the each-block below is keyed on name and size, and a duplicate key throws.
+        const fresh: File[] = [];
+        for (const f of chosen) {
+            if (isPdf(f) && ![...files, ...fresh].some((g) => g.name === f.name && g.size === f.size)) fresh.push(f);
+        }
         files = [...files, ...fresh];
-        sync();
     }
 
     function remove(index: number) {
         files = files.filter((_, i) => i !== index);
-        sync();
-    }
-
-    // The form submits whatever the input holds, so keep it equal to the list on screen.
-    function sync() {
-        const transfer = new DataTransfer();
-        files.forEach((f) => transfer.items.add(f));
-        fileInput.files = transfer.files;
     }
 
     function onDrop(event: DragEvent) {
@@ -240,7 +234,10 @@
                 action="?/import"
                 enctype="multipart/form-data"
                 class="rounded-2xl border border-slate-800 bg-slate-900"
-                use:enhance={() => {
+                use:enhance={({ formData }) => {
+                    // Send the list on screen, not the input: rewriting an input's files is unreliable on phones.
+                    formData.delete("files");
+                    files.forEach((f) => formData.append("files", f));
                     submitting = true;
                     return async ({ update }) => {
                         await update({ reset: false });
@@ -254,7 +251,6 @@
                 <h2 class="text-lg font-semibold text-white" id="file-heading">Statement PDFs</h2>
 
                 <input
-                        bind:this={fileInput}
                         id="files"
                         name="files"
                         type="file"
@@ -263,7 +259,7 @@
                         class="peer sr-only"
                         aria-labelledby="file-heading"
                         aria-describedby={fileError ? "file-error" : undefined}
-                        onchange={(e) => add(e.currentTarget.files)}
+                        onchange={(e) => { add(e.currentTarget.files); e.currentTarget.value = ""; }}
                 />
 
                 <label
