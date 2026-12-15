@@ -36,10 +36,11 @@ final class MariScreenshotParser {
     private static final Pattern MONTH_TOTALS = Pattern.compile("(?i)\\b(outgoing|incoming|net interest):");
     // OCR puts scraps of the row's icon before the type ("frase Transfer"), so known types are picked out.
     private static final Pattern TYPE = Pattern.compile(
-            "(?i)(loan disbursement|loan repayment|load - .+|maricard credit|transfer|payment|interest|reward)$");
+            "(?i)(loan disbursement|loan repayment|load - .+|mar\\s?i\\s?card credit|transfer|payment|interest|reward)$");
     // The account's name is orange and often isn't read, so the interest checkbox identifies the screen too.
     private static final Pattern SHOW_INTEREST = Pattern.compile("(?i)show interest");
-    private static final Pattern CARD = Pattern.compile("(?i)\\bmaricard credit\\b");
+    // OCR sometimes splits the word ("Mar iCard Credit").
+    private static final Pattern CARD = Pattern.compile("(?i)\\bmar\\s?i\\s?card credit\\b");
     private static final Pattern CARD_REPAYMENT = Pattern.compile("(?i)credit card (bill )?repayment");
     // A tag on moves between the user's own MariBank accounts; their amounts have no sign.
     private static final Pattern INTERNAL = Pattern.compile(" ?\\bINTERNAL$");
@@ -189,7 +190,8 @@ final class MariScreenshotParser {
                     + String.join(" ", block.subList(0, cardAt)) + " on " + when);
             return;
         }
-        if (cardAt > 0 && repayment && internal && signed == null && at >= cardAt) {
+        // The INTERNAL tag is often misread ("a"), but a repayment's amount never carries a sign.
+        if (cardAt > 0 && repayment && signed == null && at >= cardAt) {
             signed = new BigDecimal(amount.group(2).replace(",", "")).negate(); // paid from savings
         }
         // "Refunded" (and any other status) prints next to the date; the orange text reads badly, so any word counts.
