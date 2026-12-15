@@ -48,7 +48,7 @@ start() {
   case $1 in
     engine) cd engine-go; exec ./bin/server ;;
     api)    exec java -jar "$(ls api-spring/target/*.jar | grep -v plain | head -1)" --spring.profiles.active=local ;; # local profile sets grpc.client.host
-    ui)     cd finankal-ui; exec npm run dev ;; # vite dev keeps hot reload
+    ui)     cd finankal-ui; NO_HMR=${NO_HMR-1} exec npm run dev ;; # no hot reload by default (a phone file picker reloads the page); NO_HMR= ./dev.sh ui brings it back
   esac
 }
 
