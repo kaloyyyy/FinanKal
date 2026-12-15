@@ -7,7 +7,8 @@ export default defineConfig({
 	// Listen on all interfaces so other devices on the LAN can reach the UI (sign-in protects the app, so keep the LAN to people you trust).
 	// Must be IPv4: with `true`, Windows only forwards WSL's port on ::1 and the LAN portproxy fails.
 	// allowedHosts lets `tailscale serve` reach the UI under its *.ts.net name.
-	server: { host: '0.0.0.0', allowedHosts: ['.ts.net'] },
+	// NO_HMR=1 drops the hot-reload socket: a phone that opens its file picker loses it, and Vite reloads the page when it reconnects.
+	server: { host: '0.0.0.0', allowedHosts: ['.ts.net'], hmr: process.env.NO_HMR ? false : undefined },
 	plugins: [
 		tailwindcss(),
 		sveltekit({
