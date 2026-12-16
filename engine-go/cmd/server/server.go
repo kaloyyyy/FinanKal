@@ -515,7 +515,9 @@ func (s *Server) GetPayables(ctx context.Context, req *finance.GetPayablesReques
 
 	for _, b := range bills {
 		soFar := ""
-		if b.SoFar {
+		if b.SoFar && b.StatementDate.Before(today) {
+			soFar = ", estimated"
+		} else if b.SoFar {
 			soFar = ", so far"
 			if withInstallments[b.CardID] {
 				soFar = ", so far, with installments"

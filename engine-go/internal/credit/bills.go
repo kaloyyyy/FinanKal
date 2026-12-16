@@ -94,6 +94,17 @@ func (s *Service) OpenBills(ctx context.Context, userID uuid.UUID, today time.Ti
 			open = append(open, b)
 		}
 	}
+	charges, err := userCardEntries(ctx, s.statementRepo.db, userID, "CREDIT")
+	if err != nil {
+		return nil, err
+	}
+	for i := range cards {
+		for _, c := range charges {
+			if c.CardID == cards[i].Card.CardID {
+				cards[i].Charges = append(cards[i].Charges, c)
+			}
+		}
+	}
 	cycles := CurrentCycles(cards, open, bills, today)
 	// Next month's bill is kept on record as an estimate until its statement replaces it.
 	if err := s.statementRepo.saveEstimates(ctx, userID, cycles); err != nil {
@@ -137,13 +148,15 @@ func (r *StatementRepository) saveEstimates(ctx context.Context, userID uuid.UUI
 
 // CardOwing is a card with its settings and what it owes now (positive).
 type CardOwing struct {
-	Card CreditCard
-	Name string
-	Owed decimal.Decimal
+	Card    CreditCard
+	Name    string
+	Owed    decimal.Decimal
+	Charges []CardPayment // money spent on the card (CREDIT entries)
 }
 
 // CurrentCycles works out each card's bill so far: owed now, minus what its open bills already cover.
-// Its statement date is the card's next one after both its latest bill and today.
+// Its statement date is the card's next one after both its latest bill and today. A cycle that already
+// closed but whose statement isn't imported yet comes first, as its own bill.
 func CurrentCycles(cards []CardOwing, open, all []Bill, today time.Time) []Bill {
 	var cycles []Bill
 	for _, c := range cards {
@@ -162,23 +175,47 @@ func CurrentCycles(cards []CardOwing, open, all []Bill, today time.Time) []Bill 
 		if !unbilled.IsPositive() || c.Card.BillingDay == 0 {
 			continue
 		}
-		// Today's cycle: this month's statement if it hasn't happened yet, else next month's (moved off a
-		// weekend by the card's shift). Never one already billed.
-		after := today
+		cycle := func(statement time.Time, amount decimal.Decimal) Bill {
+			return Bill{
+				CardID:        c.Card.CardID,
+				CardName:      c.Name,
+				StartDate:     CalculateStartDate(statement, c.Card),
+				StatementDate: statement,
+				DueDate:       CalculateDueDate(statement, c.Card),
+				Billed:        amount,
+				Owed:          amount,
+				SoFar:         true,
+			}
+		}
+		closed := StatementDateIn(today.Year(), today.Month(), c.Card, today.Location())
+		if !closed.Before(today) {
+			closed = StatementDateIn(today.Year(), today.Month()-1, c.Card, today.Location())
+		}
+		// Only for cards with bills on record; within 10 days of the latest one it's that same cycle.
+		if !latest.IsZero() && closed.After(latest.AddDate(0, 0, 10)) {
+			// Payments settle the oldest first, so what's still unbilled is the newest charges.
+			amount := unbilled
+			for _, ch := range c.Charges {
+				if ch.Date.After(closed) {
+					amount = amount.Sub(ch.Amount)
+				}
+			}
+			if amount.IsPositive() {
+				cycles = append(cycles, cycle(closed, amount))
+				unbilled = unbilled.Sub(amount)
+			}
+			latest = closed
+			if !unbilled.IsPositive() {
+				continue
+			}
+		}
+		// Today's cycle: this month's statement if it hasn't happened yet (or is today, not imported yet),
+		// else next month's (moved off a weekend by the card's shift). Never one already billed.
+		after := today.AddDate(0, 0, -1)
 		if latest.After(after) {
 			after = latest
 		}
-		statement := NextStatementDate(after, c.Card)
-		cycles = append(cycles, Bill{
-			CardID:        c.Card.CardID,
-			CardName:      c.Name,
-			StartDate:     CalculateStartDate(statement, c.Card),
-			StatementDate: statement,
-			DueDate:       CalculateDueDate(statement, c.Card),
-			Billed:        unbilled,
-			Owed:          unbilled,
-			SoFar:         true,
-		})
+		cycles = append(cycles, cycle(NextStatementDate(after, c.Card), unbilled))
 	}
 	return cycles
 }
@@ -275,6 +312,11 @@ func userBills(ctx context.Context, q querier, userID uuid.UUID) ([]Bill, error)
 // userCardPayments reads every amount that reached the user's cards (DEBIT entries), by calendar date.
 // Opening balances are where the ledger starts, not payments.
 func userCardPayments(ctx context.Context, q querier, userID uuid.UUID) ([]CardPayment, error) {
+	return userCardEntries(ctx, q, userID, "DEBIT")
+}
+
+// userCardEntries reads the user's card entries of one type: DEBIT is money in, CREDIT money spent.
+func userCardEntries(ctx context.Context, q querier, userID uuid.UUID, entryType string) ([]CardPayment, error) {
 	rows, err := q.Query(ctx, `
 		SELECT e.account_id, (t.created_at AT TIME ZONE 'Asia/Manila')::date, e.amount, t.id
 		FROM entries e
@@ -282,12 +324,12 @@ func userCardPayments(ctx context.Context, q querier, userID uuid.UUID) ([]CardP
 		JOIN credit_cards cc ON cc.id = e.account_id
 		JOIN accounts a ON a.id = cc.id
 		WHERE a.user_id = $1
-		  AND e.type = 'DEBIT'
+		  AND e.type = $2
 		  AND NOT t.opening_balance
 		ORDER BY t.created_at, t.id
-	`, userID)
+	`, userID, entryType)
 	if err != nil {
-		return nil, fmt.Errorf("user card payments: %w", err)
+		return nil, fmt.Errorf("user card entries: %w", err)
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (CardPayment, error) {
 		var p CardPayment

@@ -217,3 +217,16 @@ func TestPaikotRoll(t *testing.T) {
 		})
 	}
 }
+
+func TestCurrentCyclesKeepsAClosedCycleNotImportedYet(t *testing.T) {
+	d := decimal.RequireFromString
+	mari := CreditCard{CardID: uuid.New(), BillingDay: 15, DueRule: DueDaysSkipWeekend, PaymentDueDays: 20}
+	cards := []CardOwing{{Card: mari, Owed: d("1000"), Charges: []CardPayment{{CardID: mari.CardID, Date: date(2026, 12, 16), Amount: d("300")}}}}
+	all := []Bill{{CardID: mari.CardID, StatementDate: date(2026, 11, 15)}}
+
+	got := CurrentCycles(cards, nil, all, date(2026, 12, 16))
+	if len(got) != 2 || !got[0].DueDate.Equal(date(2027, 1, 4)) || !got[0].Owed.Equal(d("700")) ||
+		!got[1].DueDate.Equal(date(2027, 2, 4)) || !got[1].Owed.Equal(d("300")) {
+		t.Fatalf("got %+v", got)
+	}
+}
