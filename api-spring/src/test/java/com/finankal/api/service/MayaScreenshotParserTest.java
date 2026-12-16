@@ -65,6 +65,8 @@ class MayaScreenshotParserTest {
                 ( Today )
                 Sent money to 6 hours ago
                 Maya Savings - P2,661.48
+                Received money from 1min ago
+                JUAN DELA CRUZ P5,474.00
                 ( December 02,2026 )
                 Received money from 12:01 PM
                 Maria Santos P240.00
@@ -76,11 +78,13 @@ class MayaScreenshotParserTest {
 
         assertEquals(List.of(
                 new Line(LocalDate.of(2026, 12, 2), "Received money from Maria Santos", new BigDecimal("240.00"), false),
-                new Line(LocalDate.of(2026, 12, 3), "Sent money to Maya Savings", new BigDecimal("2661.48"), true)),
+                new Line(LocalDate.of(2026, 12, 3), "Sent money to Maya Savings", new BigDecimal("2661.48"), true),
+                new Line(LocalDate.of(2026, 12, 3), "Received money from JUAN DELA CRUZ", new BigDecimal("5474.00"), false)),
                 r.lines());
         assertEquals(List.of(), r.skipped());
         assertEquals(imported, MayaScreenshotParser.takenOn("image.jpg", imported));
         assertTrue(BankStatementParser.movesSavings(BankStatementParser.Bank.MAYA, r.lines().get(1)));
         assertFalse(BankStatementParser.movesSavings(BankStatementParser.Bank.MAYA, r.lines().get(0)));
+        assertFalse(BankStatementParser.movesSavings(BankStatementParser.Bank.MAYA, r.lines().get(2)));
     }
 }

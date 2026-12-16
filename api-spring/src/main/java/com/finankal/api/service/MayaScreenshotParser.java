@@ -36,7 +36,8 @@ final class MayaScreenshotParser {
             "(January|February|March|April|May|June|July|August|September|October|November|December) (\\d{1,2}), ?(\\d{4})");
     // Today's rows sit under a "Today" pill and say how long ago instead of the time.
     private static final Pattern TODAY_PILL = Pattern.compile("(?i)^\\W{0,4}today\\W{0,4}$");
-    private static final String AGO = "(?i:(?:\\d+|an?) (?:second|sec|minute|min|hour|hr)s? ago|just now)";
+    // OCR can drop the space: "1min ago".
+    private static final String AGO = "(?i:(?:\\d+|an?) ?(?:second|sec|minute|min|hour|hr)s? ?ago|just ?now)";
     private static final Pattern HEAD = Pattern.compile("^(.*?) ?(\\d{1,2}:\\d{2} [AP]M|" + AGO + ")$");
     // A screenshot's file name usually carries the day it was taken: "Screenshot_20261203-181200.jpg".
     private static final Pattern FILE_DATE = Pattern.compile("(?<!\\d)(20\\d{2})[-_]?(\\d{2})[-_]?(\\d{2})(?!\\d)");
