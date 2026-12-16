@@ -7,13 +7,8 @@
   "24": "Get Transaction RPC",
   "27": "User Transactions RPC",
   "29": "Create Credit Card DTOs",
-  "45": "Credit Entry Repository",
-  "61": "Spring Boot Entrypoint",
   "62": "Dashboard Page Loader",
   "65": "Recent Transactions Query",
-  "71": "SvelteKit App Types",
-  "72": "Kaloy SQL Script",
   "76": "Statements API Stub",
-  "77": "API Spring Maven Module",
-  "79": "Go Module"
+  "77": "API Spring Maven Module"
 }

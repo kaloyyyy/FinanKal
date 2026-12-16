@@ -1,8 +1,8 @@
 {
   "api-spring/pom.xml": {
-    "mtime": 1794418611.4962337,
-    "seen": 1794418659.6575096,
-    "ast_hash": "0804b20619cebed3bf0733cd6a16449c",
+    "mtime": 1796355301.6423318,
+    "seen": 1796355601.671577,
+    "ast_hash": "fc3977fc7689e17c2b990f46404c2564",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/MainApplication.java": {
@@ -12,45 +12,45 @@
     "semantic_hash": "fed812c5ad67c64a19bf73ffd9bff1d6"
   },
   "api-spring/src/main/java/com/finankal/api/config/GlobalExceptionHandler.java": {
-    "mtime": 1785963476.7490113,
-    "seen": 1796310095.7299237,
-    "ast_hash": "febd2b03fa602e7b157ed4d622fa0b39",
-    "semantic_hash": "febd2b03fa602e7b157ed4d622fa0b39"
+    "mtime": 1796355354.9367528,
+    "seen": 1796355601.6716785,
+    "ast_hash": "b9f2f351fc3836bc0bb3684449653ab4",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/config/GrpcClientConfig.java": {
-    "mtime": 1786020665.289,
-    "seen": 1794081770.0788698,
-    "ast_hash": "fa76dc28c8b1c99ed533f2c3cee2369e",
-    "semantic_hash": "fa76dc28c8b1c99ed533f2c3cee2369e"
+    "mtime": 1796357123.6726952,
+    "seen": 1796357162.915722,
+    "ast_hash": "6be69bc53f1d157d7c234bbe5e66cecd",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/AccountController.java": {
-    "mtime": 1786108530.437,
-    "seen": 1794081770.078872,
-    "ast_hash": "2e8609c1180513697ec96eba13c6c470",
-    "semantic_hash": "2e8609c1180513697ec96eba13c6c470"
+    "mtime": 1796355183.6867466,
+    "seen": 1796355601.6717691,
+    "ast_hash": "614970514b83f14548abe0ba4b017c59",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/CreditCardController.java": {
-    "mtime": 1785964476.300853,
-    "seen": 1794081770.078875,
-    "ast_hash": "9ea2f53423aa5179a65e537bce0e43a0",
-    "semantic_hash": "9ea2f53423aa5179a65e537bce0e43a0"
+    "mtime": 1796355183.6867466,
+    "seen": 1796355601.6717703,
+    "ast_hash": "6307a0fdd6735dedd9dd8ef2dd06318a",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/LedgerEntryController.java": {
-    "mtime": 1775212331.3956382,
-    "seen": 1794081770.0788786,
-    "ast_hash": "1af89812a64fccac97186cf6b33dacd7",
-    "semantic_hash": "1af89812a64fccac97186cf6b33dacd7"
+    "mtime": 1796355183.6867466,
+    "seen": 1796355601.6717713,
+    "ast_hash": "cd24c425c01860b1d2f24810ce3ed0e4",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/TransactionController.java": {
-    "mtime": 1794244630.1158884,
-    "seen": 1794329075.0684633,
-    "ast_hash": "434f9c3f10c0bcacdf67a95a283ede9f",
-    "semantic_hash": "434f9c3f10c0bcacdf67a95a283ede9f"
+    "mtime": 1796355183.6867466,
+    "seen": 1796355601.671774,
+    "ast_hash": "a94d3ecb1e9a89b9eea207915c8f7e6f",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/UserController.java": {
-    "mtime": 1795583315.5555596,
-    "seen": 1795583639.634142,
-    "ast_hash": "fdaec151edc0ec59981f8c28736f99a1",
+    "mtime": 1796356369.8727126,
+    "seen": 1796357162.9159586,
+    "ast_hash": "0eb1ece755a38c8a756a1911aa896b4a",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/dto/AccountDto.java": {
@@ -144,45 +144,45 @@
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/mapper/CreditCardMapper.java": {
-    "mtime": 1785964760.3561912,
-    "seen": 1794081770.0789137,
-    "ast_hash": "9cbf741d83f790338fbb709ca639d74a",
-    "semantic_hash": "9cbf741d83f790338fbb709ca639d74a"
+    "mtime": 1796314213.088439,
+    "seen": 1796355601.6731756,
+    "ast_hash": "1788b5cec351f80eabb2f1dfd3107834",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/mapper/TransactionMapper.java": {
-    "mtime": 1794244628.2353203,
-    "seen": 1794329075.0704794,
-    "ast_hash": "9092ec090735ffe13cfeb4d61715d610",
-    "semantic_hash": "9092ec090735ffe13cfeb4d61715d610"
+    "mtime": 1796314213.088439,
+    "seen": 1796355601.673177,
+    "ast_hash": "4a2e5fa86c4789fc57336cc0e2396d23",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/AccountService.java": {
-    "mtime": 1794188501.634168,
-    "seen": 1794329075.0705216,
-    "ast_hash": "a2933354152fb0a3b1cd47d69fa45bdb",
-    "semantic_hash": "a2933354152fb0a3b1cd47d69fa45bdb"
+    "mtime": 1796314213.088439,
+    "seen": 1796355601.6731818,
+    "ast_hash": "ddd60938a93640b52351bc5dd45b07b2",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/CreditCardService.java": {
-    "mtime": 1785964402.4044907,
-    "seen": 1794081770.0789187,
-    "ast_hash": "cd60eef415a612dff7e5462998ab5628",
-    "semantic_hash": "cd60eef415a612dff7e5462998ab5628"
+    "mtime": 1796314213.088439,
+    "seen": 1796355601.6732287,
+    "ast_hash": "2f5e688373cd56685c0e8b2d0822bf5c",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/LedgerEntryService.java": {
-    "mtime": 1794187041.424904,
-    "seen": 1794329075.0707521,
-    "ast_hash": "e8bca3531afe7a1d29a826d3ecfa69a4",
-    "semantic_hash": "e8bca3531afe7a1d29a826d3ecfa69a4"
+    "mtime": 1796314213.088439,
+    "seen": 1796355601.67323,
+    "ast_hash": "04d561b30d04a025c3dcf4a91ba1763f",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/TransactionService.java": {
-    "mtime": 1794244629.4759455,
-    "seen": 1794329075.070968,
-    "ast_hash": "f20cd6fe406f0b8e2261a200519e93f5",
-    "semantic_hash": "f20cd6fe406f0b8e2261a200519e93f5"
+    "mtime": 1796355290.2235746,
+    "seen": 1796355601.6736472,
+    "ast_hash": "736d4a6b985169f4cdaa754e3ce8a9c1",
+    "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/UserService.java": {
-    "mtime": 1796310284.0985758,
-    "seen": 1796310412.9470944,
-    "ast_hash": "f395bbcae64bfe584181d93972830c4c",
+    "mtime": 1796356369.8888042,
+    "seen": 1796357162.9177735,
+    "ast_hash": "2ba9bf2ea96ba5881ab439a7555696aa",
     "semantic_hash": ""
   },
   "api-spring/src/main/resources/application-docker.yml": {
@@ -192,51 +192,51 @@
     "semantic_hash": "bc0b02e251e4eb2f972b9c21994cff6b"
   },
   "api-spring/src/main/resources/application-local.yml": {
-    "mtime": 1786020576.514,
-    "seen": 1794081770.0789282,
-    "ast_hash": "3f3ec66fb3f324d6037ba888597db4ce",
-    "semantic_hash": "3f3ec66fb3f324d6037ba888597db4ce"
+    "mtime": 1796356525.3283048,
+    "seen": 1796357162.9178078,
+    "ast_hash": "64ee6ed4cd3b10c3d14a12c775784f2f",
+    "semantic_hash": ""
   },
   "api-spring/src/main/resources/application.yml": {
-    "mtime": 1794218091.6826253,
-    "seen": 1794329075.0712638,
-    "ast_hash": "ec92340e71c90d148fab1afae93edbf0",
-    "semantic_hash": "ec92340e71c90d148fab1afae93edbf0"
+    "mtime": 1796356330.1700814,
+    "seen": 1796357162.917809,
+    "ast_hash": "28fe9126b3e0051f2e8caa5ee12ab289",
+    "semantic_hash": ""
   },
   "api-spring/src/main/resources/openapi.yaml": {
-    "mtime": 1794338782.0323908,
-    "seen": 1796310095.732636,
-    "ast_hash": "eede2ebeb34a5d2b8ca7c3af129dc22c",
+    "mtime": 1796355385.412739,
+    "seen": 1796355601.673686,
+    "ast_hash": "5c815641c05aac8ae592325f0ca6fe1e",
     "semantic_hash": ""
   },
   "docker-compose.yaml": {
-    "mtime": 1786021073.448,
-    "seen": 1794081770.0789397,
-    "ast_hash": "3136f31fd76f4596fb4524f68e72a4fd",
-    "semantic_hash": "3136f31fd76f4596fb4524f68e72a4fd"
+    "mtime": 1796357123.7555559,
+    "seen": 1796357162.9182074,
+    "ast_hash": "93fb5f9c5c952c3ca4582bf7552d9a6a",
+    "semantic_hash": ""
   },
   "engine-go/cmd/server/main.go": {
-    "mtime": 1794409544.185012,
-    "seen": 1794409590.64721,
-    "ast_hash": "8388d0bc471e1a373e0a0669d2629d64",
-    "semantic_hash": "8388d0bc471e1a373e0a0669d2629d64"
+    "mtime": 1796357123.7634473,
+    "seen": 1796357162.918293,
+    "ast_hash": "3a9e03ac7458c0a7a8f1586f6a79154a",
+    "semantic_hash": ""
   },
   "engine-go/cmd/server/server.go": {
-    "mtime": 1796310273.741086,
-    "seen": 1796310412.947666,
-    "ast_hash": "272fc3e3e216c484e8baf67593bf6780",
+    "mtime": 1797398156.408966,
+    "seen": 1797398575.4668577,
+    "ast_hash": "92509e58945a7ea2f155e0b2ba239dbf",
     "semantic_hash": ""
   },
   "engine-go/finance/finance.pb.go": {
-    "mtime": 1796310469.372232,
-    "seen": 1796310688.594743,
-    "ast_hash": "9b8374092683f7705bb17f75ad23f551",
+    "mtime": 1797398206.946364,
+    "seen": 1797398575.4669273,
+    "ast_hash": "8c19f5c182e002a15ebd634a503f2c55",
     "semantic_hash": ""
   },
   "engine-go/finance/finance_grpc.pb.go": {
-    "mtime": 1796310469.372232,
-    "seen": 1796310688.5947452,
-    "ast_hash": "dac8509947290bd1d3b97416d15ffbfd",
+    "mtime": 1797398206.946364,
+    "seen": 1797398575.4669294,
+    "ast_hash": "a8d6ce2b2d7dcda3c886da1ba3d52f69",
     "semantic_hash": ""
   },
   "engine-go/go.mod": {
@@ -288,28 +288,28 @@
     "semantic_hash": "0e0b2fcde6d4207ee090259d945cfeaf"
   },
   "engine-go/internal/credit/models.go": {
-    "mtime": 1794871768.11173,
-    "seen": 1794873013.171669,
-    "ast_hash": "5e54a4c667727226d3400483ea84107b",
+    "mtime": 1796313922.4158318,
+    "seen": 1796355601.6744049,
+    "ast_hash": "bcd7dd47991ee4dbce32085f457d50b7",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/payment.go": {
-    "mtime": 1794185848.8136783,
-    "seen": 1794329075.072218,
-    "ast_hash": "9e504377f3ba2dcd10cf9f94327c4277",
-    "semantic_hash": "9e504377f3ba2dcd10cf9f94327c4277"
+    "mtime": 1796313933.5852437,
+    "seen": 1796355601.6744444,
+    "ast_hash": "0da89215d7b75c1f8a925101236dd70f",
+    "semantic_hash": ""
   },
   "engine-go/internal/credit/service.go": {
-    "mtime": 1794873735.4737475,
-    "seen": 1794873858.938197,
-    "ast_hash": "032ff0b902ed9842824e09a875174112",
+    "mtime": 1796313922.4158318,
+    "seen": 1796355601.674446,
+    "ast_hash": "2dd8ccdbdbe191b101fae2394b526007",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/statement.go": {
-    "mtime": 1794175603.7893918,
-    "seen": 1796310095.733703,
-    "ast_hash": "ec4790d5275da246e7203697406df7bb",
-    "semantic_hash": "ec4790d5275da246e7203697406df7bb"
+    "mtime": 1796313933.5852437,
+    "seen": 1796355601.674448,
+    "ast_hash": "d797147e7cf69dea2a2aa3cf9ace649f",
+    "semantic_hash": ""
   },
   "engine-go/internal/credit/statement_repository.go": {
     "mtime": 1794175603.8093917,
@@ -318,10 +318,10 @@
     "semantic_hash": "736ea9e60244ddf80b6e6e92817f4dfa"
   },
   "engine-go/internal/credit/transaction.go": {
-    "mtime": 1794409545.109012,
-    "seen": 1794409590.6480172,
-    "ast_hash": "c153cb29f7bdba9d42a319ee864bc80d",
-    "semantic_hash": "c153cb29f7bdba9d42a319ee864bc80d"
+    "mtime": 1796313922.4158318,
+    "seen": 1796355601.6744804,
+    "ast_hash": "4fa6701f82e984a3b7bf5d717b59c6af",
+    "semantic_hash": ""
   },
   "engine-go/internal/credit/validation.go": {
     "mtime": 1794873697.569036,
@@ -330,10 +330,10 @@
     "semantic_hash": ""
   },
   "engine-go/internal/db/db.go": {
-    "mtime": 1794175603.865392,
-    "seen": 1794329075.0724123,
-    "ast_hash": "ce22ca19077d8fe4fc7ecbfdd54d2906",
-    "semantic_hash": "ce22ca19077d8fe4fc7ecbfdd54d2906"
+    "mtime": 1796322329.982084,
+    "seen": 1796355601.6745138,
+    "ast_hash": "ea0b512da4fa422baac935c25aff96b0",
+    "semantic_hash": ""
   },
   "engine-go/internal/ledger/models.go": {
     "mtime": 1794175603.885392,
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "engine-go/internal/ledger/service.go": {
-    "mtime": 1796300494.5055573,
-    "seen": 1796300523.6746309,
-    "ast_hash": "3d2d2b9ee71854cf31387b6c33716728",
+    "mtime": 1796313910.1728923,
+    "seen": 1796355601.6746116,
+    "ast_hash": "890009782e464e3af37134be7f96a8ad",
     "semantic_hash": ""
   },
   "engine-go/internal/ledger/validation.go": {
@@ -366,9 +366,9 @@
     "semantic_hash": "b2b280a170feda01d0460e54537e16dc"
   },
   "engine-go/internal/schedule/repository.go": {
-    "mtime": 1795583315.5555596,
-    "seen": 1795583639.6370163,
-    "ast_hash": "5c3cb9234518679dcb1e26f300e0177a",
+    "mtime": 1796314104.8937953,
+    "seen": 1796355601.6748455,
+    "ast_hash": "6697321a581698b011acbce4db9bdffd",
     "semantic_hash": ""
   },
   "engine-go/internal/schedule/service.go": {
@@ -398,10 +398,10 @@
     "semantic_hash": "321298f6b69d110fd60302b48a8f9252"
   },
   "finankal-ui/package.json": {
-    "mtime": 1786102613.1886754,
-    "seen": 1794081770.0789871,
-    "ast_hash": "0641b985fc1c8374443bf9266e240c81",
-    "semantic_hash": "0641b985fc1c8374443bf9266e240c81"
+    "mtime": 1796354714.969136,
+    "seen": 1796355601.675266,
+    "ast_hash": "a608f616d53119f55e36f544cc185354",
+    "semantic_hash": ""
   },
   "finankal-ui/prettier.config.js": {
     "mtime": 1786102335.521774,
@@ -410,10 +410,10 @@
     "semantic_hash": "3a0549dfd2151d2b078f7bdab03243ec"
   },
   "finankal-ui/src/app.d.ts": {
-    "mtime": 1786102330.566602,
-    "seen": 1794081770.0790017,
-    "ast_hash": "78b56494b3f78d7f9bacda13678f159e",
-    "semantic_hash": "78b56494b3f78d7f9bacda13678f159e"
+    "mtime": 1796354903.6789343,
+    "seen": 1796355601.6752934,
+    "ast_hash": "c68efa81a1f8311567c37c4cdad223ef",
+    "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/accounts/AccountTypeBadge.svelte": {
     "mtime": 1796310870.1538913,
@@ -440,9 +440,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/layout/Navbar.svelte": {
-    "mtime": 1796310870.1538913,
-    "seen": 1796310872.9168293,
-    "ast_hash": "614f4479ef54aceaf45a169eae9d8238",
+    "mtime": 1796361245.4305608,
+    "seen": 1796361253.049565,
+    "ast_hash": "a060fdcdf9d45aeb372d312fa2e253e8",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/transactions/TransactionActions.svelte": {
@@ -482,15 +482,15 @@
     "semantic_hash": "ffcb0e97b69eb555d5739e9efe961ca0"
   },
   "finankal-ui/src/lib/server/api/accounts.ts": {
-    "mtime": 1795838242.7866266,
-    "seen": 1795838840.4130592,
-    "ast_hash": "a7548a41d906e94fb95056598a952096",
+    "mtime": 1796355462.545703,
+    "seen": 1796355601.6764572,
+    "ast_hash": "fe976ab2e0db9170903bd4f08325077e",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/client.ts": {
-    "mtime": 1794344637.4894938,
-    "seen": 1796310095.7359793,
-    "ast_hash": "989e639b7b3f3ee490ed6c28bc4c07db",
+    "mtime": 1796354914.4334407,
+    "seen": 1796355601.67646,
+    "ast_hash": "1576bf1974d5269e7ae686dd8834343a",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/creditCards.ts": {
@@ -506,16 +506,16 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "finankal-ui/src/lib/server/api/transactions.ts": {
-    "mtime": 1795593310.94325,
-    "seen": 1796310095.7361422,
-    "ast_hash": "17ee91902584f177212cd14c22584cf9",
+    "mtime": 1796355462.5296085,
+    "seen": 1796355601.676547,
+    "ast_hash": "f5c5673a2f0a2690d8bd8fb7dd11f407",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/users.ts": {
-    "mtime": 1786118060.281,
-    "seen": 1794081770.079033,
-    "ast_hash": "afa498e61b79abe5d5dbdc1816055104",
-    "semantic_hash": "afa498e61b79abe5d5dbdc1816055104"
+    "mtime": 1796356407.6516747,
+    "seen": 1796357162.9211514,
+    "ast_hash": "d91c816d6f0ab962487c09e1dc444b10",
+    "semantic_hash": ""
   },
   "finankal-ui/src/lib/stores/account.ts": {
     "mtime": 1786104200.034,
@@ -548,27 +548,27 @@
     "semantic_hash": "a1fd65df5819cc7816aad42c14198169"
   },
   "finankal-ui/src/routes/+layout.svelte": {
-    "mtime": 1796309106.1331863,
-    "seen": 1796309408.557312,
-    "ast_hash": "be0c7543b251b748f969a1a7e3eab71e",
+    "mtime": 1796356407.679122,
+    "seen": 1796357162.9216735,
+    "ast_hash": "1624a78c61331bdd65c9edaed30b8d94",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/+page.server.ts": {
-    "mtime": 1796311776.6319344,
-    "seen": 1796311778.3262725,
-    "ast_hash": "39f6b8ebb722bf8130481af537e0b188",
+    "mtime": 1796356407.6634378,
+    "seen": 1796357162.9216745,
+    "ast_hash": "8c63fc069fea30299153558660ee458d",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/+page.svelte": {
-    "mtime": 1796311647.3135417,
-    "seen": 1796311657.758286,
+    "mtime": 1796355957.4734457,
+    "seen": 1796357162.9216752,
     "ast_hash": "c71aad154a3ff063086b8950031c2401",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/+page.server.ts": {
-    "mtime": 1795586895.3129003,
-    "seen": 1796310095.7368615,
-    "ast_hash": "44dd46f894d96ffd848d5f7e36bf76b0",
+    "mtime": 1796355475.4597592,
+    "seen": 1796355601.67714,
+    "ast_hash": "b948ddebc27b635774fbe5970a1d453d",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/+page.svelte": {
@@ -578,9 +578,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/[id]/+page.server.ts": {
-    "mtime": 1796310303.9588628,
-    "seen": 1796310412.9513254,
-    "ast_hash": "0a7d51d7acea6407c35cd8ffa09b827c",
+    "mtime": 1796355957.5250332,
+    "seen": 1796357162.9218004,
+    "ast_hash": "b0b82493b434d45abc34670ce83aec5c",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/[id]/+page.svelte": {
@@ -590,10 +590,10 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/+page.server.ts": {
-    "mtime": 1794186552.7156043,
-    "seen": 1794329075.0761983,
-    "ast_hash": "2c15b7d5a9f785050ed797b7581743f6",
-    "semantic_hash": "2c15b7d5a9f785050ed797b7581743f6"
+    "mtime": 1796355540.558262,
+    "seen": 1796355601.6772559,
+    "ast_hash": "638018d0fdfc9d279b4ecb8228b114cc",
+    "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/+page.svelte": {
     "mtime": 1796310870.1496685,
@@ -602,9 +602,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/[id]/+page.server.ts": {
-    "mtime": 1795593628.769732,
-    "seen": 1795593631.11034,
-    "ast_hash": "1cb82a22c0540898e26b49beec37cfee",
+    "mtime": 1796355540.5662646,
+    "seen": 1796355601.677292,
+    "ast_hash": "fee48cd4f0496186b1bba26f8deba0a6",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/[id]/+page.svelte": {
@@ -614,10 +614,10 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/new/+page.server.ts": {
-    "mtime": 1786136528.266,
-    "seen": 1794081770.0790627,
-    "ast_hash": "946e2059cbd5724187c051fc25a253e5",
-    "semantic_hash": "946e2059cbd5724187c051fc25a253e5"
+    "mtime": 1796355540.5462584,
+    "seen": 1796355601.6773653,
+    "ast_hash": "328130a3262a16f8a5b369244ac1050f",
+    "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/new/+page.svelte": {
     "mtime": 1796310870.1496685,
@@ -632,9 +632,9 @@
     "semantic_hash": "c610e6d5aeb2c3bcf0b9f1b90599250e"
   },
   "finankal-ui/vite.config.ts": {
-    "mtime": 1796297943.882699,
-    "seen": 1796299363.578774,
-    "ast_hash": "cfdfb7d1336ab02131fc3e6f2e073df8",
+    "mtime": 1797318887.5790174,
+    "seen": 1797398575.4714665,
+    "ast_hash": "d2fb39019015ccfc064db486d6f1a481",
     "semantic_hash": ""
   },
   "pom.xml": {
@@ -674,10 +674,10 @@
     "semantic_hash": "d2ab914a1820906bd49451cb0a108119"
   },
   "finankal-ui/src/lib/assets/favicon.svg": {
-    "mtime": 1786102330.566602,
-    "seen": 1794081770.0790768,
-    "ast_hash": "a0d1b540c1b9a2a920d5f6cae983118a",
-    "semantic_hash": "a0d1b540c1b9a2a920d5f6cae983118a"
+    "mtime": 1796361243.6943564,
+    "seen": 1796361253.05275,
+    "ast_hash": "647d2b34c359cf70dc719b9a8b0c8bb3",
+    "semantic_hash": ""
   },
   "db/kaloy.sql": {
     "mtime": 1786121516.924,
@@ -698,9 +698,9 @@
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/controller/StatementImportController.java": {
-    "mtime": 1794448416.285228,
-    "seen": 1794448454.5938447,
-    "ast_hash": "31bbbcc2a87bd12dc900f99ef3bbf0b5",
+    "mtime": 1796355290.2316136,
+    "seen": 1796355601.671773,
+    "ast_hash": "e0c7c72b6ca964e796d487eac847c2ed",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/dto/BankStatementDto.java": {
@@ -734,9 +734,9 @@
     "semantic_hash": "75e1e6e6d99916a5db1ce1937dc13453"
   },
   "api-spring/src/main/java/com/finankal/api/service/BankStatementParser.java": {
-    "mtime": 1796299357.9290793,
-    "seen": 1796299363.571721,
-    "ast_hash": "480a2e0ce41706a8d8fe59e630fb1df2",
+    "mtime": 1797239838.0092952,
+    "seen": 1797239872.8928642,
+    "ast_hash": "ea2fdb84789df079b4f45257215d066d",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/LoanDisclosureParser.java": {
@@ -746,9 +746,9 @@
     "semantic_hash": "6cfe28d4a1d82c4c55d5933bc0799f0e"
   },
   "api-spring/src/main/java/com/finankal/api/service/StatementImportService.java": {
-    "mtime": 1796299358.7349234,
-    "seen": 1796299363.572255,
-    "ast_hash": "b51bffa070bae4de2484892d821c7193",
+    "mtime": 1797321724.8250456,
+    "seen": 1797398575.4658697,
+    "ast_hash": "52326e74426f5aa50c89182d6e869668",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/StatementPdfText.java": {
@@ -758,9 +758,9 @@
     "semantic_hash": "36e5e4dae58fccddb649f1f97a590ab6"
   },
   "api-spring/src/test/java/com/finankal/api/service/BankStatementParserTest.java": {
-    "mtime": 1795584196.1207244,
-    "seen": 1795584224.26483,
-    "ast_hash": "fcd1564eaefdb0387664f1ce5d58dd55",
+    "mtime": 1797239838.013085,
+    "seen": 1797239872.8935642,
+    "ast_hash": "ac6afae7be38f9d60c508c8d0f5f1b15",
     "semantic_hash": ""
   },
   "api-spring/src/test/java/com/finankal/api/service/LoanDisclosureParserTest.java": {
@@ -776,8 +776,8 @@
     "semantic_hash": "6f1114094df71505154bbc463711ff38"
   },
   "dev.sh": {
-    "mtime": 1795838947.8846173,
-    "seen": 1795838950.6278439,
+    "mtime": 1797319135.8443964,
+    "seen": 1797398575.4666257,
     "ast_hash": "f9532fad3592519930fca6c11d7c27ff",
     "semantic_hash": ""
   },
@@ -788,22 +788,22 @@
     "semantic_hash": "2866518184108f06891b7efa7e09b3dd"
   },
   "engine-go/internal/credit/billing_test.go": {
-    "mtime": 1795583788.127887,
-    "seen": 1795583836.0205944,
-    "ast_hash": "d48f0310991100e156e2ea4139d436fd",
+    "mtime": 1797398156.408966,
+    "seen": 1797398575.4671326,
+    "ast_hash": "89484d3d27827f201b4579aa6e2c9205",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/bills.go": {
-    "mtime": 1795583765.6472301,
-    "seen": 1795583836.0205956,
-    "ast_hash": "b368285339cd0bde81f94bc628d9fbf6",
+    "mtime": 1797398156.408966,
+    "seen": 1797398575.4671342,
+    "ast_hash": "bfa8fcb3128aeb51066f6a11b6e37e1c",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/service_integration_test.go": {
-    "mtime": 1794186489.733967,
-    "seen": 1794329075.0722733,
-    "ast_hash": "ccac4bce143818024ee4c848eaf7a793",
-    "semantic_hash": "ccac4bce143818024ee4c848eaf7a793"
+    "mtime": 1796314147.9540105,
+    "seen": 1796355601.674447,
+    "ast_hash": "37a280b5acaa5275668dd8936117dd07",
+    "semantic_hash": ""
   },
   "engine-go/internal/ledger/validation_test.go": {
     "mtime": 1794084346.3598063,
@@ -824,9 +824,9 @@
     "semantic_hash": ""
   },
   "engine-go/internal/loan/service.go": {
-    "mtime": 1795838242.7193222,
-    "seen": 1795838840.4113207,
-    "ast_hash": "cbd8b10663f57f312648bd129f680987",
+    "mtime": 1796314590.6714025,
+    "seen": 1796355601.6748087,
+    "ast_hash": "85adc4e3a5c1ba820e55f95f6fd14ab2",
     "semantic_hash": ""
   },
   "engine-go/internal/schedule/service_test.go": {
@@ -836,21 +836,21 @@
     "semantic_hash": ""
   },
   "engine-go/internal/statement/repository.go": {
-    "mtime": 1796310882.661048,
-    "seen": 1796310894.8105826,
-    "ast_hash": "cbc694da6a565229ff04363cdb431499",
+    "mtime": 1797239838.013085,
+    "seen": 1797239872.89508,
+    "ast_hash": "69832b04b98c6ec93c2ee1fc7f63122b",
     "semantic_hash": ""
   },
   "engine-go/internal/statement/service.go": {
-    "mtime": 1796310247.192752,
-    "seen": 1796310412.9489143,
-    "ast_hash": "c2233773a1ace78151b1f9bbc2537522",
+    "mtime": 1797320747.6965806,
+    "seen": 1797398575.4680722,
+    "ast_hash": "84d57d92d0d13102ab7c943cad3764ab",
     "semantic_hash": ""
   },
   "engine-go/internal/statement/service_integration_test.go": {
-    "mtime": 1796310882.9857213,
-    "seen": 1796310894.8106148,
-    "ast_hash": "4512964871ed9ffa2d96a90bd27fe2e2",
+    "mtime": 1797239838.013085,
+    "seen": 1797239872.8950827,
+    "ast_hash": "2cf6f491f734395ad2beec1b32c88bce",
     "semantic_hash": ""
   },
   "finankal-ui/.superdesign/resume.json": {
@@ -909,33 +909,33 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/dashboard/PayablesCard.svelte": {
-    "mtime": 1796309987.0657632,
-    "seen": 1796309992.0761082,
-    "ast_hash": "6acbbbe7d25c262c47827e6e7b76b7e9",
+    "mtime": 1796355957.465509,
+    "seen": 1796357162.9203935,
+    "ast_hash": "e528562f10117913d51f5d0f30aac43b",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/bankStatements.ts": {
-    "mtime": 1794870589.3549042,
-    "seen": 1794870606.326399,
-    "ast_hash": "3dd979b4040da93983b210e2c8fb2197",
+    "mtime": 1796355468.0406232,
+    "seen": 1796355601.6764588,
+    "ast_hash": "73e7b29096c80da6f89b7d30eba54f7e",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/flows.ts": {
-    "mtime": 1794223824.8765566,
-    "seen": 1794329075.074881,
-    "ast_hash": "d74db451cd27294ae227f6f9f88bebbd",
-    "semantic_hash": "d74db451cd27294ae227f6f9f88bebbd"
+    "mtime": 1796355462.5617974,
+    "seen": 1796355601.6765037,
+    "ast_hash": "28aacc72f6ab02cebe8b8e937bb3bec5",
+    "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/api/payables.ts": {
-    "mtime": 1795583315.5555596,
-    "seen": 1795583639.6383917,
-    "ast_hash": "701ade194047c69f4e277edeb7d1ba7b",
+    "mtime": 1796355462.573868,
+    "seen": 1796355601.6765046,
+    "ast_hash": "2cda754307fd2868d39eb395e946f114",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/server/netPosition.ts": {
-    "mtime": 1796310303.302236,
-    "seen": 1796310412.9505343,
-    "ast_hash": "2f0aba9b7106d4670746b88d68f62284",
+    "mtime": 1796355560.8131378,
+    "seen": 1796355601.6765523,
+    "ast_hash": "80af9f9e7f6106949fd16d5ad26aee87",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/utils/bankColors.ts": {
@@ -957,9 +957,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/utils/payables.ts": {
-    "mtime": 1796310294.5314312,
-    "seen": 1796310412.9508748,
-    "ast_hash": "1326e2bd4b2d96740a2996eb2e8d319b",
+    "mtime": 1796355957.5091603,
+    "seen": 1796357162.921611,
+    "ast_hash": "3a4a42d29e8b848e13dfb43f37f0ab81",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/utils/statementChecklist.ts": {
@@ -969,10 +969,10 @@
     "semantic_hash": "e83874d7a8903a938032bd1029658e2d"
   },
   "finankal-ui/src/routes/flows/+page.server.ts": {
-    "mtime": 1794223825.2482593,
-    "seen": 1794329075.0761375,
-    "ast_hash": "c6263128cd1adfcac70d2884a0e276ac",
-    "semantic_hash": "c6263128cd1adfcac70d2884a0e276ac"
+    "mtime": 1796355475.4477522,
+    "seen": 1796355601.677223,
+    "ast_hash": "b0fe6b184f842b2841bc2e9891d3a14b",
+    "semantic_hash": ""
   },
   "finankal-ui/src/routes/flows/+page.svelte": {
     "mtime": 1796310870.1496685,
@@ -981,15 +981,15 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/import/+page.server.ts": {
-    "mtime": 1794448435.514124,
-    "seen": 1794448454.5998752,
-    "ast_hash": "0f05858b2a16676a4301b4a83b2af773",
+    "mtime": 1796355540.5502596,
+    "seen": 1796355601.6773305,
+    "ast_hash": "b562b3458d6754689567691091b42f2f",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/import/+page.svelte": {
-    "mtime": 1796310870.1538913,
-    "seen": 1796310872.9182613,
-    "ast_hash": "021ebd93308e4be975abd10aebfc5f37",
+    "mtime": 1797319083.2686548,
+    "seen": 1797398575.471368,
+    "ast_hash": "e128cce4535d0e1285e3946196f967da",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/dto/LoanDetailsDto.java": {
@@ -1125,9 +1125,9 @@
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/MariScreenshotParser.java": {
-    "mtime": 1795584929.445055,
-    "seen": 1795585433.4352384,
-    "ast_hash": "6b4948bbcc0699da6b80bc0a3bb8fac1",
+    "mtime": 1797321196.611925,
+    "seen": 1797398575.465767,
+    "ast_hash": "d7eedeb071c4b71ecae036cdd8da05c1",
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/StatementCsvText.java": {
@@ -1143,9 +1143,9 @@
     "semantic_hash": ""
   },
   "api-spring/src/test/java/com/finankal/api/service/MariScreenshotParserTest.java": {
-    "mtime": 1795584930.3055491,
-    "seen": 1795585433.4357622,
-    "ast_hash": "19cd9b755fc6806e9b48feef8f68185b",
+    "mtime": 1797320323.5043395,
+    "seen": 1797398575.4664953,
+    "ast_hash": "ceb558e56df1c6543ce7216eb1807c10",
     "semantic_hash": ""
   },
   "engine-go/internal/statement/names_test.go": {
@@ -1155,9 +1155,9 @@
     "semantic_hash": ""
   },
   "engine-go/internal/statement/take_existing_test.go": {
-    "mtime": 1795050458.981558,
-    "seen": 1795582313.3546395,
-    "ast_hash": "5a1a0471557581463aaa55fa1d3da9df",
+    "mtime": 1797320758.911555,
+    "seen": 1797398575.4681041,
+    "ast_hash": "eb687cd7ac846e6ef4c19d74199565db",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/dashboard/ForecastCharts.svelte": {
@@ -1173,9 +1173,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-25-screenshot-import-design.md": {
-    "mtime": 1795584817.7663457,
-    "seen": 1795584821.4939396,
-    "ast_hash": "ac14f5cdf327f249673b12043002753f",
+    "mtime": 1797239838.013085,
+    "seen": 1797239872.8984356,
+    "ast_hash": "88535c5aaa41d6932c28e43418629c03",
     "semantic_hash": ""
   },
   "engine-go/internal/statement/installments.go": {
@@ -1203,15 +1203,15 @@
     "semantic_hash": ""
   },
   "api-spring/src/main/java/com/finankal/api/service/MayaScreenshotParser.java": {
-    "mtime": 1796299305.8768816,
-    "seen": 1796299363.5720613,
-    "ast_hash": "2c5e77209bd8701483f3edbe8de59c4f",
+    "mtime": 1797398543.4230435,
+    "seen": 1797398575.4657698,
+    "ast_hash": "f3e547ab22c020c2a54fc517d93c49a5",
     "semantic_hash": ""
   },
   "api-spring/src/test/java/com/finankal/api/service/MayaScreenshotParserTest.java": {
-    "mtime": 1796299360.2349234,
-    "seen": 1796299363.572897,
-    "ast_hash": "5aa24fc88d0f9909aea3d949cb6ab2e3",
+    "mtime": 1797398544.9748683,
+    "seen": 1797398575.4664965,
+    "ast_hash": "dea50b588b0356632d3098200ed38e64",
     "semantic_hash": ""
   },
   "finankal-ui/src/lib/components/transactions/TransactionDrawer.svelte": {
@@ -1239,9 +1239,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/+layout.server.ts": {
-    "mtime": 1795586895.308567,
-    "seen": 1795586948.9539518,
-    "ast_hash": "fd900949c6a878937390425abc9e9ded",
+    "mtime": 1796355560.805091,
+    "seen": 1796355601.677107,
+    "ast_hash": "0f31a58217fd2c665af3c8174f3fb257",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/+layout.svelte": {
@@ -1251,9 +1251,9 @@
     "semantic_hash": ""
   },
   "db/migrate_to_cloud.sh": {
-    "mtime": 1796291172.375288,
-    "seen": 1796310095.732976,
-    "ast_hash": "abdfdffac4e001f0e3ba4cb8deeb65de",
+    "mtime": 1796315031.529366,
+    "seen": 1796355601.6740017,
+    "ast_hash": "fe0b02d729dd50db6c58ed92b34d2c1d",
     "semantic_hash": ""
   },
   "engine-go/internal/ledger/edit_test.go": {
@@ -1274,10 +1274,220 @@
     "ast_hash": "9f1642970335a6fe4ee943be47e82ec7",
     "semantic_hash": ""
   },
+  "api-spring/src/main/java/com/finankal/api/config/SecurityConfig.java": {
+    "mtime": 1796356143.825696,
+    "seen": 1796357162.915724,
+    "ast_hash": "648028b0507530a8e855194934219bea",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/security/Claims.java": {
+    "mtime": 1796355249.7134006,
+    "seen": 1796355601.6731782,
+    "ast_hash": "67de1650d3ff2f8217f90e83c1e00e5d",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/security/UserDirectory.java": {
+    "mtime": 1796357123.7200441,
+    "seen": 1796357162.9172008,
+    "ast_hash": "c28dcd5fc17a6402b141558ea6ba4928",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/security/UserFilter.java": {
+    "mtime": 1796356143.821672,
+    "seen": 1796357162.9172022,
+    "ast_hash": "64f1e761a0c38ac941efbdab638b857c",
+    "semantic_hash": ""
+  },
+  "api-spring/src/test/java/com/finankal/api/security/ApiSecurityTest.java": {
+    "mtime": 1796356388.670325,
+    "seen": 1796357162.9178414,
+    "ast_hash": "6962fdfeb2b41d4e611b10e891bace9a",
+    "semantic_hash": ""
+  },
+  "api-spring/src/test/java/com/finankal/api/security/UserDirectoryTest.java": {
+    "mtime": 1796355328.6408255,
+    "seen": 1796355601.6736877,
+    "ast_hash": "39e960b8fb87c058dbc4a727305fb93b",
+    "semantic_hash": ""
+  },
+  "engine-go/cmd/server/app_role_integration_test.go": {
+    "mtime": 1796322440.5887556,
+    "seen": 1796355601.6740272,
+    "ast_hash": "f3e3dc5a7148af60634a1bd09745d1d3",
+    "semantic_hash": ""
+  },
+  "engine-go/cmd/server/interceptor_test.go": {
+    "mtime": 1796315013.3926008,
+    "seen": 1796355601.6740284,
+    "ast_hash": "a587f249b1c9adef6b9957bb24cc69c5",
+    "semantic_hash": ""
+  },
+  "engine-go/cmd/server/ownership_integration_test.go": {
+    "mtime": 1796322423.9886155,
+    "seen": 1796355601.6740298,
+    "ast_hash": "78acaae4b920355adc525dc779f38669",
+    "semantic_hash": ""
+  },
+  "engine-go/internal/db/rls_integration_test.go": {
+    "mtime": 1796314802.174088,
+    "seen": 1796355601.674515,
+    "ast_hash": "c14dff678285414325494677aa5be282",
+    "semantic_hash": ""
+  },
+  "engine-go/internal/testdb/testdb.go": {
+    "mtime": 1796314819.8476975,
+    "seen": 1796355601.6751308,
+    "ast_hash": "1332651fcc1dc73a133599264bef8996",
+    "semantic_hash": ""
+  },
+  "engine-go/internal/users/service.go": {
+    "mtime": 1796322330.274423,
+    "seen": 1796355601.6751316,
+    "ast_hash": "78127142a496b11c17757d0a1c2d32e3",
+    "semantic_hash": ""
+  },
+  "engine-go/internal/users/service_integration_test.go": {
+    "mtime": 1796322364.8928287,
+    "seen": 1796355601.6751325,
+    "ast_hash": "7f9e8372ce2efe4c62ff7a7c2ba76534",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/hooks.server.ts": {
+    "mtime": 1796354755.9514725,
+    "seen": 1796355601.6752944,
+    "ast_hash": "697e2c03401684c8cd31a4f996d41d4b",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/lib/server/auth/oidc.ts": {
+    "mtime": 1796357738.3928223,
+    "seen": 1796361253.0502899,
+    "ast_hash": "69334521cdb4177726eb6a7da6446b00",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/lib/server/auth/session.test.ts": {
+    "mtime": 1796354723.4905117,
+    "seen": 1796355601.6765501,
+    "ast_hash": "6d787533b19f9bbe8b908ba38bc35e75",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/lib/server/auth/session.ts": {
+    "mtime": 1796354734.8447552,
+    "seen": 1796355601.6765509,
+    "ast_hash": "5b683201b88f5929ccbd8a15d5c98c98",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/auth/callback/+server.ts": {
+    "mtime": 1796354767.7325847,
+    "seen": 1796355601.6772182,
+    "ast_hash": "ba988bc958bb45d426d0903783d5d3d1",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/auth/login/+server.ts": {
+    "mtime": 1796357739.1848378,
+    "seen": 1796361253.0512762,
+    "ast_hash": "8a0242daf41c210258cb023880a9394c",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/auth/logout/+server.ts": {
+    "mtime": 1796357739.7993765,
+    "seen": 1796361253.0512774,
+    "ast_hash": "02cba2cdc04d73ac7434c2812c033202",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/auth/verify-email/+page.svelte": {
+    "mtime": 1796354767.805069,
+    "seen": 1796355601.6772213,
+    "ast_hash": "efc326b34b83c06aeba407e91c8f9229",
+    "semantic_hash": ""
+  },
+  "docs/auth0-setup.md": {
+    "mtime": 1796357762.1697743,
+    "seen": 1796361253.0519357,
+    "ast_hash": "377027e2c733dabe31037e79898cdc3f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-03-user-login.md": {
+    "mtime": 1796313517.4984143,
+    "seen": 1796355601.6776218,
+    "ast_hash": "b02c37700b383afb7c03bd5758e653d5",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-03-export-import-design.md": {
+    "mtime": 1796313945.0808475,
+    "seen": 1796355601.6778424,
+    "ast_hash": "f6b2cd2cf4de7caf28fde62443e8169d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-03-user-login-design.md": {
+    "mtime": 1796313531.382746,
+    "seen": 1796355601.6778436,
+    "ast_hash": "5ee3d6a5af64fd0702eaa55ef446e8aa",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/dto/ProfileDto.java": {
+    "mtime": 1796356330.033424,
+    "seen": 1796357162.9167159,
+    "ast_hash": "627bd66e09be26e17b842cce3d8912eb",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/security/Auth0Admin.java": {
+    "mtime": 1796357123.7160983,
+    "seen": 1796357162.917152,
+    "ast_hash": "9067eab6477de0c1d6d8be0a85878fb3",
+    "semantic_hash": ""
+  },
+  "api-spring/src/main/java/com/finankal/api/security/RateLimiter.java": {
+    "mtime": 1796357123.7239897,
+    "seen": 1796357162.9171996,
+    "ast_hash": "ae66dd2a2a3da6ab3a12ad912fcaf0dd",
+    "semantic_hash": ""
+  },
+  "api-spring/src/test/java/com/finankal/api/security/RateLimitedApiTest.java": {
+    "mtime": 1796356439.719712,
+    "seen": 1796357162.9178421,
+    "ast_hash": "ca4ecf6aa7d38827f8c123d5b7b7595e",
+    "semantic_hash": ""
+  },
+  "api-spring/src/test/java/com/finankal/api/security/RateLimiterTest.java": {
+    "mtime": 1796356120.025144,
+    "seen": 1796357162.9178438,
+    "ast_hash": "413faee861fa06c9c7f3fa9a00e11274",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/lib/server/api/me.ts": {
+    "mtime": 1796356407.5301235,
+    "seen": 1796357162.9210448,
+    "ast_hash": "3aa8c44116cbabfb2f88882d16069394",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/lib/server/auth/oidc.test.ts": {
+    "mtime": 1796357751.217315,
+    "seen": 1796361253.0502892,
+    "ast_hash": "d39fd53ce951088f216172217eecab4d",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/settings/+page.server.ts": {
+    "mtime": 1796357740.8414946,
+    "seen": 1796361253.0513864,
+    "ast_hash": "188378b6590f1ec51a5ebaf062a82f52",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/settings/+page.svelte": {
+    "mtime": 1796356407.7967522,
+    "seen": 1796357162.9220414,
+    "ast_hash": "3212710edb82dbb6923645001f6e64e6",
+    "semantic_hash": ""
+  },
+  "finankal-ui/src/routes/settings/export/+server.ts": {
+    "mtime": 1796356407.7614632,
+    "seen": 1796357162.9220424,
+    "ast_hash": "d33a4e9663e9c9b47673b69fd20b1fcc",
+    "semantic_hash": ""
+  },
   "finankal-ui/package-lock.json": {
-    "mtime": 1786102613.2157023,
-    "seen": 1794409590.6519263,
-    "ast_hash": "26b0e4064b8afc470dd9ade62485aa00",
+    "mtime": 1796354708.0012412,
+    "seen": 1796355601.6782176,
+    "ast_hash": "6b2c4273331c9088614a506479d15423",
     "semantic_hash": ""
   }
 }

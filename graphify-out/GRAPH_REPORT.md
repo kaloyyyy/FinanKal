@@ -1,226 +1,201 @@
-# Graph Report - FinanKal  (2026-12-03)
+# Graph Report - FinanKal  (2026-12-16)
 
 ## Corpus Check
-- 200 files · ~124,881 words
+- 234 files · ~150,673 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 6, .iml 2, .http 1)
+- Unclassified: 13 file(s) not represented in the graph (top: (none) 6, .example 2, .iml 2)
 
 ## Summary
-- 2650 nodes · 6216 edges · 158 communities (70 shown, 88 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 212 edges (avg confidence: 0.85)
+- 3075 nodes · 7865 edges · 144 communities (72 shown, 72 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 502 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9f7a5f13`
+- Built from commit: `0153431d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- NetWorthChart.svelte
+- CreateTransactionRequest
 - context.Context
-- credit/service_integration_test.go
-- bigdecimal
+- users/service_integration_test.go
+- TransactionResponse
 - AccountDeadlines.svelte
 - accounts/+page.svelte
 - Ledger Entries RPC
 - new/+page.svelte
-- Account
+- BankStatementParser
 - main.go
-- ImportLoanResponse
-- Bank
-- InvalidateCreditCard
+- ImportLoanRequest
+- ImportBankStatementRequest
+- StatementRepository
 - TransactionEntry
 - Spring DTO Mappers
-- main
-- BankStatementSummary
+- Server
+- google.golang.org/protobuf/runtime/protoimpl.UnknownFields
 - Create Credit Card RPC
-- GetUserTotalRequest
+- hooks.server.ts
 - Spring Transaction Requests
-- LedgerEntry
+- google.golang.org/protobuf/runtime/protoimpl.SizeCache
 - Pay Statement RPC
-- StatementImportService.java
-- StatementXlsxTextTest.java
+- UserService.java
+- ApiSecurityTest.java
 - Get Transaction RPC
-- GetPayablesRequest
-- finance_grpc.pb.go
+- uuid
+- context.Context
 - User Transactions RPC
 - GetCreditCardStatementResponse
 - Create Credit Card DTOs
-- import/+page.svelte
-- ListBankStatementsRequest
+- Service
+- LedgerRepository
 - CreateCreditCardRequest
 - StatementXlsxText
 - StatementCsvText
-- ImportBankStatementRequest
+- ImportBankStatementResponse
 - devDependencies
-- SetPaikotLinkRequest
+- toStatus
 - InstallmentDialog.svelte
-- MoneyFlow
+- google.golang.org/protobuf/runtime/protoimpl.MessageState
 - statement/repository.go
-- UpdateCreditCardRequest
-- GetAccountSummaryResponse
-- api/accounts.ts
-- Credit Entry Repository
-- StatementRepository
+- api
+- GetAccountSummaryRequest
+- PayablesCard.svelte
+- bigdecimal
+- import/+page.server.ts
 - accounts/[id]/+page.svelte
-- Server
+- stores/account.ts
 - time.Time
-- billing_test.go
-- ImportLoanRequest
-- Entry
+- GetProfileRequest
+- ResolveUserRequest
+- CreateInstallmentsRequest
 - ScheduleRepository
-- finance.pb.go
+- GetLoanRequest
 - routes/+page.server.ts
 - TransactionEditForm.svelte
-- GetLedgerEntriesRequest
+- org.springframework.stereotype.Service
 - ClearUserTransactionsRequest
 - DeleteInstallmentsRequest
-- Spring Boot Entrypoint
+- org.springframework.http.ResponseEntity
 - Dashboard Page Loader
-- transactions/+page.svelte
 - accounts/[id]/+page.svelte
 - Recent Transactions Query
 - java.util.regex.Pattern
 - testing.T
-- .OpenBills
-- google.golang.org/protobuf/runtime/protoimpl.SizeCache
-- SvelteKit App Types
-- Kaloy SQL Script
-- RecentTransaction
+- ExportUserDataRequest
+- google.golang.org/protobuf/reflect/protoreflect.Message
+- DeleteUserRequest
+- spring
+- SecurityConfig.java
 - finance.pb.go
+- GetRecentTransactionsRequest
 - file_finance_proto_rawDescGZIP
 - Statements API Stub
 - API Spring Maven Module
 - AccountType
-- Go Module
+- CardRepository
 - PayInstallmentRequest
 - com.finankal:finankal
 - interest_test.go
 - MainApplication.java
 - grpc
-- grpc
+- springdoc
 - finankal-ui SvelteKit Project
 - transaction.ts
 - prettier.config.js
 - app.d.ts
-- CreateInstallmentsResponse
+- ApiSecurityTest
 - lombok.Data
 - com.finankal:api-spring
 - com.finankal:finankal
 - github.com/kaloy/finankal/engine-go
 - service_test.go
-- google.golang.org/protobuf/reflect/protoreflect.Message
 - ForecastCharts.svelte
+- credit/service_integration_test.go
+- google.golang.org/protobuf/runtime/protoimpl.SizeCache
 - StatementImportController.java
-- RecordCreditCardTransactionResponse
-- UnimplementedFinanceEngineServer
-- google.golang.org/grpc.UnaryServerInterceptor
-- PayCreditCardStatementRequest
-- PayablesCard.svelte
+- RecordCreditCardTransactionRequest
+- UpdateCreditCardRequest
+- GetUserAccountsResponse
+- NetWorthChart.svelte
+- UpdateInstallmentsRequest
 - MayaScreenshotParserTest.java
-- context.Context
+- UnimplementedFinanceEngineServer
+- MovableClock
+- Claims
 - checkEdit
-- statement/repository.go
-- ImportBankStatementResponse
+- dateCardPlans
 - entry
-- RegisterFinanceEngineServer
-- _FinanceEngine_CreateCreditCard_Handler
-- GetUserTotalResponse
-- file_finance_proto_rawDescGZIP
-- GetUserTransactionsRequest
 - DeleteLoanRequest
-- GetRecentTransactionsResponse
-- _FinanceEngine_CreateInstallments_Handler
 - MariScreenshotParser
-- CreateCreditCardResponse
-- google.golang.org/protobuf/runtime/protoimpl.UnknownFields
+- ListBankStatementsResponse
+- file_finance_proto_rawDescGZIP
 - GetBalanceRequest
-- GetCreditCardStatementRequest
+- oidc.ts
 - DeleteTransactionRequest
-- _FinanceEngine_CreateTransaction_Handler
-- _FinanceEngine_DeleteInstallments_Handler
-- _FinanceEngine_GetAccountSummary_Handler
-- PayCreditCardStatementResponse
-- _FinanceEngine_GetLoan_Handler
-- _FinanceEngine_GetMoneyFlows_Handler
-- _FinanceEngine_GetPayables_Handler
-- _FinanceEngine_GetTransaction_Handler
-- _FinanceEngine_GetUserAccounts_Handler
+- StatementImageText.java
+- transactions/+page.svelte
+- vite.config.ts
+- .getStatement
+- file_finance_proto_rawDescGZIP
 - migrate_to_cloud.sh
-- _FinanceEngine_GetUserTotalCredit_Handler
-- _FinanceEngine_GetUserTotalDebit_Handler
-- _FinanceEngine_ImportBankStatement_Handler
-- _FinanceEngine_ImportLoan_Handler
-- _FinanceEngine_ListBankStatements_Handler
-- _FinanceEngine_PayInstallment_Handler
-- _FinanceEngine_UpdateCreditCard_Handler
-- _FinanceEngine_UpdateInstallments_Handler
-- _FinanceEngine_UpdateLoan_Handler
-- _FinanceEngine_UpdateTransaction_Handler
-- @sveltejs/vite-plugin-svelte@^7.1.2
-- BankStatementSummary
 
 ## God Nodes (most connected - your core abstractions)
-1. `file_finance_proto_rawDescGZIP()` - 74 edges
-2. `Server` - 41 edges
-3. `Line` - 38 edges
-4. `UnimplementedFinanceEngineServer` - 37 edges
-5. `FinanceEngineServer` - 36 edges
-6. `toStatus()` - 36 edges
-7. `FinanceEngineClient` - 35 edges
-8. `financeEngineClient` - 35 edges
-9. `setup()` - 35 edges
-10. `parseID()` - 34 edges
+1. `file_finance_proto_rawDescGZIP()` - 84 edges
+2. `Server` - 50 edges
+3. `UnimplementedFinanceEngineServer` - 42 edges
+4. `toStatus()` - 41 edges
+5. `FinanceEngineServer` - 41 edges
+6. `FinanceEngineClient` - 40 edges
+7. `financeEngineClient` - 40 edges
+8. `parseID()` - 38 edges
+9. `setup()` - 36 edges
+10. `Line` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `REST to gRPC Request Data Flow` --references--> `Go Engine Service (engine-go)`  [EXTRACTED]
   api-spring/OPENAPI.md → README.md
-- `TestValidateEntries()` --calls--> `validateEntries()`  [INFERRED]
-  engine-go/internal/ledger/validation_test.go → engine-go/internal/ledger/validation.go
-- `billedInstallments()` --calls--> `calendarDate()`  [INFERRED]
-  engine-go/internal/statement/installments.go → engine-go/internal/statement/service.go
-- `counterpart()` --calls--> `calendarDate()`  [INFERRED]
-  engine-go/internal/statement/repository.go → engine-go/internal/statement/service.go
 - `main()` --calls--> `NewServer()`  [INFERRED]
   engine-go/cmd/server/main.go → engine-go/cmd/server/server.go
+- `serverOn()` --calls--> `NewServer()`  [INFERRED]
+  engine-go/cmd/server/ownership_integration_test.go → engine-go/cmd/server/server.go
+- `TestCalculateBillingCycle()` --calls--> `CalculateBillingCycle()`  [INFERRED]
+  engine-go/internal/credit/billing_test.go → engine-go/internal/credit/billing.go
+- `TestCalculateDueDateRules()` --calls--> `CalculateDueDate()`  [INFERRED]
+  engine-go/internal/credit/billing_test.go → engine-go/internal/credit/billing.go
 
 ## Import Cycles
-- None detected.
+- 2-file cycle: `engine-go/internal/db/rls_integration_test.go -> engine-go/internal/testdb/testdb.go -> engine-go/internal/db/rls_integration_test.go`
 
 ## Hyperedges (group relationships)
 - **Controllers Implementing Generated ApiApi** — api_spring_openapi_accountcontroller, api_spring_openapi_transactioncontroller, api_spring_openapi_ledgerentrycontroller, api_spring_openapi_apiapi [EXTRACTED 1.00]
 - **Modules Feeding the Cash Forecast** — readme_salary_scheduler, readme_people_debt_module, readme_shared_expenses_module, readme_forecast_engine [EXTRACTED 1.00]
 - **OpenAPI-First Code Generation Workflow** — api_spring_openapi_openapi_yaml, api_spring_openapi_generator_plugin, api_spring_openapi_apiapi, api_spring_openapi_generated_models [EXTRACTED 1.00]
 
-## Communities (158 total, 88 thin omitted)
-
-### Community 0 - "NetWorthChart.svelte"
-Cohesion: 0.10
-Nodes (17): area, compact, coords, { daily = [], weekly = [], monthly = [] }, line, period, PERIODS, Point (+9 more)
+## Communities (144 total, 72 thin omitted)
 
 ### Community 1 - "context.Context"
+Cohesion: 0.06
+Nodes (26): CreditCardPaymentRequest, fixture, GetOrLoad(), accountKeys(), deleteKeys(), InvalidateCreditCard(), InvalidateTransaction(), userKeys() (+18 more)
+
+### Community 2 - "users/service_integration_test.go"
+Cohesion: 0.10
+Nodes (23): userKey, TestUserInterceptor(), userInterceptor(), CheckNoRLSBypass(), PoolConfig(), WithUser(), count(), TestBypassRoleRefused() (+15 more)
+
+### Community 3 - "TransactionResponse"
 Cohesion: 0.07
-Nodes (21): GetOrLoad(), accountKeys(), userKeys(), AccountBalanceKey(), AccountLedgerEntriesKey(), AccountSummaryKey(), UserAccountsKey(), UserCreditCardsKey() (+13 more)
-
-### Community 2 - "credit/service_integration_test.go"
-Cohesion: 0.30
-Nodes (15): fixture, amount(), setup(), TestBalancesAreFreshAfterCardActivity(), TestClearTransactionsKeepsAccounts(), TestConcurrentPaymentsCannotOverpay(), TestConcurrentPurchasesCannotExceedLimit(), TestCreateCreditCardLeavesNoOrphansOnFailure() (+7 more)
-
-### Community 3 - "bigdecimal"
-Cohesion: 0.14
-Nodes (5): CreateInstallmentsRequestDto, Installment, LoanDetailsDto, MoneyFlowDto, RecentTransactionDto
+Nodes (5): toProtoTransaction(), GetTransactionRequest, GetUserTransactionsRequest, GetUserTransactionsResponse, TransactionResponse
 
 ### Community 4 - "AccountDeadlines.svelte"
-Cohesion: 0.10
-Nodes (12): Favicon (Svelte logo SVG), Svelte Logo, { deadlines, billed = [], isLoan = false, isCard = false, isMayaLoan = false, payFrom = [], linkable = [], error = "" }, next, paying, plans, today, total (+4 more)
+Cohesion: 0.05
+Nodes (30): Favicon (Svelte logo SVG), Svelte Logo, { deadlines, billed = [], isLoan = false, isCard = false, isMayaLoan = false, payFrom = [], linkable = [], error = "" }, next, paying, plans, today, total (+22 more)
 
 ### Community 5 - "accounts/+page.svelte"
-Cohesion: 0.07
-Nodes (26): { accounts, current }, groups, colors, { type }, { accounts = [] }, icons, visible, Account (+18 more)
+Cohesion: 0.05
+Nodes (43): { accounts, current }, groups, colors, { type }, active, picked, { slides }, largest (+35 more)
 
 ### Community 6 - "Ledger Entries RPC"
 Cohesion: 0.05
-Nodes (40): build, container_name, depends_on, environment, ports, restart, context, dockerfile (+32 more)
+Nodes (41): build, container_name, depends_on, environment, ports, restart, context, dockerfile (+33 more)
 
 ### Community 7 - "new/+page.svelte"
 Cohesion: 0.05
@@ -233,135 +208,162 @@ Nodes (32): {
         entries = $bindable()
     }, creditCount, debitCount, Entry, Props (+24 more)
 
+### Community 8 - "BankStatementParser"
+Cohesion: 0.21
+Nodes (7): Amount, BankStatementParser, CardSummary, Dated, DateFormat, Row, YearRule
+
 ### Community 9 - "main.go"
-Cohesion: 0.20
-Nodes (4): validateCardRules(), last4(), kindName(), last4()
+Cohesion: 0.17
+Nodes (7): loadEnvFromRepoRoot(), validateCardRules(), last4(), TestMatchInstallments(), kindName(), last4(), Profile
 
-### Community 11 - "Bank"
+### Community 11 - "ImportBankStatementRequest"
 Cohesion: 0.15
-Nodes (10): Bank, BDO, BPI, GCASH, GOTYME, MARIBANK, MARIBANK_CARD, MAYA (+2 more)
+Nodes (3): parseAmount(), parseOptionalAmount(), ImportBankStatementRequest
 
-### Community 12 - "InvalidateCreditCard"
-Cohesion: 0.11
-Nodes (11): CardRepository, CreditCard, CreditCardPaymentRequest, deleteKeys(), InvalidateCreditCard(), InvalidateTransaction(), CreditCardKey(), scanCard() (+3 more)
+### Community 12 - "StatementRepository"
+Cohesion: 0.25
+Nodes (4): CreditCardStatement, StatementRepository, StatementStatus, scanStatement()
+
+### Community 13 - "TransactionEntry"
+Cohesion: 0.08
+Nodes (4): parseID(), UpdateTransactionRequest, UpdateTransactionResponse, TransactionEntry
 
 ### Community 14 - "Spring DTO Mappers"
-Cohesion: 0.11
-Nodes (6): TransactionController, CreateTransactionEntryDto, CreateTransactionRequestDto, TransactionDto, TransactionMapper, TransactionService
+Cohesion: 0.09
+Nodes (7): TransactionController, CreateTransactionEntryDto, CreateTransactionRequestDto, RecentTransactionDto, TransactionDto, TransactionMapper, TransactionService
 
-### Community 15 - "main"
-Cohesion: 0.16
-Nodes (14): EntryRepository, loadEnvFromRepoRoot(), main(), getEnv(), getEnvInt(), NewRedis(), NewCardRepository(), NewEntryRepository() (+6 more)
+### Community 15 - "Server"
+Cohesion: 0.10
+Nodes (30): EntryRepository, TestAppRoleNormalUse(), main(), newTestServer(), seedRPCs(), seedUser(), serverOn(), sha() (+22 more)
 
 ### Community 17 - "Create Credit Card RPC"
-Cohesion: 0.06
-Nodes (7): GlobalExceptionHandler, UserController, CreditCardTermsDto, Link, Paikot, PayableDto, UserService
+Cohesion: 0.05
+Nodes (9): StatementNameRequest, UserController, Link, Paikot, PayableDto, ProfileDto, Entry, UserDirectory (+1 more)
+
+### Community 18 - "hooks.server.ts"
+Cohesion: 0.22
+Nodes (15): handle(), authSecret(), sessionCookieOptions, inflight, needsRefresh(), openSession(), refreshOnce(), sealSession() (+7 more)
 
 ### Community 19 - "Spring Transaction Requests"
-Cohesion: 0.07
-Nodes (4): StatementImageText, ColumnTaggingStripper, StatementPdfText, StatementPdfTextTest
-
-### Community 22 - "StatementImportService.java"
 Cohesion: 0.08
-Nodes (7): AccountController, LedgerEntryController, AccountDto, LedgerEntryDto, AccountMapper, AccountService, LedgerEntryService
+Nodes (3): ColumnTaggingStripper, StatementPdfText, StatementPdfTextTest
+
+### Community 20 - "google.golang.org/protobuf/runtime/protoimpl.SizeCache"
+Cohesion: 0.08
+Nodes (3): GetLedgerEntriesRequest, GetLedgerEntriesResponse, LedgerEntry
+
+### Community 21 - "Pay Statement RPC"
+Cohesion: 0.05
+Nodes (3): GetPayablesRequest, GetPayablesResponse, Payable
+
+### Community 22 - "UserService.java"
+Cohesion: 0.10
+Nodes (5): AccountController, CreditCardController, LedgerEntryController, UserFilter, CreditCardService
 
 ### Community 24 - "Get Transaction RPC"
 Cohesion: 0.12
 Nodes (25): AccountController, ApiApi Generated Interface, build-helper-maven-plugin, Generated Model Classes (com.finankal.api.generated.model), openapi-generator-maven-plugin, LedgerEntryController, openapi.yaml Specification, FinanKal REST API - OpenAPI-First Approach (+17 more)
 
-### Community 26 - "finance_grpc.pb.go"
-Cohesion: 0.15
-Nodes (4): _FinanceEngine_GetBalance_Handler(), _FinanceEngine_GetUserNetWorth_Handler(), _FinanceEngine_PayCreditCardStatement_Handler(), UnsafeFinanceEngineServer
+### Community 26 - "context.Context"
+Cohesion: 0.09
+Nodes (39): _FinanceEngine_ClearUserTransactions_Handler(), _FinanceEngine_CreateCreditCard_Handler(), _FinanceEngine_CreateInstallments_Handler(), _FinanceEngine_CreateTransaction_Handler(), _FinanceEngine_DeleteInstallments_Handler(), _FinanceEngine_DeleteLoan_Handler(), _FinanceEngine_DeleteTransaction_Handler(), _FinanceEngine_DeleteUser_Handler() (+31 more)
 
 ### Community 27 - "User Transactions RPC"
-Cohesion: 0.22
-Nodes (3): Line, BankStatementParserTest, StatementXlsxTextTest
+Cohesion: 0.20
+Nodes (4): Line, Result, BankStatementParserTest, StatementXlsxTextTest
 
 ### Community 29 - "Create Credit Card DTOs"
-Cohesion: 0.11
-Nodes (25): dependencies, axios@^1.19.0, chart.js@^4.5.1, class-variance-authority@^0.7.1, clsx@^2.1.1, dayjs@^1.11.21, decimal.js@^10.6.0, svelte-chartjs@^4.0.1 (+17 more)
+Cohesion: 0.09
+Nodes (29): dependencies, axios@^1.19.0, chart.js@^4.5.1, class-variance-authority@^0.7.1, clsx@^2.1.1, dayjs@^1.11.21, decimal.js@^10.6.0, jose@^6.2.19 (+21 more)
 
-### Community 30 - "import/+page.svelte"
-Cohesion: 0.12
-Nodes (16): add(), bank, canImport, { data, form }, dragging, fileError, fileInput, files (+8 more)
+### Community 30 - "Service"
+Cohesion: 0.10
+Nodes (18): NewServer(), book(), booked(), dayStart(), ensureAccount(), entries(), Service, loanDues() (+10 more)
+
+### Community 31 - "LedgerRepository"
+Cohesion: 0.11
+Nodes (4): AccountNamedTx(), LedgerRepository, Entry, EntryType
 
 ### Community 36 - "devDependencies"
-Cohesion: 0.10
-Nodes (21): devDependencies, prettier@^3.8.3, prettier-plugin-svelte@^4.1.0, prettier-plugin-tailwindcss@^0.8.0, svelte-check@^4.6.0, tailwindcss@^4.3.0, @tailwindcss/container-queries@^0.1.1, @tailwindcss/forms@^0.5.11 (+13 more)
+Cohesion: 0.08
+Nodes (26): devDependencies, prettier@^3.8.3, prettier-plugin-svelte@^4.1.0, prettier-plugin-tailwindcss@^0.8.0, svelte-check@^4.6.0, @sveltejs/kit@^2.63.0, @sveltejs/vite-plugin-svelte@^7.1.2, tailwindcss@^4.3.0 (+18 more)
 
 ### Community 38 - "InstallmentDialog.svelte"
 Cohesion: 0.05
 Nodes (45): { accountName, payFrom, defaultPayFromId, defaultDisbursedAccountId, feeAccounts, isLoan, disbursementAlreadyRecorded, installmentKind, statementDay, statementShift, error }, addMonths(), calculateMaya(), calculateUnionBank(), count, customName, disbursedAccountId, disbursedAmount (+37 more)
 
+### Community 39 - "google.golang.org/protobuf/runtime/protoimpl.MessageState"
+Cohesion: 0.09
+Nodes (3): GetMoneyFlowsRequest, GetMoneyFlowsResponse, MoneyFlow
+
 ### Community 40 - "statement/repository.go"
+Cohesion: 0.06
+Nodes (55): AccountType, TestLearnedCategoryNeedsAClearMajority(), TestMentionsAccountNumber(), TestNamesMariBankBySeaBankCode(), accountNamed(), alike(), alnum(), balanceBefore() (+47 more)
+
+### Community 41 - "api"
 Cohesion: 0.07
-Nodes (39): NewServer(), AccountType, billedInstallments(), dateCardPlans(), payInstallments(), TestBilledInstallments(), accountNamed(), alike() (+31 more)
+Nodes (49): CardTerms, deleteLoan(), getAccount(), getAccountBalance(), getLoanDetails(), getUserAccounts(), LoanDetails, updateCreditCard() (+41 more)
 
-### Community 43 - "api/accounts.ts"
+### Community 43 - "PayablesCard.svelte"
 Cohesion: 0.08
-Nodes (45): @sveltejs/kit@^2.63.0, CardTerms, deleteLoan(), getAccount(), getAccountBalance(), getLoanDetails(), getUserAccounts(), LoanDetails (+37 more)
+Nodes (30): cardPlans, dueNextMonth, dues, forecastPositions, month(), nextInstallments, planDues(), plansKey (+22 more)
 
-### Community 45 - "Credit Entry Repository"
-Cohesion: 0.16
-Nodes (16): Bank, BANKS, BankStatement, getBankStatements(), importBankStatements(), StatementImportError, StatementImportResult, ChecklistCell (+8 more)
+### Community 44 - "bigdecimal"
+Cohesion: 0.07
+Nodes (5): CreateInstallmentsRequestDto, Installment, CreditCardTermsDto, LoanDetailsDto, MoneyFlowDto
 
-### Community 46 - "StatementRepository"
-Cohesion: 0.19
-Nodes (5): BillingCycle, CreditCardStatement, StatementRepository, StatementStatus, scanStatement()
+### Community 45 - "import/+page.server.ts"
+Cohesion: 0.17
+Nodes (15): Bank, BANKS, BankStatement, getBankStatements(), importBankStatements(), StatementImportResult, ChecklistCell, ChecklistRow (+7 more)
 
 ### Community 47 - "accounts/[id]/+page.svelte"
-Cohesion: 0.05
-Nodes (40): lucide-svelte@^1.0.1, badge, Icon, MONEY, { name, type }, tint, lines, {
-        transactions = []
-    } (+32 more)
+Cohesion: 0.09
+Nodes (24): lucide-svelte@^1.0.1, badge, Icon, MONEY, { name, type }, tint, lines, bankBackground() (+16 more)
 
-### Community 48 - "Server"
-Cohesion: 0.14
-Nodes (9): clampLimit(), parseAmount(), parseDate(), parseID(), parseOptionalAmount(), toProtoTransaction(), toStatus(), LogPgError() (+1 more)
+### Community 48 - "stores/account.ts"
+Cohesion: 0.50
+Nodes (3): account, loading, AccountDto
 
 ### Community 49 - "time.Time"
-Cohesion: 0.08
-Nodes (43): CardPayment, CreditCardTransactionRequest, Paikot, PaikotLink, UpsertBillTx(), asked(), covered(), Left() (+35 more)
+Cohesion: 0.09
+Nodes (41): Bill, BillingCycle, CardOwing, CardPayment, CreditCard, CreditCardTransactionRequest, Paikot, PaikotLink (+33 more)
 
-### Community 50 - "billing_test.go"
-Cohesion: 0.23
-Nodes (17): CalculateBillingCycle(), CalculateDueDate(), CalculateStartDate(), CalculateStatementDate(), firstOfMonth(), isWeekend(), NextStatementDate(), StatementDateIn() (+9 more)
-
-### Community 52 - "ImportLoanRequest"
-Cohesion: 0.04
-Nodes (4): CreateInstallmentsRequest, ImportLoanRequest, Installment, UpdateInstallmentsRequest
+### Community 52 - "CreateInstallmentsRequest"
+Cohesion: 0.09
+Nodes (3): CreateInstallmentsRequest, CreateInstallmentsResponse, Installment
 
 ### Community 54 - "ScheduleRepository"
-Cohesion: 0.13
-Nodes (8): collectOccurrences(), scanOccurrence(), scanSchedule(), Service, NewService(), ScheduledTransaction, ScheduledTransactionOccurrence, ScheduleRepository
-
-### Community 55 - "finance.pb.go"
-Cohesion: 0.08
-Nodes (4): GetLoanRequest, HealthResponse, UpdateInstallmentsResponse, UpdateLoanResponse
+Cohesion: 0.12
+Nodes (7): collectOccurrences(), scanOccurrence(), scanSchedule(), Service, ScheduledTransaction, ScheduledTransactionOccurrence, ScheduleRepository
 
 ### Community 56 - "routes/+page.server.ts"
-Cohesion: 0.31
-Nodes (15): getLedgerEntries(), getRecentTransactions(), getUserFinancialSummary(), formatDate(), formatMonth(), actions, dayOf(), lastDays() (+7 more)
+Cohesion: 0.16
+Nodes (24): cards, cents(), debts, links, months, {
+        paikot,
+        plain,
+        paikotNow,
+        plainNow,
+        month,
+        moves,
+        accounts,
+        error = ""
+    }, payWindow(), soon (+16 more)
 
 ### Community 57 - "TransactionEditForm.svelte"
 Cohesion: 0.05
 Nodes (34): amount, busy, close(), closed(), detail, dialog, docked, editing (+26 more)
 
-### Community 61 - "Spring Boot Entrypoint"
-Cohesion: 0.18
-Nodes (7): Amount, BankStatementParser, CardSummary, Dated, DateFormat, Row, YearRule
+### Community 58 - "org.springframework.stereotype.Service"
+Cohesion: 0.11
+Nodes (5): AccountDto, LedgerEntryDto, AccountMapper, AccountService, LedgerEntryService
 
 ### Community 62 - "Dashboard Page Loader"
 Cohesion: 0.13
 Nodes (13): gitignorePath, eslint@^10.4.1, eslint-config-prettier@^10.1.8, @eslint/js@^10.0.1, eslint-plugin-svelte@^3.19.0, globals@^17.6.0, typescript-eslint@^8.60.1, eslint (+5 more)
 
-### Community 63 - "transactions/+page.svelte"
-Cohesion: 0.15
-Nodes (14): accountsById, amountTone, clearing, { data, form }, dayKey(), dayLabel(), days, describe() (+6 more)
-
 ### Community 64 - "accounts/[id]/+page.svelte"
-Cohesion: 0.20
-Nodes (15): byStatement, calendarMonthKey(), {entries, billingDay, statementShift, signed = true, selected = null, onopen, only}, manilaDateParts(), Month, months, newestFirst(), oldestFirst() (+7 more)
+Cohesion: 0.15
+Nodes (19): byStatement, calendarMonthKey(), {entries, billingDay, statementShift, signed = true, selected = null, onopen, only}, manilaDateParts(), Month, months, newestFirst(), oldestFirst() (+11 more)
 
 ### Community 65 - "Recent Transactions Query"
 Cohesion: 0.14
@@ -372,139 +374,128 @@ Cohesion: 0.31
 Nodes (4): Installment, Loan, LoanDisclosureParser, LoanDisclosureParserTest
 
 ### Community 67 - "testing.T"
+Cohesion: 0.08
+Nodes (48): clampLimit(), TestClampLimit(), TestRecordCreditCardTransactionRequiresPurchaseDate(), date(), TestAllocatePayments(), TestCalculateBillingCycle(), TestCalculateDueDateRules(), TestCurrentCycles() (+40 more)
+
+### Community 71 - "spring"
+Cohesion: 0.06
+Nodes (30): enabled, name, auth0, domain, management, port, finankal, rate-limit (+22 more)
+
+### Community 72 - "SecurityConfig.java"
+Cohesion: 0.09
+Nodes (6): GrpcClientConfig, SecurityConfig, RateLimiter, Window, MutableClock, RateLimiterTest
+
+### Community 73 - "finance.pb.go"
 Cohesion: 0.10
-Nodes (37): TestClampLimit(), TestRecordCreditCardTransactionRequiresPurchaseDate(), TestToStatus(), TestToStatusHidesUnexpectedErrors(), date(), money(), setup(), TestAccountIsFoundByNumberOrCreated() (+29 more)
+Nodes (3): file_finance_proto_init(), init(), RecentTransaction
 
-### Community 68 - ".OpenBills"
-Cohesion: 0.27
-Nodes (7): Bill, CardOwing, querier, AllocatePayments(), SettleInstallmentsTx(), userBills(), userCardPayments()
-
-### Community 69 - "google.golang.org/protobuf/runtime/protoimpl.SizeCache"
+### Community 75 - "file_finance_proto_rawDescGZIP"
 Cohesion: 0.08
-Nodes (4): ClearUserTransactionsResponse, GetTransactionRequest, HealthRequest, PayInstallmentResponse
-
-### Community 71 - "SvelteKit App Types"
-Cohesion: 0.18
-Nodes (10): name, port, grpc, client, max-file-size, max-request-size, multipart, spring (+2 more)
-
-### Community 74 - "finance.pb.go"
-Cohesion: 0.08
-Nodes (4): file_finance_proto_init(), init(), GetRecentTransactionsRequest, UpdateCreditCardResponse
+Nodes (4): parseDate(), LoanDetails, UpdateLoanRequest, UpdateLoanResponse
 
 ### Community 76 - "Statements API Stub"
 Cohesion: 0.12
-Nodes (16): columnOf(), COLUMNS, FlowAccount, fmt(), GAPS, GraphEdge, GraphNode, moneyFlowGraph() (+8 more)
+Nodes (17): columnOf(), COLUMNS, Flow, FlowAccount, fmt(), GAPS, GraphEdge, GraphNode (+9 more)
 
 ### Community 77 - "API Spring Maven Module"
-Cohesion: 0.22
-Nodes (9): scripts, build, check, check:watch, dev, format, lint, prepare (+1 more)
-
-### Community 79 - "Go Module"
-Cohesion: 0.29
-Nodes (6): @sveltejs/adapter-auto@^7.0.1, @tailwindcss/vite@^4.3.0, vite@^8.0.16, @sveltejs/adapter-auto, @tailwindcss/vite, vite
+Cohesion: 0.20
+Nodes (10): scripts, build, check, check:watch, dev, format, lint, prepare (+2 more)
 
 ### Community 81 - "com.finankal:finankal"
 Cohesion: 0.38
 Nodes (3): dev.sh script, start(), t()
 
 ### Community 82 - "interest_test.go"
-Cohesion: 0.41
-Nodes (11): Charges(), amounts(), assertCharges(), day(), TestAPaymentBetweenDueDatesPaysInterestSoFarThenPrincipal(), TestChargesMatchMayaTableWhenPaidOnSchedule(), TestFromMayaAppFigures(), TestInterestSoFarIsChargedToday() (+3 more)
+Cohesion: 0.44
+Nodes (9): amounts(), assertCharges(), day(), TestAPaymentBetweenDueDatesPaysInterestSoFarThenPrincipal(), TestChargesMatchMayaTableWhenPaidOnSchedule(), TestFromMayaAppFigures(), TestInterestSoFarIsChargedToday(), TestLeftWithoutInterestAndOnSchedule() (+1 more)
 
 ### Community 84 - "grpc"
 Cohesion: 0.50
 Nodes (3): host, grpc, client
 
-### Community 85 - "grpc"
-Cohesion: 0.50
-Nodes (3): host, grpc, client
+### Community 85 - "springdoc"
+Cohesion: 0.17
+Nodes (11): enabled, host, import, grpc, client, spring, config, springdoc (+3 more)
 
 ### Community 86 - "finankal-ui SvelteKit Project"
 Cohesion: 0.67
 Nodes (3): finankal-ui SvelteKit Project, SvelteKit HTML Shell Template, Allow-All Crawl Policy
 
 ### Community 91 - "lombok.Data"
-Cohesion: 0.07
-Nodes (11): CreditCardController, CreateCreditCardRequestDto, CreateCreditCardResponseDto, CreditCardStatementDto, PayCreditCardStatementRequestDto, PayCreditCardStatementResponseDto, RecordCreditCardTransactionRequestDto, RecordCreditCardTransactionResponseDto (+3 more)
+Cohesion: 0.08
+Nodes (8): CreateCreditCardRequestDto, CreateCreditCardResponseDto, PayCreditCardStatementRequestDto, PayCreditCardStatementResponseDto, RecordCreditCardTransactionRequestDto, RecordCreditCardTransactionResponseDto, TransactionPageDto, CreditCardMapper
 
 ### Community 98 - "service_test.go"
 Cohesion: 0.29
-Nodes (10): Principal(), datesInWindow(), generateDates(), generateMonthlyDates(), day(), TestGenerateDates(), TestGenerateDatesRequiresDayOfMonth(), TestGenerateOccurrencesSkipsInactiveSchedules() (+2 more)
-
-### Community 99 - "google.golang.org/protobuf/reflect/protoreflect.Message"
-Cohesion: 0.08
-Nodes (3): CreateTransactionResponse, GetBalanceResponse, GetUserAccountsRequest
+Nodes (9): datesInWindow(), generateDates(), generateMonthlyDates(), day(), TestGenerateDates(), TestGenerateDatesRequiresDayOfMonth(), TestGenerateOccurrencesSkipsInactiveSchedules(), TestPrincipal() (+1 more)
 
 ### Community 100 - "ForecastCharts.svelte"
-Cohesion: 0.10
-Nodes (15): svelte@^5.56.1, Flow, { history = [], gains = [], weeklyGains = [], dailyGains = [] }, period, PERIODS, Point, { title, description, children }, account (+7 more)
+Cohesion: 0.08
+Nodes (18): svelte@^5.56.1, Flow, { history = [], gains = [], weeklyGains = [], dailyGains = [] }, period, PERIODS, Point, { title, description, children }, FORECAST_MONTHS (+10 more)
+
+### Community 101 - "credit/service_integration_test.go"
+Cohesion: 0.34
+Nodes (14): amount(), setup(), TestBalancesAreFreshAfterCardActivity(), TestClearTransactionsKeepsAccounts(), TestConcurrentPaymentsCannotOverpay(), TestConcurrentPurchasesCannotExceedLimit(), TestCreateCreditCardLeavesNoOrphansOnFailure(), TestCreditLimitIsEnforced() (+6 more)
 
 ### Community 103 - "StatementImportController.java"
-Cohesion: 0.12
-Nodes (11): StatementImportController, BankStatementDto, StatementImportResultDto, Status, ALREADY_IMPORTED, FAILED, IMPORTED, Parsed (+3 more)
+Cohesion: 0.10
+Nodes (20): StatementImportController, StatementImportResultDto, Status, ALREADY_IMPORTED, FAILED, IMPORTED, Bank, BDO (+12 more)
 
-### Community 105 - "UnimplementedFinanceEngineServer"
+### Community 107 - "NetWorthChart.svelte"
 Cohesion: 0.17
-Nodes (6): _FinanceEngine_DeleteLoan_Handler(), _FinanceEngine_GetCreditCardStatement_Handler(), _FinanceEngine_GetLedgerEntries_Handler(), _FinanceEngine_RecordCreditCardTransaction_Handler(), _FinanceEngine_SetPaikotLink_Handler(), UnimplementedFinanceEngineServer
+Nodes (12): area, compact, coords, { daily = [], weekly = [], monthly = [] }, line, period, PERIODS, Point (+4 more)
 
-### Community 106 - "google.golang.org/grpc.UnaryServerInterceptor"
-Cohesion: 0.18
-Nodes (5): _FinanceEngine_ClearUserTransactions_Handler(), _FinanceEngine_DeleteTransaction_Handler(), _FinanceEngine_GetRecentTransactions_Handler(), _FinanceEngine_GetUserTransactions_Handler(), _FinanceEngine_HealthCheck_Handler()
-
-### Community 109 - "PayablesCard.svelte"
+### Community 108 - "UpdateInstallmentsRequest"
 Cohesion: 0.06
-Nodes (45): active, picked, { slides }, largest, sides, {
-        tile,
-        slices = {}
-    }, { tile, large = false }, cards (+37 more)
+Nodes (4): PayCreditCardStatementRequest, PayCreditCardStatementResponse, UpdateInstallmentsRequest, UpdateInstallmentsResponse
 
 ### Community 110 - "MayaScreenshotParserTest.java"
 Cohesion: 0.29
 Nodes (4): Key, MayaScreenshotParser, Undated, MayaScreenshotParserTest
 
-### Community 112 - "context.Context"
-Cohesion: 0.04
-Nodes (4): NewFinanceEngineClient(), FinanceEngineClient, financeEngineClient, FinanceEngineServer
+### Community 112 - "UnimplementedFinanceEngineServer"
+Cohesion: 0.07
+Nodes (13): TestToStatus(), TestToStatusHidesUnexpectedErrors(), toStatus(), UnimplementedFinanceEngineServer, NewFinanceEngineClient(), RegisterFinanceEngineServer(), GetUserTotalRequest, GetUserTotalResponse (+5 more)
 
-### Community 120 - "statement/repository.go"
-Cohesion: 0.11
-Nodes (13): TestMatchInstallments(), TestLearnedCategoryNeedsAClearMajority(), TestMentionsAccountNumber(), TestNamesMariBankBySeaBankCode(), alnum(), categoryFor(), learnedKey(), mentions() (+5 more)
-
-### Community 126 - "file_finance_proto_rawDescGZIP"
-Cohesion: 0.08
-Nodes (4): file_finance_proto_rawDescGZIP(), DeleteLoanResponse, DeleteTransactionResponse, GetMoneyFlowsRequest
+### Community 117 - "dateCardPlans"
+Cohesion: 0.38
+Nodes (5): billedInstallments(), dateCardPlans(), payInstallments(), TestBilledInstallments(), billedInstallment
 
 ### Community 131 - "MariScreenshotParser"
-Cohesion: 0.36
-Nodes (4): Key, MariScreenshotParser, Partial, MariScreenshotParserTest
+Cohesion: 0.26
+Nodes (5): Accounts, Key, MariScreenshotParser, Partial, MariScreenshotParserTest
 
-### Community 133 - "google.golang.org/protobuf/runtime/protoimpl.UnknownFields"
-Cohesion: 0.08
-Nodes (4): DeleteInstallmentsResponse, GetAccountSummaryRequest, SetPaikotLinkResponse, UpdateTransactionResponse
+### Community 135 - "oidc.ts"
+Cohesion: 0.24
+Nodes (12): completeLogin(), loginRedirect(), logoutUrl(), oidc(), originFor(), refreshSession(), safePath(), SESSION_COOKIE (+4 more)
 
-### Community 167 - "BankStatementSummary"
-Cohesion: 0.05
-Nodes (4): CreateTransactionRequest, GetUserTransactionsResponse, RecordCreditCardTransactionRequest, TransactionResponse
+### Community 138 - "transactions/+page.svelte"
+Cohesion: 0.15
+Nodes (14): accountsById, amountTone, clearing, { data, form }, dayKey(), dayLabel(), days, describe() (+6 more)
+
+### Community 139 - "vite.config.ts"
+Cohesion: 0.29
+Nodes (6): @sveltejs/adapter-auto@^7.0.1, @tailwindcss/vite@^4.3.0, vite@^8.0.16, @sveltejs/adapter-auto, @tailwindcss/vite, vite
 
 ## Knowledge Gaps
 - **26 isolated node(s):** `Service`, `ALREADY_IMPORTED`, `FAILED`, `IMPORTED`, `BDO` (+21 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 968 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **88 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1002 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `payInstallments()` connect `statement/repository.go` to `context.Context`, `main.go`, `context.Context`, `time.Time`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `counterpart()` connect `statement/repository.go` to `context.Context`, `context.Context`?**
+  _High betweenness centrality (0.195) - this node is a cross-community bridge._
 - **What connects `Service`, `ALREADY_IMPORTED`, `FAILED` to the rest of the system?**
   _26 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `NetWorthChart.svelte` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `dateCardPlans()` connect `statement/repository.go` to `context.Context`, `main.go`, `context.Context`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Should `CreateTransactionRequest` be split into smaller, more focused modules?**
+  _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._
+- **Why does `Bank` connect `StatementImportController.java` to `BankStatementParser`, `bigdecimal`, `MayaScreenshotParserTest.java`, `Spring Transaction Requests`, `UserService.java`, `User Transactions RPC`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `context.Context` be split into smaller, more focused modules?**
-  _Cohesion score 0.0687719298245614 - nodes in this community are weakly interconnected._
-- **Why does `counterpart()` connect `statement/repository.go` to `statement/repository.go`, `time.Time`, `context.Context`, `context.Context`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Should `bigdecimal` be split into smaller, more focused modules?**
-  _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06237424547283702 - nodes in this community are weakly interconnected._
+- **Why does `transferFee()` connect `statement/repository.go` to `time.Time`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Should `users/service_integration_test.go` be split into smaller, more focused modules?**
+  _Cohesion score 0.10452961672473868 - nodes in this community are weakly interconnected._
