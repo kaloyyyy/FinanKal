@@ -45,7 +45,7 @@ func validateCardTerms(creditLimit decimal.Decimal, billingDay, paymentDueDays i
 
 func validateCardRules(dueRule, statementShift string) error {
 	switch dueRule {
-	case DueDays, DueDayOfMonth, DueBusinessDays, DueDaysSkipWeekend:
+	case DueDays, DueDayOfMonth, DueBusinessDays, DueDaysSkipWeekend, DueDaysSkipHoliday:
 	default:
 		return fmt.Errorf("%w: unknown due rule", ErrInvalidRequest)
 	}

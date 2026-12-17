@@ -21,6 +21,8 @@ const (
 	DueBusinessDays = "BUSINESS_DAYS"
 	// DueDaysSkipWeekend is DueDays, moved to the Monday after when it lands on a weekend (MariBank's card).
 	DueDaysSkipWeekend = "DAYS_SKIP_WEEKEND"
+	// DueDaysSkipHoliday is DueDays, moved to the next business day off weekends and regular holidays (Maya Black).
+	DueDaysSkipHoliday = "DAYS_SKIP_HOLIDAY"
 )
 
 // Where a statement date goes when the billing day is a weekend (see StatementDateIn). Unset = NONE.

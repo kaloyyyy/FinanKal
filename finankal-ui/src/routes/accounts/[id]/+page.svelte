@@ -178,6 +178,7 @@
                     <select name="dueRule" value={data.account.dueRule ?? "DAYS"} class={field}>
                         <option value="DAYS">N days after the statement</option>
                         <option value="DAYS_SKIP_WEEKEND">N days after, moved off weekends</option>
+                        <option value="DAYS_SKIP_HOLIDAY">N days after, moved off weekends and holidays</option>
                         <option value="BUSINESS_DAYS">N weekdays after the statement</option>
                         <option value="DAY_OF_MONTH">The Nth of the month</option>
                     </select>

@@ -56,6 +56,8 @@ func TestCalculateDueDateRules(t *testing.T) {
 		{"business days skip weekends", CreditCard{DueRule: DueBusinessDays, PaymentDueDays: 11}, date(2026, 10, 23), date(2026, 11, 9)},
 		{"days, on a weekday", CreditCard{DueRule: DueDaysSkipWeekend, PaymentDueDays: 20}, date(2026, 10, 15), date(2026, 11, 4)},
 		{"days, off a Saturday to Monday", CreditCard{DueRule: DueDaysSkipWeekend, PaymentDueDays: 20}, date(2026, 11, 15), date(2026, 12, 7)},
+		{"days, off Holy Week to Monday", CreditCard{DueRule: DueDaysSkipHoliday, PaymentDueDays: 20}, date(2027, 3, 5), date(2027, 3, 29)},
+		{"days, off Rizal Day", CreditCard{DueRule: DueDaysSkipHoliday, PaymentDueDays: 20}, date(2026, 12, 10), date(2026, 12, 31)},
 		{"business days from a Saturday", CreditCard{DueRule: DueBusinessDays, PaymentDueDays: 1}, date(2026, 10, 24), date(2026, 10, 26)},
 	}
 	for _, test := range tests {

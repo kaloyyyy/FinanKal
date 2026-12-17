@@ -76,8 +76,9 @@ func isWeekend(t time.Time) bool {
 //   - DAY_OF_MONTH: the next PaymentDueDays-th of a month after the statement date (the 5th, say).
 //   - BUSINESS_DAYS: PaymentDueDays weekdays after the statement date.
 //   - DAYS_SKIP_WEEKEND: as DAYS, or the Monday after when that's a weekend.
+//   - DAYS_SKIP_HOLIDAY: as DAYS, or the next business day when that's a weekend or regular holiday.
 //
-// shortcut: business days skip weekends only, not public holidays; add a holiday calendar if a due date lands on one.
+// shortcut: BUSINESS_DAYS and DAYS_SKIP_WEEKEND ignore holidays; use isRegularHoliday there if a bank's bill shows they shouldn't.
 func CalculateDueDate(statementDate time.Time, card CreditCard) time.Time {
 	switch card.DueRule {
 	case DueDayOfMonth:
@@ -102,6 +103,12 @@ func CalculateDueDate(statementDate time.Time, card CreditCard) time.Time {
 	case DueDaysSkipWeekend:
 		due := statementDate.AddDate(0, 0, card.PaymentDueDays)
 		for isWeekend(due) {
+			due = due.AddDate(0, 0, 1)
+		}
+		return due
+	case DueDaysSkipHoliday:
+		due := statementDate.AddDate(0, 0, card.PaymentDueDays)
+		for isWeekend(due) || isRegularHoliday(due) {
 			due = due.AddDate(0, 0, 1)
 		}
 		return due
