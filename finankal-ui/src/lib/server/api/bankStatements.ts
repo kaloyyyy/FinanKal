@@ -9,7 +9,8 @@ export const BANKS = [
     { value: "MARIBANK", label: "MariBank" },
     { value: "UNIONBANK", label: "UnionBank" },
     { value: "UNIONBANK_CARD", label: "UnionBank Credit Card" },
-    { value: "MARIBANK_CARD", label: "MariBank Credit Card" }
+    { value: "MARIBANK_CARD", label: "MariBank Credit Card" },
+    { value: "MAYA_CARD", label: "Maya Black Credit Card" }
 ] as const;
 
 export type Bank = (typeof BANKS)[number]["value"];

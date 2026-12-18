@@ -514,6 +514,53 @@ class BankStatementParserTest {
         assertEquals(new BigDecimal("50.00"), card.minimumDue());
     }
 
+    /** Maya Black credit card statement of account: the text layer has values but no labels (name and figures made up). */
+    @Test
+    void mayaBlackCreditCardStatement() {
+        String text = """
+                Statement of Account
+                Billing date: 17 December 2026
+                Maya Black CC
+                0.00 PHP
+                JUAN DELA CRUZ 0.00 PHP
+                0.00 PHP
+                4321 1,000.00 PHP
+                0.00 PHP
+                10,000.00 PHP
+                0.00 PHP
+                0.00 PHP
+                2,000.00 PHP
+                0.00 PHP
+                0.00 PHP
+                6 Jan 2027 1,000.00 PHP
+                500.00 PHP
+                Transactions
+                23 Nov 2026 to 17 Dec 2026
+                28 Nov 29 Nov GADC SAN JUAN CITY PH 164.00
+                9 Dec 11 Dec AIRASIA-AK-FLIGHT-MYR KUALALUMPUR MY 836.00
+                110.22 MALAYSIAN RINGGITS
+                Page 1 of 5
+                """;
+        assertEquals(Bank.MAYA_CARD, BankStatementParser.detectBank(text));
+        assertEquals("4321", BankStatementParser.accountNumber(text, Bank.MAYA_CARD));
+
+        Result r = BankStatementParser.parse(text, Bank.MAYA_CARD);
+        assertTrue(r.skipped().isEmpty());
+        // The due-date line is the summary, not a transaction; the foreign-currency line adds no row.
+        assertEquals(2, r.lines().size());
+        assertEquals(new Line(LocalDate.of(2026, 11, 28), "GADC SAN JUAN CITY PH", new BigDecimal("164.00"), true), r.lines().get(0));
+        assertEquals(LocalDate.of(2026, 12, 9), r.lines().get(1).date());
+        assertEquals(new BigDecimal("0.00"), r.openingBalance().abs());
+        assertEquals(new BigDecimal("-1000.00"), r.closingBalance());
+        assertEquals(LocalDate.of(2026, 11, 23), r.periodStart());
+        assertEquals(LocalDate.of(2026, 12, 17), r.periodEnd());
+
+        BankStatementParser.CardSummary card = BankStatementParser.cardSummary(text);
+        assertEquals(LocalDate.of(2027, 1, 6), card.dueDate());
+        assertEquals(new BigDecimal("1000.00"), card.totalDue());
+        assertEquals(new BigDecimal("500.00"), card.minimumDue());
+    }
+
     /** UnionBank credit card transaction history: two dates per row, two cards, no balances (names and numbers made up). */
     @Test
     void unionBankCreditCardHistory() {

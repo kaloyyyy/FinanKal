@@ -43,7 +43,10 @@ public final class BankStatementParser {
                 "statement of account available points|rewards platinum mastercard|transaction date posting date transaction details"
                 + "|card number \\d{16}", true), // the last: the .xlsx statement
         // MariBank credit card e-statement: its title, printed first on every page.
-        MARIBANK_CARD("MariBank Credit Card", "maricard credit statement", true);
+        MARIBANK_CARD("MariBank Credit Card", "maricard credit statement", true),
+        // Maya Black credit card statement of account: the PDF's text layer has no labels, only the card's name
+        // ("Maya Black CC") and its values, so the layout is read by position.
+        MAYA_CARD("Maya Black Credit Card", "maya black (?:cc|credit card)", true);
 
         public final String label;
         /**
@@ -121,7 +124,29 @@ public final class BankStatementParser {
     /** "CARD NUMBER: 529416****0609". */
     private static final Pattern MARI_CARD_NUMBER = Pattern.compile("(?i)card number:\\s*\\d+\\*+(\\d{4})\\b");
 
+    // Maya Black card: "Billing date: 17 December 2026" is the statement date; the previous balance is the first amount,
+    // right under the card's name "Maya Black CC"; "6 Jan 2027 9,270.83 PHP" is the due date and total due, and the
+    // minimum due is the amount on the next line. The card's last four digits lead the purchases line: "4269 9,270.83 PHP".
+    // shortcut: positional, as the PDF prints no labels; the credit limit (among unlabelled amounts) isn't read, so the card keeps its own.
+    private static final Pattern MAYA_CARD_BILLING = Pattern.compile("(?im)^billing date:\\s*(\\d{1,2} [A-Za-z]+ \\d{4})");
+    private static final Pattern MAYA_CARD_DUE = Pattern.compile("(?m)^(\\d{1,2} [A-Za-z]{3} \\d{4}) +([\\d,]+\\.\\d{2}) PHP\\R([\\d,]+\\.\\d{2}) PHP");
+    private static final Pattern MAYA_CARD_PREVIOUS = Pattern.compile("(?im)^maya black cc\\R(-?[\\d,]+\\.\\d{2}) PHP");
+    private static final Pattern MAYA_CARD_NUMBER = Pattern.compile("(?m)^(\\d{4}) [\\d,]+\\.\\d{2} PHP$");
+    /** The due-date line once "PHP" is stripped: it starts with a full date, so it would pass for a transaction. */
+    private static final Pattern MAYA_CARD_DUE_LINE = Pattern.compile("^\\d{1,2} [A-Za-z]{3} \\d{4} [\\d,]+\\.\\d{2}$");
+
     public static CardSummary cardSummary(String text) {
+        Matcher mayaDue = MAYA_CARD_DUE.matcher(text);
+        Matcher mayaBilling = MAYA_CARD_BILLING.matcher(text);
+        if (mayaDue.find() && mayaBilling.find()) {
+            Matcher previous = MAYA_CARD_PREVIOUS.matcher(text);
+            return new CardSummary(
+                    LocalDate.parse(mayaBilling.group(1), fmt("d MMMM yyyy")),
+                    previous.find() ? money(previous.group(1)) : null,
+                    money(mayaDue.group(2)),
+                    money(mayaDue.group(3)),
+                    LocalDate.parse(mayaDue.group(1), fmt("d MMM yyyy")));
+        }
         Matcher mari = MARI_CARD_ROW.matcher(text);
         if (mari.find()) {
             Matcher previous = MARI_CARD_PREVIOUS.matcher(text);
@@ -303,6 +328,10 @@ public final class BankStatementParser {
             if (mari.find()) {
                 return mari.group(1);
             }
+            Matcher maya = MAYA_CARD_NUMBER.matcher(text);
+            if (maya.find()) {
+                return maya.group(1);
+            }
             Matcher m = CARD_LAST4.matcher(text);
             return m.find() ? m.group(1).replaceAll("\\D", "") : null;
         }
@@ -436,6 +465,9 @@ public final class BankStatementParser {
             if (PAGE_FOOTER.matcher(line).matches()) {
                 awaitingType = -1; // not a wrapped description
                 continue;
+            }
+            if (bank == Bank.MAYA_CARD && MAYA_CARD_DUE_LINE.matcher(line).matches()) {
+                continue; // the summary's due date and total due, not a transaction
             }
             if (STOP.matcher(lower).find()) {
                 break;
@@ -619,8 +651,8 @@ public final class BankStatementParser {
                 return new Result(lines, skipped,
                         card.previousBalance() == null ? null : card.previousBalance().negate(),
                         card.totalDue().negate(),
-                        // MariBank prints the period; its first statement is shorter than a month (9–15 Sep).
-                        bank == Bank.MARIBANK_CARD && years.periodStart() != null ? years.periodStart()
+                        // MariBank and Maya print the period; a first statement is shorter than a month (MariBank 9–15 Sep).
+                        (bank == Bank.MARIBANK_CARD || bank == Bank.MAYA_CARD) && years.periodStart() != null ? years.periodStart()
                                 : card.statementDate().minusMonths(1).plusDays(1),
                         card.statementDate());
             }
