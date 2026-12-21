@@ -228,14 +228,14 @@
     "semantic_hash": ""
   },
   "engine-go/finance/finance.pb.go": {
-    "mtime": 1797398206.946364,
-    "seen": 1797398575.4669273,
+    "mtime": 1797398648.1985614,
+    "seen": 1797480207.9024203,
     "ast_hash": "8c19f5c182e002a15ebd634a503f2c55",
     "semantic_hash": ""
   },
   "engine-go/finance/finance_grpc.pb.go": {
-    "mtime": 1797398206.946364,
-    "seen": 1797398575.4669294,
+    "mtime": 1797398648.1985614,
+    "seen": 1797480207.9024217,
     "ast_hash": "a8d6ce2b2d7dcda3c886da1ba3d52f69",
     "semantic_hash": ""
   },
@@ -270,9 +270,9 @@
     "semantic_hash": "c5b8b0f34ec3e36459874786e5fc39fe"
   },
   "engine-go/internal/credit/billing.go": {
-    "mtime": 1794871768.972978,
-    "seen": 1794873013.171587,
-    "ast_hash": "02e079e34ca18e1a8153357082153b13",
+    "mtime": 1797480187.2308624,
+    "seen": 1797480207.9025662,
+    "ast_hash": "df05039e72d2101612109305f0f4b3c0",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/card_repository.go": {
@@ -288,9 +288,9 @@
     "semantic_hash": "0e0b2fcde6d4207ee090259d945cfeaf"
   },
   "engine-go/internal/credit/models.go": {
-    "mtime": 1796313922.4158318,
-    "seen": 1796355601.6744049,
-    "ast_hash": "bcd7dd47991ee4dbce32085f457d50b7",
+    "mtime": 1797480187.5002394,
+    "seen": 1797480207.9026551,
+    "ast_hash": "6d8bab2f16e8f3f0b851f425108eaa84",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/payment.go": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "engine-go/internal/credit/validation.go": {
-    "mtime": 1794873697.569036,
-    "seen": 1794873859.0073218,
-    "ast_hash": "b8225c628b9adf7b7cc253fd4af4c50b",
+    "mtime": 1797480187.7775393,
+    "seen": 1797480207.9029038,
+    "ast_hash": "18517a5627d7ddf3a397d1f536c76b5d",
     "semantic_hash": ""
   },
   "engine-go/internal/db/db.go": {
@@ -584,9 +584,9 @@
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/accounts/[id]/+page.svelte": {
-    "mtime": 1796310870.1538913,
-    "seen": 1796310872.9180999,
-    "ast_hash": "6ce33c20caf41c0b65d3deb887855f14",
+    "mtime": 1797480188.4746764,
+    "seen": 1797480207.9060676,
+    "ast_hash": "64842e1b989f383bf96add958adf0b8a",
     "semantic_hash": ""
   },
   "finankal-ui/src/routes/transactions/+page.server.ts": {
@@ -788,9 +788,9 @@
     "semantic_hash": "2866518184108f06891b7efa7e09b3dd"
   },
   "engine-go/internal/credit/billing_test.go": {
-    "mtime": 1797398156.408966,
-    "seen": 1797398575.4671326,
-    "ast_hash": "89484d3d27827f201b4579aa6e2c9205",
+    "mtime": 1797480188.1102824,
+    "seen": 1797480207.9025667,
+    "ast_hash": "ee737151ab97113cdd40541111b2517f",
     "semantic_hash": ""
   },
   "engine-go/internal/credit/bills.go": {
@@ -1482,6 +1482,12 @@
     "mtime": 1796356407.7614632,
     "seen": 1796357162.9220424,
     "ast_hash": "d33a4e9663e9c9b47673b69fd20b1fcc",
+    "semantic_hash": ""
+  },
+  "engine-go/internal/credit/holidays.go": {
+    "mtime": 1797480186.6484683,
+    "seen": 1797480207.9026537,
+    "ast_hash": "ddf0cfda366c9506a8ee3be4d225466b",
     "semantic_hash": ""
   },
   "finankal-ui/package-lock.json": {

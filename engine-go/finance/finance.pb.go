@@ -644,7 +644,7 @@ func (x *Account) GetDueRule() string {
 	return ""
 }
 
-// A card's editable terms. due_rule: DAYS, DAY_OF_MONTH, BUSINESS_DAYS or DAYS_SKIP_WEEKEND;
+// A card's editable terms. due_rule: DAYS, DAY_OF_MONTH, BUSINESS_DAYS, DAYS_SKIP_WEEKEND or DAYS_SKIP_HOLIDAY;
 // statement_shift: NONE, NEXT_BUSINESS_DAY or NEAREST_BUSINESS_DAY.
 type UpdateCreditCardRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`

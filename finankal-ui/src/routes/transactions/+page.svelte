@@ -71,17 +71,9 @@
 </svelte:head>
 
 <div class="space-y-8">
-    <!-- New lives in the rail and the top bar, so the page keeps only Clear all. -->
+    <!-- New lives in the rail and the top bar. -->
     <PageHeader title="Transactions"
                 description={data.total ? `${data.total} recorded. Each one shows where the money came from and where it went.` : "Where your money came from and where it went."}>
-        {#if data.total}
-            <button type="button"
-                    onclick={() => clearDialog.showModal()}
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
-                <Trash2 class="h-4 w-4" />
-                Clear all
-            </button>
-        {/if}
     </PageHeader>
 
     {#if form?.cleared !== undefined}
